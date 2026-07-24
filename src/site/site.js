@@ -1,14 +1,25 @@
 /**
- * 都一处 Duyichu — photo-forward site behavior.
+ * 都一处 Duyichu — photo-forward site + Buttermax motion layer.
  * -------------------------------------------------------------------------
- * Deliberately dependency-light (no GSAP / no smooth-scroll library): a
- * restaurant site must be fast and robust behind the Great Firewall. Three
- * jobs: the 8-language switch (driving the SAME shared `T` table so every line
- * — including the allergen note and tags — translates), gentle scroll reveals
- * via IntersectionObserver, and the practical chrome (taxi-card copy).
+ * The bright, food-first site, now with the living-motion register:
+ *   · Lenis        — weighted smooth scroll
+ *   · GSAP + ScrollTrigger — scroll reveals, the hero-photo parallax
+ *   · SplitText    — the 都一处 wordmark resolves character by character
+ *   · lottie-web   — real steam rises over the hero food (a self-authored
+ *                    Lottie; the Buttermax "living object" touch)
+ * All gated by gsap.matchMedia — a reduced-motion visitor gets the full, calm,
+ * readable site with everything already in place and nothing moving.
+ * The 8-language switch + the taxi-card copy run unconditionally.
  */
 
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
+import lottie from 'lottie-web';
 import { T, LANGS } from '../i18n.js';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const FOUNDED = 1738;
 const fillTokens = (s) => {
@@ -21,7 +32,7 @@ const fillTokens = (s) => {
 const _orig = new WeakMap();
 function applyLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    if (!_orig.has(el)) _orig.set(el, el.innerHTML);              // remember English
+    if (!_orig.has(el)) _orig.set(el, el.innerHTML);
     const row = T[el.dataset.i18n];
     const val = lang === 'en' ? null : (row && row[lang] != null ? row[lang] : null);
     el.innerHTML = val != null ? fillTokens(val) : _orig.get(el);
@@ -38,6 +49,7 @@ function applyLang(lang) {
   const label = document.getElementById('lang-label');
   const meta = LANGS.find((l) => l.code === lang);
   if (label && meta) label.textContent = meta.native;
+  ScrollTrigger.refresh();   // text length changed → re-measure trigger points
 }
 
 function setupLanguage() {
@@ -49,51 +61,49 @@ function setupLanguage() {
     `<button type="button" role="menuitem" data-lang="${l.code}">${l.native}<span class="lm-label">${l.label || l.native}</span></button>`
   ).join('');
   document.body.appendChild(menu);
-
-  const place = () => {
-    const r = btn.getBoundingClientRect();
-    menu.style.top = `${Math.round(r.bottom + 8)}px`;
-    menu.style.right = `${Math.round(window.innerWidth - r.right)}px`;
-  };
+  const place = () => { const r = btn.getBoundingClientRect(); menu.style.top = `${Math.round(r.bottom + 8)}px`; menu.style.right = `${Math.round(window.innerWidth - r.right)}px`; };
   const open = () => { place(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => (menu.hidden ? open() : close()));
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { applyLang(b.dataset.lang); close(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-
   let start = 'en';
   try { start = localStorage.getItem('duyichu_lang') || 'en'; } catch (e) { /* ignore */ }
   if (!LANGS.some((l) => l.code === start)) start = 'en';
   applyLang(start);
 }
 
-/* ---- gentle scroll reveals -------------------------------------------- */
-function setupReveals() {
-  document.documentElement.classList.add('js-ready');
-  const els = document.querySelectorAll('.reveal');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window)) {
-    els.forEach((e) => { e.style.opacity = '1'; e.style.transform = 'none'; });
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const el = en.target;
-      // a small stagger by position within its group makes arrivals settle
-      const sibs = el.parentElement ? [...el.parentElement.querySelectorAll(':scope > .reveal')] : [el];
-      const delay = Math.min(sibs.indexOf(el), 6) * 70;
-      el.style.transition = `opacity .8s ease ${delay}ms, transform .9s cubic-bezier(.2,.6,.2,1) ${delay}ms`;
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-      io.unobserve(el);
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
-  els.forEach((e) => io.observe(e));
+/* ---- real photos, injected in DOM order (graceful fallback) ------------
+ * The .photo blocks appear in a fixed order; drop matching files into
+ * /public/images/ and they replace the labeled placeholders. A missing file
+ * removes its <img> and the designed placeholder shows through — so the layout
+ * is never broken while photography is still being shot. */
+const PHOTO_FILES = [
+  'hero.jpg',                                                   // 1 · hero
+  'craft.jpg',                                                  // 2 · the fold
+  'dish-shrimp.jpg', 'dish-crab.jpg', 'dish-three.jpg',        // 3-8 · the six dishes
+  'dish-veg.jpg', 'dish-lamb.jpg', 'dish-pork.jpg',
+  'heritage.jpg',                                              // 9 · the plaque
+  'house-qianmen.jpg', 'house-yongdingmen.jpg', 'house-fangzhuang.jpg', // 10-12 · houses
+  'gift-box.jpg', 'gift-frozen.jpg', 'gift-plaque.jpg', 'gift-tea.jpg', // 13-16 · gifts
+];
+function setupPhotos() {
+  document.querySelectorAll('.photo').forEach((el, i) => {
+    const file = PHOTO_FILES[i];
+    if (!file) return;
+    const img = new Image();
+    img.className = 'photo-img';
+    img.alt = el.getAttribute('data-shot') || '';
+    img.loading = i > 1 ? 'lazy' : 'eager';
+    img.decoding = 'async';
+    img.onerror = () => img.remove();     // fall back to the labeled placeholder
+    img.src = '/images/' + file;
+    el.insertBefore(img, el.firstChild);
+  });
 }
 
-/* ---- practical chrome — the taxi-card copy ---------------------------- */
+/* ---- taxi-card copy ---------------------------------------------------- */
 function setupChrome() {
   const copyBtn = document.getElementById('taxi-copy');
   const addr = document.getElementById('taxi-addr');
@@ -108,8 +118,69 @@ function setupChrome() {
   }
 }
 
+/* ---- lottie steam over the hero food ---------------------------------- */
+function setupLottie() {
+  const el = document.getElementById('hero-steam');
+  if (!el) return;
+  try {
+    lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/steam.json' });
+  } catch (e) { /* steam is a garnish; never let it break the page */ }
+}
+
+/* ---- the full motion layer (motion-allowed only) ---------------------- */
+function setupMotion() {
+  // weighted smooth scroll, driven by the single gsap ticker
+  const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  const raf = (time) => lenis.raf(time * 1000);
+  gsap.ticker.add(raf);
+  gsap.ticker.lagSmoothing(0);
+  // smooth-scroll to in-page anchors
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href');
+      const target = id.length > 1 && document.querySelector(id);
+      if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+    });
+  });
+
+  // the wordmark resolves character by character
+  const heroHan = document.querySelector('.hero-han');
+  if (heroHan) {
+    const split = new SplitText(heroHan, { type: 'chars' });
+    gsap.from(split.chars, { yPercent: 120, autoAlpha: 0, duration: 1.15, ease: 'expo.out', stagger: 0.14, delay: 0.15 });
+  }
+  gsap.from('.hero-eyebrow', { autoAlpha: 0, y: 14, duration: 1, delay: 0.1 });
+  gsap.from('.hero-lat, .hero-tagline, .hero-cta', { autoAlpha: 0, y: 22, duration: 1, stagger: 0.12, delay: 0.55, ease: 'power3.out' });
+
+  // the hero photo drifts + settles as you scroll past (a slow camera push)
+  const heroPhoto = document.querySelector('.hero .photo');
+  if (heroPhoto) gsap.to(heroPhoto, { yPercent: 12, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // everything else settles into place on arrival, in staggered groups
+  ScrollTrigger.batch('.reveal', {
+    start: 'top 88%',
+    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, overwrite: true }),
+  });
+  // reveal anything already above the fold on load
+  ScrollTrigger.refresh();
+
+  return () => { gsap.ticker.remove(raf); lenis.destroy(); };
+}
+
 export function initSite() {
+  document.documentElement.classList.add('js-ready');
+  setupPhotos();
   setupLanguage();
-  setupReveals();
   setupChrome();
+
+  const mm = gsap.matchMedia();
+  mm.add(
+    { motion: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' },
+    (ctx) => {
+      if (ctx.conditions.reduced) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); return; }
+      setupLottie();
+      return setupMotion();
+    }
+  );
 }

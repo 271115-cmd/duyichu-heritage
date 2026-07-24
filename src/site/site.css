@@ -96,6 +96,9 @@ body::before {
 }
 .photo .mark { font-family: var(--song); font-size: clamp(30px, 6vw, 64px);
   color: rgba(244,236,220,.34); }
+/* a real photo (injected by site.js) covers the labeled placeholder */
+.photo .photo-img { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 2; }
 .photo.round { border-radius: var(--r-lg); }
 .ar-hero { aspect-ratio: 16 / 9; }
 .ar-wide { aspect-ratio: 3 / 2; }
@@ -167,6 +170,11 @@ body::before {
 .hero-cta { margin-top: var(--s-6); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .hero-scroll { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 2;
   font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: rgba(244,236,220,.6); }
+/* lottie steam rising over the hero food — a living garnish, behind the text */
+#hero-steam { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%);
+  width: min(52vw, 460px); aspect-ratio: 260 / 340; z-index: 1; pointer-events: none;
+  opacity: .5; mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { #hero-steam { display: none; } }
 
 /* =========================================================================
    SECTIONS — generous rhythm; light default, one dark heritage chapter
