@@ -1,244 +1,204 @@
-<title>都一处 — Design Direction v2.1</title>
+<title>都一处 — Design Direction v3</title>
 <style>
   :root{
-    /* ground — rich deep wooden brown (walnut), the grounding base */
-    --walnut:#2c2118; --espresso:#221a12; --wood:#38291d;
-    /* warm reversed text */
-    --bone:#ece2cf; --bone-dim:#c0b298; --bone-faint:#8d806a;
-    /* accents, used sparingly — light on dark */
-    --gilt:#cda65a; --oxblood:#a5513e; --honey:#bd934f; --qing:#8b9092;
-    /* material swatch values (production palette) */
-    --cream:#efe9dd; --tan:#e0d7c6;
-    --gilt-line:rgba(205,166,90,.34); --hair:rgba(236,226,207,.12);
+    /* aged cinnabar / weathered palace-wall lacquer — deep, warm, brown-dusted; lit, never flat */
+    --cin-deep:#38130a; --cin:#6b2112; --cin-lit:#8f3618; --lacquer:#48160c;
+    --bone:#f2e9d5; --bone-dim:#d7c39d; --bone-faint:#b98d5f;
+    --gilt:#d8b869; --gilt-hot:#f6d78e;
     --serif:'Hoefler Text','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --song:'Songti SC','STSong','Songti TC',var(--serif);
     --sans:'Helvetica Neue','Helvetica','PingFang SC','Hiragino Sans GB',system-ui,-apple-system,sans-serif;
   }
   *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--walnut); color:var(--bone); font-family:var(--sans);
-    font-size:16px; line-height:1.8; -webkit-font-smoothing:antialiased; letter-spacing:.01em;
-    background-image:
-      radial-gradient(140% 60% at 50% -8%, rgba(205,166,90,.05), transparent 60%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.028'/%3E%3C/svg%3E");
-  }
-  .wrap{max-width:940px; margin:0 auto; padding:0 6vw;}
-  section{padding-block:clamp(96px,15vh,180px);}
-  section + section{border-top:1px solid var(--hair);}
-  .lbl{font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--bone-faint);
-    font-weight:400;}
-  h1,h2,h3{margin:0; font-weight:400; text-wrap:balance;}
-  p{margin:0;}
-  .lead{color:var(--bone-dim); max-width:46ch; font-size:16px;}
-  .hair{height:1px; background:var(--gilt-line); border:0; width:64px; margin:0;}
+  html,body{margin:0;}
+  body{background:var(--cin); color:var(--bone); font-family:var(--sans); overflow-x:hidden;
+    -webkit-font-smoothing:antialiased; letter-spacing:.01em;}
+  /* the living world — canvas holds the aged-cinnabar room + the breathing lantern */
+  #world{position:fixed; inset:0; z-index:0;}
+  /* mineral grain — the dust of centuries; only felt on close looking */
+  .grain{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.055; mix-blend-mode:overlay;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  /* the pinned stage — content drifts through states in the same room */
+  .stage{position:fixed; inset:0; z-index:2; display:grid; place-items:center; pointer-events:none;}
+  .state{position:absolute; width:min(760px,84vw); padding:0 4vw; pointer-events:none;
+    transition:opacity 1.4s ease, transform 1.6s cubic-bezier(.2,.5,.15,1);}
+  .stateB{opacity:0; transform:translateY(18px);}
 
-  /* ── masthead ── */
-  .mast{padding-block:clamp(120px,22vh,240px) clamp(96px,15vh,180px);}
-  .mast .lbl{display:block; margin-bottom:clamp(56px,10vh,120px);}
-  .mast .id{display:flex; align-items:baseline; gap:28px; flex-wrap:wrap;}
-  .mast .han{font-family:var(--song); font-size:clamp(56px,10vw,108px); color:var(--bone);
-    line-height:1; letter-spacing:.06em;}
-  .mast .lat{font-family:var(--serif); font-style:italic; font-size:clamp(22px,3.4vw,38px);
-    color:var(--gilt);}
-  .mast .hair{margin:clamp(40px,6vh,64px) 0;}
-  .mast .thesis{font-family:var(--serif); font-size:clamp(20px,2.4vw,26px); line-height:1.55;
-    color:var(--bone); max-width:22ch; font-style:italic;}
-  .mast .est{margin-top:clamp(32px,5vh,56px); font-size:13px; letter-spacing:.04em; color:var(--bone-faint);}
+  .eyebrow{font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--bone-faint);}
+  .id{display:flex; align-items:baseline; gap:28px; flex-wrap:wrap; margin-top:clamp(46px,10vh,120px);}
+  .id .han{font-family:var(--song); font-size:clamp(58px,10vw,112px); color:var(--bone); line-height:1;
+    letter-spacing:.06em; text-shadow:0 3px 40px rgba(0,0,0,.4);}
+  .id .lat{font-family:var(--serif); font-style:italic; font-size:clamp(22px,3.4vw,38px); color:var(--gilt);}
+  .gline{height:1px; width:60px; margin:clamp(38px,6vh,60px) 0 clamp(26px,4vh,38px);
+    background:linear-gradient(90deg,var(--gilt),transparent);}
+  .thesis{font-family:var(--serif); font-style:italic; font-size:clamp(19px,2.3vw,25px); color:var(--bone);
+    max-width:20ch; line-height:1.5;}
 
-  /* ── one light moment ── */
-  .glow{text-align:center; position:relative; padding-block:clamp(120px,20vh,220px);}
-  .glow::before{content:""; position:absolute; inset:0;
-    background:radial-gradient(46% 60% at 50% 46%, rgba(205,166,90,.30), rgba(165,81,62,.08) 46%, transparent 72%);
-    pointer-events:none;}
-  .glow .lamp{position:relative; width:12px; height:12px; border-radius:50%; margin:0 auto 44px;
-    background:radial-gradient(circle,#ffe9b0,var(--gilt)); box-shadow:0 0 70px 24px rgba(205,166,90,.42);}
-  .glow h2{position:relative; font-family:var(--serif); font-size:clamp(26px,4vw,40px); color:var(--bone);
-    line-height:1.3; max-width:18ch; margin:0 auto;}
-  .glow .sub{position:relative; margin:34px auto 0; color:var(--bone-dim); max-width:40ch; font-size:15px;}
+  .stateB .eyebrow{color:var(--gilt); opacity:.8;}
+  .couplet{font-family:var(--serif); font-size:clamp(30px,4.4vw,50px); color:var(--bone); line-height:1.14;
+    margin-top:clamp(40px,8vh,90px);}
+  .couplet em{font-style:italic; color:var(--gilt);}
+  .han-line{font-family:var(--song); font-size:clamp(26px,3.6vw,40px); color:var(--bone); letter-spacing:.14em;
+    margin-top:clamp(30px,5vh,52px);}
+  .whisper{margin-top:clamp(30px,5vh,48px); color:var(--bone-dim); font-size:15px; max-width:34ch; line-height:1.85;}
 
-  /* ── section head (shared) ── */
-  .head{margin-bottom:clamp(56px,9vh,96px);}
-  .head .lbl{display:block; margin-bottom:22px;}
-  .head h2{font-family:var(--serif); font-size:clamp(24px,3vw,32px); color:var(--bone); line-height:1.25;
-    max-width:20ch;}
-  .head .lead{margin-top:20px;}
+  /* the scroll invitation — a faint breathing thread, never a shouted "scroll" */
+  .hint{position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:3; text-align:center;
+    color:var(--bone-faint); pointer-events:none; transition:opacity 1s ease;}
+  .hint .thread{width:1px; height:46px; margin:0 auto 12px; background:linear-gradient(var(--gilt),transparent);
+    transform-origin:top; animation:breathe 3.6s ease-in-out infinite;}
+  .hint span{font-size:10px; letter-spacing:.34em; text-transform:uppercase;}
+  @keyframes breathe{0%,100%{transform:scaleY(.55);opacity:.5} 50%{transform:scaleY(1);opacity:.95}}
 
-  /* ── palette ── */
-  .swatches{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(28px,5vw,56px) clamp(28px,4vw,44px);}
-  .sw{display:flex; flex-direction:column; gap:16px;}
-  .sw .chip{aspect-ratio:16/10; border-radius:22px; box-shadow:inset 0 0 0 1px var(--hair);}
-  .sw:nth-child(3n) .chip{border-top-right-radius:44px;}
-  .sw .row{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
-  .sw .nm{font-family:var(--serif); font-size:16px; color:var(--bone);}
-  .sw .hex{font-size:12px; letter-spacing:.06em; color:var(--bone-faint); font-variant-numeric:tabular-nums;}
-  .sw .src{font-size:12.5px; color:var(--bone-faint); margin-top:-8px;}
-  @media(max-width:640px){.swatches{grid-template-columns:1fr 1fr;}}
+  /* scroll distance is added by JS only (no-JS keeps a single readable scene) */
+  .driver{height:0;}
 
-  /* ── typography — spacious, one role per row ── */
-  .type{display:flex; flex-direction:column;}
-  .trow{display:grid; grid-template-columns:130px 1fr; gap:clamp(20px,5vw,64px); align-items:baseline;
-    padding-block:clamp(44px,7vh,72px);}
-  .trow + .trow{border-top:1px solid var(--hair);}
-  .trow .k{padding-top:8px;}
-  .t-disp{font-family:var(--serif); font-size:clamp(30px,4vw,46px); color:var(--bone); line-height:1.12;}
-  .t-disp em{font-style:italic; color:var(--gilt);}
-  .t-han{font-family:var(--song); font-size:clamp(34px,5vw,54px); color:var(--bone); letter-spacing:.1em;
-    line-height:1.1;}
-  .t-body{font-family:var(--sans); font-size:16px; line-height:1.9; color:var(--bone-dim); max-width:40ch;}
-  .t-han-body{font-family:var(--sans); font-size:16px; line-height:2; color:var(--bone-dim);
-    letter-spacing:.02em; max-width:34ch;}
-  @media(max-width:640px){.trow{grid-template-columns:1fr; gap:18px;}}
-
-  /* ── shape ── */
-  .shape-grid{display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,7vw,80px); align-items:center;}
-  .forms{display:flex; gap:clamp(28px,5vw,52px); align-items:flex-end; flex-wrap:wrap;}
-  .fm{display:flex; flex-direction:column; align-items:center; gap:18px;}
-  .moongate{width:132px; height:132px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--gilt-line);
-    background:radial-gradient(circle at 40% 34%, rgba(205,166,90,.18), transparent 62%), var(--wood);
-    display:grid; place-items:center; font-family:var(--song); color:var(--gilt); font-size:34px;}
-  .lozenge{width:78px; height:118px; border-radius:44% 44% 46% 46%/38% 38% 62% 62%;
-    background:radial-gradient(circle at 50% 40%, rgba(255,233,176,.9), var(--gilt) 58%, #9a6f28);
-    box-shadow:0 0 46px 8px rgba(205,166,90,.28);}
-  .fm .cap{font-size:12px; color:var(--bone-faint); text-align:center;}
-  .radii{display:flex; gap:16px; flex-wrap:wrap;}
-  .rad{width:74px; height:74px; background:var(--wood); box-shadow:inset 0 0 0 1px var(--hair);
-    display:grid; place-items:center; font-size:11px; color:var(--bone-faint); letter-spacing:.03em;}
-  .crest{margin-top:clamp(48px,8vh,80px); display:flex; flex-direction:column; align-items:center; gap:18px;}
-  @media(max-width:640px){.shape-grid{grid-template-columns:1fr; gap:48px;}}
-
-  /* ── assembled ── */
-  .story{display:grid; grid-template-columns:1fr 1fr; border-radius:36px; overflow:hidden;
-    box-shadow:inset 0 0 0 1px var(--hair); background:var(--espresso);}
-  .story .img{aspect-ratio:4/5; position:relative; display:grid; place-items:center;
-    background:radial-gradient(120% 100% at 32% 24%, rgba(205,166,90,.22), transparent 56%), var(--wood);}
-  .story .img .ring{width:168px; height:168px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--gilt-line);
-    display:grid; place-items:center; font-family:var(--song); color:var(--gilt); font-size:46px;}
-  .story .txt{padding:clamp(40px,6vw,68px); display:flex; flex-direction:column; gap:22px; justify-content:center;}
-  .story .txt h3{font-family:var(--serif); font-size:clamp(26px,3vw,32px); color:var(--bone); line-height:1.2;}
-  .story .txt h3 .han{font-family:var(--song); color:var(--gilt); letter-spacing:.06em;}
-  .story .txt p{color:var(--bone-dim); font-size:15.5px; line-height:1.85; max-width:34ch;}
-  .pill{align-self:flex-start; margin-top:8px; display:inline-flex; align-items:center; gap:8px;
-    background:transparent; color:var(--bone); border-radius:999px; padding:12px 26px; font-size:14px;
-    text-decoration:none; box-shadow:inset 0 0 0 1px var(--gilt-line); font-family:var(--sans); cursor:pointer;
-    letter-spacing:.02em;}
-  @media(max-width:640px){.story{grid-template-columns:1fr;}}
-
-  /* ── close ── */
-  .close{text-align:center; padding-block:clamp(120px,20vh,200px);}
-  .close .q{font-family:var(--serif); font-size:clamp(22px,2.8vw,30px); line-height:1.55; color:var(--bone);
-    max-width:26ch; margin:0 auto; font-style:italic;}
-  .close .q b{color:var(--gilt); font-weight:400; font-style:normal;}
-  .close .foot{margin-top:36px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-faint);}
-
-  a:focus-visible,button:focus-visible{outline:1.5px solid var(--gilt); outline-offset:4px;}
+  @media(prefers-reduced-motion:reduce){ .hint .thread{animation:none;} }
 </style>
 
-<div class="wrap">
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 
-  <!-- MASTHEAD -->
-  <header class="mast">
-    <span class="lbl">都一处 · Design Direction v2.1</span>
-    <div class="id">
-      <span class="han">都一处</span>
-      <span class="lat">Duyichu</span>
-    </div>
-    <hr class="hair">
+<div class="stage">
+  <section class="state stateA">
+    <span class="eyebrow">都一处 · Design Direction v3</span>
+    <div class="id"><span class="han">都一处</span><span class="lat">Duyichu</span></div>
+    <div class="gline"></div>
     <p class="thesis">Warm, grounded, quietly modern.</p>
-    <p class="est">Qianmen shaomai house · founded 1738 · craft registered 非遗</p>
-  </header>
-
-  <!-- ONE LIGHT MOMENT -->
-  <section class="glow">
-    <div class="lamp"></div>
-    <h2>Design with light,<br>not colour.</h2>
-    <p class="sub">A single warm glow over a deep wooden ground — the lantern in a dark room. Never a bright colour to make something "pop."</p>
   </section>
-
-  <!-- PALETTE -->
-  <section>
-    <div class="head">
-      <span class="lbl">01 — Palette</span>
-      <h2>A palette from the house.</h2>
-      <p class="lead">Every value is a real surface in the building. Grounded wood and brick; gilt kept only as light.</p>
-    </div>
-    <div class="swatches">
-      <div class="sw"><div class="chip" style="background:#2c2118"></div><div class="row"><span class="nm">Walnut</span><span class="hex">#2C2118</span></div><span class="src">the ground · deep wood</span></div>
-      <div class="sw"><div class="chip" style="background:#38291d"></div><div class="row"><span class="nm">Warm wood</span><span class="hex">#38291D</span></div><span class="src">raised surfaces</span></div>
-      <div class="sw"><div class="chip" style="background:#a5513e"></div><div class="row"><span class="nm">Oxblood</span><span class="hex">#A5513E</span></div><span class="src">lacquer · deep accent</span></div>
-      <div class="sw"><div class="chip" style="background:#bd934f"></div><div class="row"><span class="nm">Honey</span><span class="hex">#BD934F</span></div><span class="src">warm mid tone</span></div>
-      <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#e9c77e,#cda65a)"></div><div class="row"><span class="nm">Gilt</span><span class="hex">#CDA65A</span></div><span class="src">accent as light only</span></div>
-      <div class="sw"><div class="chip" style="background:#ece2cf"></div><div class="row"><span class="nm">Bone</span><span class="hex">#ECE2CF</span></div><span class="src">the type · warm</span></div>
-      <div class="sw"><div class="chip" style="background:#8b9092"></div><div class="row"><span class="nm">青砖 grey</span><span class="hex">#8B9092</span></div><span class="src">the cool whisper</span></div>
-      <div class="sw"><div class="chip" style="background:#efe9dd"></div><div class="row"><span class="nm">Cream</span><span class="hex">#EFE9DD</span></div><span class="src">light-mode paper</span></div>
-    </div>
+  <section class="state stateB" aria-hidden="true">
+    <span class="eyebrow">Within · 堂内</span>
+    <div class="couplet">Founded <em>1738</em>,<br>by imperial name.</div>
+    <div class="han-line">烧麦 · 非遗</div>
+    <p class="whisper">The making is the heritage. Come closer — the room is lit, and warm.</p>
   </section>
-
-  <!-- TYPOGRAPHY -->
-  <section>
-    <div class="head">
-      <span class="lbl">02 — Typography</span>
-      <h2>Quiet, precise, meticulous.</h2>
-      <p class="lead">A refined serif and a brush-weight 宋 for gravity; a calm sans for reading. Production faces are all self-hosted and China-safe — never a blocked CDN.</p>
-    </div>
-    <div class="type">
-      <div class="trow"><span class="k lbl">Serif · Display</span><div class="t-disp">Founded <em>1738</em>,<br>by imperial name.</div></div>
-      <div class="trow"><span class="k lbl">宋 · Display</span><div class="t-han">烧麦 · 非遗</div></div>
-      <div class="trow"><span class="k lbl">Sans · Body</span><p class="t-body">A calm body sans, open in its forms, unhurried in line-height — reading should feel like room to breathe.</p></div>
-      <div class="trow"><span class="k lbl">黑体 · 正文</span><p class="t-han-body">温润的黑体，字重舒适，行距宽松，让传统的故事读起来从容、可亲。</p></div>
-      <div class="trow"><span class="k lbl">Production</span><p class="t-body" style="font-size:14px;color:var(--bone-faint)">思源宋体 <span style="opacity:.6">Source Han Serif</span> + 思源黑体 <span style="opacity:.6">Source Han Sans</span> — OFL, full CJK + Latin, self-hosted subsets. A fine Latin serif (e.g. Newsreader) may elevate the display line.</p></div>
-    </div>
-  </section>
-
-  <!-- SHAPE -->
-  <section>
-    <div class="head">
-      <span class="lbl">03 — Shape</span>
-      <h2>Soft, blunt, inviting.<br>No hard edges.</h2>
-      <p class="lead">Nothing boxy, nothing a pure circle. Corners rounded — sometimes hand-cut asymmetric — and the forms are quoted from the building.</p>
-    </div>
-    <div class="shape-grid">
-      <div class="forms">
-        <div class="fm"><div class="moongate">圆</div><span class="cap">Moon-gate · 月洞门</span></div>
-        <div class="fm"><div class="lozenge"></div><span class="cap">Lantern · 宫灯</span></div>
-      </div>
-      <div class="radii">
-        <div class="rad" style="border-radius:10px">xs</div>
-        <div class="rad" style="border-radius:18px">sm</div>
-        <div class="rad" style="border-radius:28px">md</div>
-        <div class="rad" style="border-radius:44px">lg</div>
-        <div class="rad" style="border-radius:56px 20px 56px 20px">asym</div>
-      </div>
-    </div>
-    <div class="crest">
-      <svg viewBox="0 0 460 46" width="320" height="42" aria-hidden="true">
-        <path d="M12 32 Q 46 10 96 22 Q 172 38 230 28 Q 288 38 364 22 Q 414 10 448 32" fill="none" stroke="#cda65a" stroke-width="2" stroke-linecap="round" opacity=".85"/>
-      </svg>
-      <span class="cap" style="font-size:12px;color:var(--bone-faint)">官帽椅 crest — the upswept sweep, for dividers</span>
-    </div>
-  </section>
-
-  <!-- ASSEMBLED -->
-  <section>
-    <div class="head">
-      <span class="lbl">04 — Assembled</span>
-      <h2>The direction, at rest.</h2>
-      <p class="lead">Deep ground, one light, quiet type, and room to breathe — a craft card as it would sit on the site.</p>
-    </div>
-    <article class="story">
-      <div class="img"><div class="ring">褶</div></div>
-      <div class="txt">
-        <span class="lbl">The craft · 非遗</span>
-        <h3>The Fold<br><span class="han">十八个褶</span></h3>
-        <p>Eighteen to twenty-four pleats, closed by a single thumb — taught hand to hand since 1738. The making is the heritage.</p>
-        <a class="pill" href="#">Watch the making →</a>
-      </div>
-    </article>
-  </section>
-
-  <!-- CLOSE -->
-  <section class="close">
-    <p class="q">Does it feel like the <b>warm lamplit room</b> — grounded, hand-made, breathing, unmistakably 都一处?</p>
-    <div class="foot">Warm · grounded · quietly modern · no hard edges</div>
-  </section>
-
 </div>
+
+<div class="hint" id="hint" aria-hidden="true"><div class="thread"></div><span>drift deeper</span></div>
+<div class="driver" id="driver"></div>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.getElementById('world'), g = cv && cv.getContext && cv.getContext('2d');
+  if(!g) return;
+
+  var W,H,DPR, patina;
+  function makePatina(){
+    // pre-render a mottled mineral-pigment texture once (the "restoration & dust")
+    var o=document.createElement('canvas'); o.width=o.height=240; var c=o.getContext('2d');
+    var img=c.createImageData(240,240), d=img.data, seed=8123;
+    function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+    for(var i=0;i<d.length;i+=4){ var n=rnd(); var v=n<.5? -18*(.5-n):22*(n-.5);
+      d[i]=18+v; d[i+1]=6+v*.5; d[i+2]=4+v*.4; d[i+3]=Math.abs(v)*3.2; }
+    c.putImageData(img,0,0); return o;
+  }
+  function size(){
+    DPR=Math.min(2, window.devicePixelRatio||1);
+    W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; g.setTransform(DPR,0,0,DPR,0,0);
+  }
+  patina=makePatina(); size(); addEventListener('resize', size, {passive:true});
+
+  var mx=0.5, my=0.42;   // cursor whisper (normalised)
+  if(!reduce) addEventListener('pointermove', function(e){ mx=e.clientX/W; my=e.clientY/H; }, {passive:true});
+
+  // scroll → normalised progress p (0 at the threshold, 1 deep within)
+  var pT=0, p=0;
+  if(!reduce){ document.getElementById('driver').style.height='220vh'; }
+  function onScroll(){ var max=document.documentElement.scrollHeight-innerHeight;
+    pT = max>0 ? Math.min(1, Math.max(0, scrollY/max)) : 0; }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  function smooth(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+  function mix(a,b,t){ return a+(b-a)*t; }
+  var A=document.querySelector('.stateA'), B=document.querySelector('.stateB'), hint=document.getElementById('hint');
+
+  // organic lantern flicker — layered incommensurate oscillators + a slow draft
+  function flicker(t){
+    return 1 + 0.045*Math.sin(t*7.3) + 0.032*Math.sin(t*11.9+1.3)
+             + 0.022*Math.sin(t*17.7+2.1) + 0.05*Math.sin(t*1.1+0.4)   // slow draft swell
+             - 0.02*Math.max(0, Math.sin(t*0.6-1.8));                    // occasional gentle dip
+  }
+
+  function frame(fl, br, sway, pp){
+    g.clearRect(0,0,W,H);
+    var warm = pp;                                   // deeper in → warmer, closer light
+    var lx = W*0.5 + sway + (mx-0.5)*W*0.03;
+    var ly = H*(0.40 - pp*0.05);
+    var lit = (0.60 + warm*0.42) * fl;               // overall luminance
+
+    // 1 — the aged-cinnabar room: dusty edges → rich wall → lit near the lantern
+    var bg = g.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W,H)*0.95);
+    bg.addColorStop(0, 'rgba('+Math.round(mix(120,168,warm))+','+Math.round(mix(48,74,warm))+',34,1)');
+    bg.addColorStop(0.34, '#6b2112');
+    bg.addColorStop(0.72, '#4a160d');
+    bg.addColorStop(1, '#320f07');
+    g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+    // 2 — mineral patina (tiled), quiet
+    g.globalAlpha=0.5; var s=240;
+    for(var yy=0; yy<H; yy+=s) for(var xx=0; xx<W; xx+=s) g.drawImage(patina, xx, yy);
+    g.globalAlpha=1;
+
+    // 3 — the lantern object: a soft glowing hex-lozenge that sways + breathes
+    var lw=54*br, lh=92*br;
+    var body=g.createLinearGradient(lx, ly-lh, lx, ly+lh);
+    body.addColorStop(0,'rgba(255,'+Math.round(228*fl)+','+Math.round(150*fl)+',0.0)');
+    body.addColorStop(0.5,'rgba(255,'+Math.round(224*fl)+','+Math.round(150*fl)+','+(0.85*lit)+')');
+    body.addColorStop(1,'rgba(210,'+Math.round(120*fl)+',60,0.0)');
+    g.save(); g.translate(lx,ly);
+    g.beginPath();
+    g.moveTo(0,-lh); g.bezierCurveTo(lw,-lh*.6, lw,lh*.6, 0,lh); g.bezierCurveTo(-lw,lh*.6,-lw,-lh*.6,0,-lh);
+    g.closePath(); g.fillStyle=body; g.fill(); g.restore();
+
+    // 4 — diffusion: a wide warm halo + a tight hot core (believable bloom)
+    g.globalCompositeOperation='lighter';
+    var halo=g.createRadialGradient(lx,ly,0,lx,ly,Math.min(W,H)*0.66*br);
+    halo.addColorStop(0,'rgba(232,190,110,'+(0.20*lit)+')');
+    halo.addColorStop(0.26,'rgba(210,140,72,'+(0.12*lit)+')');
+    halo.addColorStop(0.62,'rgba(150,66,36,'+(0.045*lit)+')');
+    halo.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=halo; g.fillRect(0,0,W,H);
+    var core=g.createRadialGradient(lx,ly,0,lx,ly,Math.min(W,H)*0.15*br);
+    core.addColorStop(0,'rgba(255,'+Math.round(230*fl)+',170,'+(0.18*lit)+')');
+    core.addColorStop(1,'rgba(255,230,170,0)');
+    g.fillStyle=core; g.fillRect(0,0,W,H);
+
+    // 5 — the light pools on the floor (grows as we move deeper in)
+    var fy=H*(0.9-pp*0.04), pr=W*(0.24+pp*0.14);
+    var pool=g.createRadialGradient(lx,fy,0,lx,fy,pr);
+    pool.addColorStop(0,'rgba(220,150,80,'+(0.14*lit*(0.4+pp))+')');
+    pool.addColorStop(1,'rgba(0,0,0,0)');
+    g.save(); g.translate(lx,fy); g.scale(1,0.34); g.translate(-lx,-fy);
+    g.fillStyle=pool; g.fillRect(0,0,W,H); g.restore();
+
+    // 6 — vignette: the room falls to shadow at the edges
+    g.globalCompositeOperation='source-over';
+    var vg=g.createRadialGradient(W*0.5,H*0.5,Math.min(W,H)*0.3,W*0.5,H*0.5,Math.max(W,H)*0.72);
+    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(20,6,3,'+(0.5-pp*0.12)+')');
+    g.fillStyle=vg; g.fillRect(0,0,W,H);
+  }
+
+  // seamless drift: content states cross-dissolve; you never land on a "section"
+  function drift(pp){
+    var a=1-smooth(0.10,0.42,pp), b=smooth(0.50,0.80,pp);
+    A.style.opacity=a; A.style.transform='translateY('+(-pp*24)+'px)';
+    B.style.opacity=b; B.style.transform='translateY('+((1-b)*18)+'px)';
+    hint.style.opacity=1-smooth(0,0.08,pp);
+  }
+
+  if(reduce){ // still and readable, but the room is lit
+    p=0; onScroll(); frame(1,1,0,0); drift(0); return;
+  }
+  var t0=performance.now?performance.now():Date.now();
+  (function loop(now){
+    now = now || (performance.now?performance.now():Date.now());
+    var t=(now-t0)/1000;
+    p += (pT-p)*0.06;                       // ease scroll → smooth, effortless
+    frame(flicker(t), 1+0.045*Math.sin(t*0.55), 7*Math.sin(t*0.33)+3.4*Math.sin(t*0.19+1), p);
+    drift(p);
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
