@@ -1,290 +1,244 @@
-<title>都一处 — Design Direction v2</title>
+<title>都一处 — Design Direction v2.1</title>
 <style>
   :root{
-    --cream:#efe9dd; --tan:#e0d7c6; --paper-shadow:#d8cfbf;
-    --oxblood:#6e2f28; --honey:#a97e4a; --rosewood:#4a3324;
-    --qingzhuan:#8f9091; --ink:#221d17; --ink-soft:#3a3128;
-    --gilt:#c9a24c; --lamp:#e8b24e;
-    --r-xs:10px; --r-sm:18px; --r-md:28px; --r-lg:48px; --r-xl:92px; --r-pill:999px;
-    --s-4:16px; --s-5:24px; --s-6:40px; --s-7:64px; --s-8:96px; --s-9:128px;
-    --shadow-sm:0 3px 14px rgba(34,29,23,.07);
-    --shadow-md:0 16px 44px rgba(34,29,23,.12);
-    --hairline:rgba(143,144,145,.20);
-    --serif:'Iowan Old Style','Palatino Linotype','Palatino','Book Antiqua',Georgia,serif;
+    /* ground — rich deep wooden brown (walnut), the grounding base */
+    --walnut:#2c2118; --espresso:#221a12; --wood:#38291d;
+    /* warm reversed text */
+    --bone:#ece2cf; --bone-dim:#c0b298; --bone-faint:#8d806a;
+    /* accents, used sparingly — light on dark */
+    --gilt:#cda65a; --oxblood:#a5513e; --honey:#bd934f; --qing:#8b9092;
+    /* material swatch values (production palette) */
+    --cream:#efe9dd; --tan:#e0d7c6;
+    --gilt-line:rgba(205,166,90,.34); --hair:rgba(236,226,207,.12);
+    --serif:'Hoefler Text','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --song:'Songti SC','STSong','Songti TC',var(--serif);
-    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+    --sans:'Helvetica Neue','Helvetica','PingFang SC','Hiragino Sans GB',system-ui,-apple-system,sans-serif;
   }
   *{box-sizing:border-box;}
-  /* Deliberate single visual world: this is a colour reference, so it holds the warm palette
-     regardless of the viewer's theme — the day/night duality lives INSIDE the page as content. */
   body{
-    margin:0; background:var(--cream); color:var(--ink); font-family:var(--sans);
-    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+    margin:0; background:var(--walnut); color:var(--bone); font-family:var(--sans);
+    font-size:16px; line-height:1.8; -webkit-font-smoothing:antialiased; letter-spacing:.01em;
     background-image:
-      radial-gradient(120% 80% at 15% -10%, rgba(201,162,76,.06), transparent 60%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+      radial-gradient(140% 60% at 50% -8%, rgba(205,166,90,.05), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.028'/%3E%3C/svg%3E");
   }
-  .wrap{max-width:min(1080px,92vw); margin:0 auto; padding:var(--s-8) 0 var(--s-9);
-    display:flex; flex-direction:column; gap:var(--s-9);}
-  .eyebrow{font-size:12.5px; letter-spacing:.22em; text-transform:uppercase;
-    color:var(--qingzhuan); font-weight:600;}
-  h1,h2,h3{text-wrap:balance; font-weight:400; margin:0;}
-  p{margin:0; max-width:60ch;}
-  .measure{max-width:56ch;}
-  .rule{height:1px; background:var(--gilt); opacity:.55; border:0; width:56px;}
+  .wrap{max-width:940px; margin:0 auto; padding:0 6vw;}
+  section{padding-block:clamp(96px,15vh,180px);}
+  section + section{border-top:1px solid var(--hair);}
+  .lbl{font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--bone-faint);
+    font-weight:400;}
+  h1,h2,h3{margin:0; font-weight:400; text-wrap:balance;}
+  p{margin:0;}
+  .lead{color:var(--bone-dim); max-width:46ch; font-size:16px;}
+  .hair{height:1px; background:var(--gilt-line); border:0; width:64px; margin:0;}
 
   /* ── masthead ── */
-  .mast{display:flex; flex-direction:column; gap:var(--s-6);}
-  .mast .title{display:flex; align-items:baseline; gap:24px; flex-wrap:wrap;}
-  .mast .han{font-family:var(--song); font-size:clamp(72px,13vw,148px); color:var(--oxblood);
-    line-height:.9; letter-spacing:.04em;}
-  .mast .lat{font-family:var(--serif); font-style:italic; font-size:clamp(28px,5vw,52px);
-    color:var(--rosewood);}
-  .mast .thesis{font-family:var(--serif); font-size:clamp(21px,2.6vw,28px); line-height:1.4;
-    color:var(--ink-soft); max-width:24ch;}
-  .est{font-size:13px; letter-spacing:.06em; color:var(--qingzhuan);}
-  .est b{color:var(--oxblood); font-weight:600;}
+  .mast{padding-block:clamp(120px,22vh,240px) clamp(96px,15vh,180px);}
+  .mast .lbl{display:block; margin-bottom:clamp(56px,10vh,120px);}
+  .mast .id{display:flex; align-items:baseline; gap:28px; flex-wrap:wrap;}
+  .mast .han{font-family:var(--song); font-size:clamp(56px,10vw,108px); color:var(--bone);
+    line-height:1; letter-spacing:.06em;}
+  .mast .lat{font-family:var(--serif); font-style:italic; font-size:clamp(22px,3.4vw,38px);
+    color:var(--gilt);}
+  .mast .hair{margin:clamp(40px,6vh,64px) 0;}
+  .mast .thesis{font-family:var(--serif); font-size:clamp(20px,2.4vw,26px); line-height:1.55;
+    color:var(--bone); max-width:22ch; font-style:italic;}
+  .mast .est{margin-top:clamp(32px,5vh,56px); font-size:13px; letter-spacing:.04em; color:var(--bone-faint);}
 
-  /* ── duality: light not colour ── */
-  .duality{display:grid; grid-template-columns:1fr 1fr; gap:var(--s-5);}
-  .panel{border-radius:var(--r-lg); padding:var(--s-7) var(--s-6); min-height:340px;
-    display:flex; flex-direction:column; justify-content:flex-end; gap:14px; box-shadow:var(--shadow-md);
-    position:relative; overflow:hidden;}
-  .panel .tag{font-size:12px; letter-spacing:.18em; text-transform:uppercase;}
-  .panel h3{font-family:var(--serif); font-size:30px; line-height:1.15;}
-  .paper{background:linear-gradient(160deg,#f4efe4,var(--tan)); color:var(--rosewood);
-    border-top-left-radius:var(--r-xl);}
-  .paper .tag{color:var(--qingzhuan);}
-  .paper .moon{position:absolute; top:38px; right:38px; width:120px; height:120px; border-radius:50%;
-    background:radial-gradient(circle at 38% 32%, #fff6e4, var(--honey)); box-shadow:inset 0 0 0 2px rgba(201,162,76,.5), var(--shadow-sm);}
-  .night{background:radial-gradient(120% 90% at 72% 26%, rgba(232,178,78,.42), rgba(110,47,40,.20) 42%, var(--ink) 74%);
-    color:#f1e6d2; border-bottom-right-radius:var(--r-xl);}
-  .night .tag{color:var(--gilt);}
-  .night .lamp{position:absolute; top:44px; right:52px; width:70px; height:96px;
-    border-radius:44% 44% 46% 46%/40% 40% 60% 60%;
-    background:radial-gradient(circle at 50% 42%, #ffe9b0, var(--lamp) 55%, #b9781f);
-    box-shadow:0 0 60px 18px rgba(232,178,78,.45);}
-  .cap{display:flex; gap:14px; align-items:flex-start; color:var(--ink-soft);}
-  .cap .rule{margin-top:13px; flex:0 0 auto;}
+  /* ── one light moment ── */
+  .glow{text-align:center; position:relative; padding-block:clamp(120px,20vh,220px);}
+  .glow::before{content:""; position:absolute; inset:0;
+    background:radial-gradient(46% 60% at 50% 46%, rgba(205,166,90,.30), rgba(165,81,62,.08) 46%, transparent 72%);
+    pointer-events:none;}
+  .glow .lamp{position:relative; width:12px; height:12px; border-radius:50%; margin:0 auto 44px;
+    background:radial-gradient(circle,#ffe9b0,var(--gilt)); box-shadow:0 0 70px 24px rgba(205,166,90,.42);}
+  .glow h2{position:relative; font-family:var(--serif); font-size:clamp(26px,4vw,40px); color:var(--bone);
+    line-height:1.3; max-width:18ch; margin:0 auto;}
+  .glow .sub{position:relative; margin:34px auto 0; color:var(--bone-dim); max-width:40ch; font-size:15px;}
 
-  /* ── section shell ── */
-  .sec{display:flex; flex-direction:column; gap:var(--s-6);}
-  .sec-head{display:flex; flex-direction:column; gap:12px;}
-  .sec-head h2{font-family:var(--serif); font-size:clamp(26px,3.4vw,36px); color:var(--rosewood);}
-  .sec-head .lead{color:var(--ink-soft); font-size:18px;}
+  /* ── section head (shared) ── */
+  .head{margin-bottom:clamp(56px,9vh,96px);}
+  .head .lbl{display:block; margin-bottom:22px;}
+  .head h2{font-family:var(--serif); font-size:clamp(24px,3vw,32px); color:var(--bone); line-height:1.25;
+    max-width:20ch;}
+  .head .lead{margin-top:20px;}
 
   /* ── palette ── */
-  .swatches{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:var(--s-4);}
-  .sw{border-radius:var(--r-md); overflow:hidden; box-shadow:var(--shadow-sm); background:#fff;}
-  .sw:nth-child(3n){border-top-right-radius:var(--r-lg);}
-  .sw:nth-child(4n){border-bottom-left-radius:var(--r-lg);}
-  .sw .chip{height:104px;}
-  .sw .meta{padding:14px 16px 18px; display:flex; flex-direction:column; gap:3px;}
-  .sw .nm{font-family:var(--serif); font-size:18px; color:var(--ink);}
-  .sw .hex{font-size:12.5px; letter-spacing:.04em; color:var(--qingzhuan); font-variant-numeric:tabular-nums;}
-  .sw .src{font-size:12.5px; color:var(--honey);}
-  .accent-note{display:flex; gap:16px; align-items:center; padding:22px 26px; border-radius:var(--r-lg);
-    background:var(--ink); color:#f1e6d2; box-shadow:var(--shadow-md);}
-  .accent-note .dot{flex:0 0 auto; width:42px; height:42px; border-radius:50%;
-    background:radial-gradient(circle at 42% 38%, #ffe9b0, var(--gilt)); box-shadow:0 0 34px 6px rgba(232,178,78,.5);}
-  .accent-note b{color:var(--gilt); font-weight:600;}
+  .swatches{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(28px,5vw,56px) clamp(28px,4vw,44px);}
+  .sw{display:flex; flex-direction:column; gap:16px;}
+  .sw .chip{aspect-ratio:16/10; border-radius:22px; box-shadow:inset 0 0 0 1px var(--hair);}
+  .sw:nth-child(3n) .chip{border-top-right-radius:44px;}
+  .sw .row{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
+  .sw .nm{font-family:var(--serif); font-size:16px; color:var(--bone);}
+  .sw .hex{font-size:12px; letter-spacing:.06em; color:var(--bone-faint); font-variant-numeric:tabular-nums;}
+  .sw .src{font-size:12.5px; color:var(--bone-faint); margin-top:-8px;}
+  @media(max-width:640px){.swatches{grid-template-columns:1fr 1fr;}}
 
-  /* ── shape language ── */
-  .radii{display:flex; gap:var(--s-4); flex-wrap:wrap;}
-  .rad{background:var(--tan); box-shadow:var(--shadow-sm); display:grid; place-items:center;
-    width:84px; height:84px; color:var(--rosewood); font-size:12px; letter-spacing:.03em;}
-  .forms{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--s-5);}
-  .form{background:#fff; border-radius:var(--r-md); padding:26px; box-shadow:var(--shadow-sm);
-    display:flex; flex-direction:column; gap:16px; align-items:center; text-align:center;}
-  .form .art{width:100%; height:130px; display:grid; place-items:center;}
-  .moongate{width:130px; height:130px; border-radius:50%; box-shadow:inset 0 0 0 3px var(--gilt);
-    background:linear-gradient(150deg,#f4efe4,var(--honey)); display:grid; place-items:center;
-    font-family:var(--song); color:var(--oxblood); font-size:34px;}
-  .lozenge{width:96px; height:128px; border-radius:46% 46% 46% 46%/34% 34% 66% 66%;
-    background:radial-gradient(circle at 50% 40%, #fff2d6, var(--lamp) 62%, #b9781f);
-    box-shadow:0 0 40px 6px rgba(232,178,78,.35);}
-  .form .lbl{font-family:var(--serif); font-size:18px; color:var(--ink);}
-  .form .sub{font-size:13.5px; color:var(--qingzhuan);}
-  .crest-wrap{grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:10px;
-    padding:8px 0;}
-  .crest svg{display:block;}
+  /* ── typography — spacious, one role per row ── */
+  .type{display:flex; flex-direction:column;}
+  .trow{display:grid; grid-template-columns:130px 1fr; gap:clamp(20px,5vw,64px); align-items:baseline;
+    padding-block:clamp(44px,7vh,72px);}
+  .trow + .trow{border-top:1px solid var(--hair);}
+  .trow .k{padding-top:8px;}
+  .t-disp{font-family:var(--serif); font-size:clamp(30px,4vw,46px); color:var(--bone); line-height:1.12;}
+  .t-disp em{font-style:italic; color:var(--gilt);}
+  .t-han{font-family:var(--song); font-size:clamp(34px,5vw,54px); color:var(--bone); letter-spacing:.1em;
+    line-height:1.1;}
+  .t-body{font-family:var(--sans); font-size:16px; line-height:1.9; color:var(--bone-dim); max-width:40ch;}
+  .t-han-body{font-family:var(--sans); font-size:16px; line-height:2; color:var(--bone-dim);
+    letter-spacing:.02em; max-width:34ch;}
+  @media(max-width:640px){.trow{grid-template-columns:1fr; gap:18px;}}
 
-  /* ── typography specimen ── */
-  .type-grid{display:grid; grid-template-columns:1fr 1fr; gap:var(--s-6); align-items:start;}
-  .spec .k{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--qingzhuan);
-    margin-bottom:10px;}
-  .spec .disp{font-family:var(--serif); font-size:clamp(34px,4vw,50px); color:var(--rosewood); line-height:1.05;}
-  .spec .disp em{color:var(--oxblood);}
-  .spec .han-h{font-family:var(--song); font-size:clamp(34px,4vw,50px); color:var(--oxblood); letter-spacing:.06em;}
-  .spec .body{margin-top:14px; color:var(--ink-soft);}
-  .pill{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:20px;
-    background:var(--oxblood); color:#f6ecdb; border-radius:var(--r-pill); padding:12px 24px;
-    font-size:15px; text-decoration:none; box-shadow:var(--shadow-sm); border:0; cursor:pointer;
-    font-family:var(--sans);}
-  .pill.ghost{background:transparent; color:var(--rosewood); box-shadow:inset 0 0 0 1.5px var(--honey);}
+  /* ── shape ── */
+  .shape-grid{display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,7vw,80px); align-items:center;}
+  .forms{display:flex; gap:clamp(28px,5vw,52px); align-items:flex-end; flex-wrap:wrap;}
+  .fm{display:flex; flex-direction:column; align-items:center; gap:18px;}
+  .moongate{width:132px; height:132px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--gilt-line);
+    background:radial-gradient(circle at 40% 34%, rgba(205,166,90,.18), transparent 62%), var(--wood);
+    display:grid; place-items:center; font-family:var(--song); color:var(--gilt); font-size:34px;}
+  .lozenge{width:78px; height:118px; border-radius:44% 44% 46% 46%/38% 38% 62% 62%;
+    background:radial-gradient(circle at 50% 40%, rgba(255,233,176,.9), var(--gilt) 58%, #9a6f28);
+    box-shadow:0 0 46px 8px rgba(205,166,90,.28);}
+  .fm .cap{font-size:12px; color:var(--bone-faint); text-align:center;}
+  .radii{display:flex; gap:16px; flex-wrap:wrap;}
+  .rad{width:74px; height:74px; background:var(--wood); box-shadow:inset 0 0 0 1px var(--hair);
+    display:grid; place-items:center; font-size:11px; color:var(--bone-faint); letter-spacing:.03em;}
+  .crest{margin-top:clamp(48px,8vh,80px); display:flex; flex-direction:column; align-items:center; gap:18px;}
+  @media(max-width:640px){.shape-grid{grid-template-columns:1fr; gap:48px;}}
 
-  /* ── assembled moment ── */
-  .story{display:grid; grid-template-columns:1.05fr 1fr; gap:0; border-radius:var(--r-lg);
-    overflow:hidden; box-shadow:var(--shadow-md); background:#fff;}
-  .story .img{background:radial-gradient(120% 100% at 30% 20%, rgba(232,178,78,.35), transparent 55%),
-      linear-gradient(150deg,var(--rosewood),var(--ink)); min-height:360px; position:relative;
-      display:grid; place-items:center;}
-  .story .img .ring{width:190px; height:190px; border-radius:50%; box-shadow:inset 0 0 0 2px rgba(201,162,76,.7);
-      background:radial-gradient(circle at 42% 36%, rgba(255,238,196,.28), transparent 60%);
-      display:grid; place-items:center; font-family:var(--song); color:#f4d9a0; font-size:52px;}
-  .story .txt{padding:var(--s-7) var(--s-6); display:flex; flex-direction:column; gap:16px;
-    justify-content:center; background:linear-gradient(180deg,#fbf7ee,var(--cream));}
-  .story .txt .k{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--honey);}
-  .story .txt h3{font-family:var(--serif); font-size:33px; color:var(--rosewood); line-height:1.1;}
-  .story .txt h3 .han{font-family:var(--song); color:var(--oxblood);}
+  /* ── assembled ── */
+  .story{display:grid; grid-template-columns:1fr 1fr; border-radius:36px; overflow:hidden;
+    box-shadow:inset 0 0 0 1px var(--hair); background:var(--espresso);}
+  .story .img{aspect-ratio:4/5; position:relative; display:grid; place-items:center;
+    background:radial-gradient(120% 100% at 32% 24%, rgba(205,166,90,.22), transparent 56%), var(--wood);}
+  .story .img .ring{width:168px; height:168px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--gilt-line);
+    display:grid; place-items:center; font-family:var(--song); color:var(--gilt); font-size:46px;}
+  .story .txt{padding:clamp(40px,6vw,68px); display:flex; flex-direction:column; gap:22px; justify-content:center;}
+  .story .txt h3{font-family:var(--serif); font-size:clamp(26px,3vw,32px); color:var(--bone); line-height:1.2;}
+  .story .txt h3 .han{font-family:var(--song); color:var(--gilt); letter-spacing:.06em;}
+  .story .txt p{color:var(--bone-dim); font-size:15.5px; line-height:1.85; max-width:34ch;}
+  .pill{align-self:flex-start; margin-top:8px; display:inline-flex; align-items:center; gap:8px;
+    background:transparent; color:var(--bone); border-radius:999px; padding:12px 26px; font-size:14px;
+    text-decoration:none; box-shadow:inset 0 0 0 1px var(--gilt-line); font-family:var(--sans); cursor:pointer;
+    letter-spacing:.02em;}
+  @media(max-width:640px){.story{grid-template-columns:1fr;}}
 
-  /* ── ship test ── */
-  .test{border-radius:var(--r-lg); border-top-right-radius:var(--r-xl); background:var(--ink);
-    color:#e9dcc4; padding:var(--s-7) var(--s-6); box-shadow:var(--shadow-md);}
-  .test .q{font-family:var(--serif); font-size:clamp(20px,2.4vw,26px); line-height:1.5; max-width:44ch;}
-  .test .q b{color:var(--gilt); font-weight:600;}
-  .test .foot{margin-top:22px; font-size:13px; letter-spacing:.05em; color:var(--qingzhuan);}
+  /* ── close ── */
+  .close{text-align:center; padding-block:clamp(120px,20vh,200px);}
+  .close .q{font-family:var(--serif); font-size:clamp(22px,2.8vw,30px); line-height:1.55; color:var(--bone);
+    max-width:26ch; margin:0 auto; font-style:italic;}
+  .close .q b{color:var(--gilt); font-weight:400; font-style:normal;}
+  .close .foot{margin-top:36px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--bone-faint);}
 
-  @media (max-width:720px){
-    .duality,.type-grid,.story{grid-template-columns:1fr;}
-    .story .img{min-height:240px;}
-    .wrap{gap:var(--s-8); padding-top:var(--s-7);}
-  }
-  a:focus-visible,button:focus-visible{outline:2px solid var(--gilt); outline-offset:3px;}
+  a:focus-visible,button:focus-visible{outline:1.5px solid var(--gilt); outline-offset:4px;}
 </style>
 
 <div class="wrap">
 
   <!-- MASTHEAD -->
   <header class="mast">
-    <span class="eyebrow">都一处 · Design Direction v2</span>
-    <div class="title">
+    <span class="lbl">都一处 · Design Direction v2.1</span>
+    <div class="id">
       <span class="han">都一处</span>
       <span class="lat">Duyichu</span>
     </div>
-    <hr class="rule">
-    <div style="display:flex; gap:48px; flex-wrap:wrap; align-items:flex-end;">
-      <p class="thesis">Warm, grounded, quietly modern — heritage rendered with contemporary confidence.</p>
-      <p class="est">Qianmen shaomai house · <b>founded 1738</b><br>craft registered intangible cultural heritage · 非遗</p>
-    </div>
+    <hr class="hair">
+    <p class="thesis">Warm, grounded, quietly modern.</p>
+    <p class="est">Qianmen shaomai house · founded 1738 · craft registered 非遗</p>
   </header>
 
-  <!-- DUALITY: light not colour -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2>Design with light, not colour</h2>
-      <p class="lead measure">The old site borrowed "appeal" from bright colour and hard edges — spending the one thing 都一处 owns: 300 years of grounded legitimacy. The mood engine here is a single warm glow over a grounded base. Paper by day; lamplight by night.</p>
-    </div>
-    <div class="duality">
-      <div class="panel paper">
-        <div class="moon"></div>
-        <span class="tag">Paper · day</span>
-        <h3>Cream plaster, honey wood,<br>a calm column of type.</h3>
-      </div>
-      <div class="panel night">
-        <div class="lamp"></div>
-        <span class="tag">Lamplight · night</span>
-        <h3>One warm glow —<br>the lantern in a dark‑wood room.</h3>
-      </div>
-    </div>
-    <div class="cap"><hr class="rule"><p class="measure">Never a bright colour to "pop." Reach instead for <em>light</em> (a soft glow) or a <em>heavier wood tone</em>. One accent over a grounded ground.</p></div>
+  <!-- ONE LIGHT MOMENT -->
+  <section class="glow">
+    <div class="lamp"></div>
+    <h2>Design with light,<br>not colour.</h2>
+    <p class="sub">A single warm glow over a deep wooden ground — the lantern in a dark room. Never a bright colour to make something "pop."</p>
   </section>
 
   <!-- PALETTE -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2>A palette from the house</h2>
-      <p class="lead measure">Every value is a real surface in the building — not a mood board. The grounded browns give safety and reassurance; the cool 青砖 grey keeps the warmth from cloying.</p>
+  <section>
+    <div class="head">
+      <span class="lbl">01 — Palette</span>
+      <h2>A palette from the house.</h2>
+      <p class="lead">Every value is a real surface in the building. Grounded wood and brick; gilt kept only as light.</p>
     </div>
     <div class="swatches">
-      <div class="sw"><div class="chip" style="background:#efe9dd"></div><div class="meta"><span class="nm">Cream plaster</span><span class="hex">#EFE9DD</span><span class="src">the wall ground</span></div></div>
-      <div class="sw"><div class="chip" style="background:#e0d7c6"></div><div class="meta"><span class="nm">Tan marble</span><span class="hex">#E0D7C6</span><span class="src">the dado cap band</span></div></div>
-      <div class="sw"><div class="chip" style="background:#6e2f28"></div><div class="meta"><span class="nm">Oxblood</span><span class="hex">#6E2F28</span><span class="src">lacquer · the primary</span></div></div>
-      <div class="sw"><div class="chip" style="background:#a97e4a"></div><div class="meta"><span class="nm">Honey wood</span><span class="hex">#A97E4A</span><span class="src">the tabletop</span></div></div>
-      <div class="sw"><div class="chip" style="background:#4a3324"></div><div class="meta"><span class="nm">Rosewood</span><span class="hex">#4A3324</span><span class="src">deep anchors · text</span></div></div>
-      <div class="sw"><div class="chip" style="background:#8f9091"></div><div class="meta"><span class="nm">青砖 grey</span><span class="hex">#8F9091</span><span class="src">the brick · quiet UI</span></div></div>
-      <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#e8b24e,#c9a24c)"></div><div class="meta"><span class="nm">Gilt / lamp</span><span class="hex">#C9A24C</span><span class="src">accent as LIGHT only</span></div></div>
-      <div class="sw"><div class="chip" style="background:#221d17"></div><div class="meta"><span class="nm">Warm ink</span><span class="hex">#221D17</span><span class="src">night ground · never #000</span></div></div>
-    </div>
-    <div class="accent-note"><span class="dot"></span><p>Gilt appears as a <b>thin line, a glint, a small glow</b> — never a button‑sized block of gold. When the reflex says "add a colour to pop," add light instead.</p></div>
-  </section>
-
-  <!-- SHAPE LANGUAGE -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2>Soft, blunt, inviting — no hard edges</h2>
-      <p class="lead measure">Nothing is boxy; nothing is a pure circle. The target is <em>blunt and cozy</em> — a river stone, a worn wooden edge. Corners are rounded, sometimes hand‑cut asymmetric, and the forms are quoted from the building itself.</p>
-    </div>
-    <div class="radii">
-      <div class="rad" style="border-radius:10px">xs · 10</div>
-      <div class="rad" style="border-radius:18px">sm · 18</div>
-      <div class="rad" style="border-radius:28px">md · 28</div>
-      <div class="rad" style="border-radius:48px">lg · 48</div>
-      <div class="rad" style="border-radius:64px 24px 64px 24px">xl · asym</div>
-      <div class="rad" style="border-radius:999px">pill</div>
-    </div>
-    <div class="forms">
-      <div class="form"><div class="art"><div class="moongate">圆</div></div><span class="lbl">Moon‑gate arch</span><span class="sub">月洞门 — frames imagery + portraits</span></div>
-      <div class="form"><div class="art"><div class="lozenge"></div></div><span class="lbl">Lantern lozenge</span><span class="sub">宫灯 — warm tiles, the glow</span></div>
-      <div class="form"><div class="art"><div style="width:150px;height:96px;border-radius:64px 24px 64px 24px;background:linear-gradient(150deg,var(--honey),var(--rosewood));box-shadow:var(--shadow-sm)"></div></div><span class="lbl">Hand‑cut corners</span><span class="sub">asymmetric radii · never CSS‑default</span></div>
-      <div class="crest-wrap">
-        <div class="crest">
-          <svg viewBox="0 0 460 46" width="360" height="46" aria-hidden="true">
-            <path d="M10 34 Q 46 8 96 22 Q 172 40 230 28 Q 288 40 364 22 Q 414 8 450 34" fill="none" stroke="#6e2f28" stroke-width="4" stroke-linecap="round"/>
-            <path d="M10 34 Q 46 8 96 22 Q 172 40 230 28 Q 288 40 364 22 Q 414 8 450 34" fill="none" stroke="#c9a24c" stroke-width="1.4" stroke-linecap="round" opacity=".8" transform="translate(0,4)"/>
-          </svg>
-        </div>
-        <span class="form" style="background:none;box-shadow:none;padding:0"><span class="sub">官帽椅 crest — the upswept sweep, for section tops + dividers</span></span>
-      </div>
+      <div class="sw"><div class="chip" style="background:#2c2118"></div><div class="row"><span class="nm">Walnut</span><span class="hex">#2C2118</span></div><span class="src">the ground · deep wood</span></div>
+      <div class="sw"><div class="chip" style="background:#38291d"></div><div class="row"><span class="nm">Warm wood</span><span class="hex">#38291D</span></div><span class="src">raised surfaces</span></div>
+      <div class="sw"><div class="chip" style="background:#a5513e"></div><div class="row"><span class="nm">Oxblood</span><span class="hex">#A5513E</span></div><span class="src">lacquer · deep accent</span></div>
+      <div class="sw"><div class="chip" style="background:#bd934f"></div><div class="row"><span class="nm">Honey</span><span class="hex">#BD934F</span></div><span class="src">warm mid tone</span></div>
+      <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#e9c77e,#cda65a)"></div><div class="row"><span class="nm">Gilt</span><span class="hex">#CDA65A</span></div><span class="src">accent as light only</span></div>
+      <div class="sw"><div class="chip" style="background:#ece2cf"></div><div class="row"><span class="nm">Bone</span><span class="hex">#ECE2CF</span></div><span class="src">the type · warm</span></div>
+      <div class="sw"><div class="chip" style="background:#8b9092"></div><div class="row"><span class="nm">青砖 grey</span><span class="hex">#8B9092</span></div><span class="src">the cool whisper</span></div>
+      <div class="sw"><div class="chip" style="background:#efe9dd"></div><div class="row"><span class="nm">Cream</span><span class="hex">#EFE9DD</span></div><span class="src">light-mode paper</span></div>
     </div>
   </section>
 
   <!-- TYPOGRAPHY -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2>Type that feels hand‑made</h2>
-      <p class="lead measure">The soft feeling starts here. A warm humanist serif (production: <em>Fraunces / Signifier</em>) beside a brush‑weight 宋 that carries the plaque's calligraphic gravity — never a stiff Didone or a cold geometric sans.</p>
+  <section>
+    <div class="head">
+      <span class="lbl">02 — Typography</span>
+      <h2>Quiet, precise, meticulous.</h2>
+      <p class="lead">A refined serif and a brush-weight 宋 for gravity; a calm sans for reading. Production faces are all self-hosted and China-safe — never a blocked CDN.</p>
     </div>
-    <div class="type-grid">
-      <div class="spec">
-        <div class="k">Display · Latin serif</div>
-        <div class="disp">Founded <em>1738</em>,<br>by imperial name.</div>
-        <p class="body measure">A humanist body sans keeps it legible and warm — quiet next to the serif, open in its forms, generous in line‑height. Reading should feel unhurried.</p>
-        <button class="pill">Enter the house →</button>
-        <button class="pill ghost" style="margin-left:10px">See the craft</button>
-      </div>
-      <div class="spec">
-        <div class="k">Display · 宋 with brush weight</div>
-        <div class="han-h">烧麦 · 非遗</div>
-        <p class="body measure" style="font-family:var(--sans)">正文用一款温润的黑体，字重舒适，行距宽松 —— 让传统的故事读起来从容、可亲，而不是冰冷的说明文。</p>
-        <span class="k" style="margin-top:20px;display:block">Utility · caption</span>
-        <p style="font-size:13px;letter-spacing:.03em;color:var(--qingzhuan)">Qianmen, Dongcheng · open daily · pill‑shaped controls, sentence case</p>
-      </div>
+    <div class="type">
+      <div class="trow"><span class="k lbl">Serif · Display</span><div class="t-disp">Founded <em>1738</em>,<br>by imperial name.</div></div>
+      <div class="trow"><span class="k lbl">宋 · Display</span><div class="t-han">烧麦 · 非遗</div></div>
+      <div class="trow"><span class="k lbl">Sans · Body</span><p class="t-body">A calm body sans, open in its forms, unhurried in line-height — reading should feel like room to breathe.</p></div>
+      <div class="trow"><span class="k lbl">黑体 · 正文</span><p class="t-han-body">温润的黑体，字重舒适，行距宽松，让传统的故事读起来从容、可亲。</p></div>
+      <div class="trow"><span class="k lbl">Production</span><p class="t-body" style="font-size:14px;color:var(--bone-faint)">思源宋体 <span style="opacity:.6">Source Han Serif</span> + 思源黑体 <span style="opacity:.6">Source Han Sans</span> — OFL, full CJK + Latin, self-hosted subsets. A fine Latin serif (e.g. Newsreader) may elevate the display line.</p></div>
     </div>
   </section>
 
-  <!-- ASSEMBLED MOMENT -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2>The direction, assembled</h2>
-      <p class="lead measure">Palette, soft shape, warm type, one light, and room to breathe — a craft‑story card as it would appear on the site.</p>
+  <!-- SHAPE -->
+  <section>
+    <div class="head">
+      <span class="lbl">03 — Shape</span>
+      <h2>Soft, blunt, inviting.<br>No hard edges.</h2>
+      <p class="lead">Nothing boxy, nothing a pure circle. Corners rounded — sometimes hand-cut asymmetric — and the forms are quoted from the building.</p>
+    </div>
+    <div class="shape-grid">
+      <div class="forms">
+        <div class="fm"><div class="moongate">圆</div><span class="cap">Moon-gate · 月洞门</span></div>
+        <div class="fm"><div class="lozenge"></div><span class="cap">Lantern · 宫灯</span></div>
+      </div>
+      <div class="radii">
+        <div class="rad" style="border-radius:10px">xs</div>
+        <div class="rad" style="border-radius:18px">sm</div>
+        <div class="rad" style="border-radius:28px">md</div>
+        <div class="rad" style="border-radius:44px">lg</div>
+        <div class="rad" style="border-radius:56px 20px 56px 20px">asym</div>
+      </div>
+    </div>
+    <div class="crest">
+      <svg viewBox="0 0 460 46" width="320" height="42" aria-hidden="true">
+        <path d="M12 32 Q 46 10 96 22 Q 172 38 230 28 Q 288 38 364 22 Q 414 10 448 32" fill="none" stroke="#cda65a" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="cap" style="font-size:12px;color:var(--bone-faint)">官帽椅 crest — the upswept sweep, for dividers</span>
+    </div>
+  </section>
+
+  <!-- ASSEMBLED -->
+  <section>
+    <div class="head">
+      <span class="lbl">04 — Assembled</span>
+      <h2>The direction, at rest.</h2>
+      <p class="lead">Deep ground, one light, quiet type, and room to breathe — a craft card as it would sit on the site.</p>
     </div>
     <article class="story">
       <div class="img"><div class="ring">褶</div></div>
       <div class="txt">
-        <span class="k">The craft · 非遗</span>
-        <h3>The Fold — <span class="han">十八个褶</span></h3>
-        <p class="measure" style="color:var(--ink-soft)">Eighteen to twenty‑four pleats, closed by a single thumb, the way it has been taught from hand to hand since 1738. The making is the heritage — so we show the hand, not just the plate.</p>
-        <hr class="rule">
-        <button class="pill" style="align-self:flex-start">Watch the making →</button>
+        <span class="lbl">The craft · 非遗</span>
+        <h3>The Fold<br><span class="han">十八个褶</span></h3>
+        <p>Eighteen to twenty-four pleats, closed by a single thumb — taught hand to hand since 1738. The making is the heritage.</p>
+        <a class="pill" href="#">Watch the making →</a>
       </div>
     </article>
   </section>
 
-  <!-- SHIP TEST -->
-  <section class="test">
-    <div class="q">Does it feel like the <b>warm lamplit room</b> — grounded, hand‑made, breathing, unmistakably 都一处 — and could it sit beside a fine museum or a good tea house without embarrassment?</div>
-    <div class="foot">If it feels like a bright app, or a dusty scrapbook, it's wrong. Warm · grounded · quietly modern · no hard edges.</div>
+  <!-- CLOSE -->
+  <section class="close">
+    <p class="q">Does it feel like the <b>warm lamplit room</b> — grounded, hand-made, breathing, unmistakably 都一处?</p>
+    <div class="foot">Warm · grounded · quietly modern · no hard edges</div>
   </section>
 
 </div>
