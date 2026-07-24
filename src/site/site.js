@@ -127,6 +127,44 @@ function setupLottie() {
   } catch (e) { /* steam is a garnish; never let it break the page */ }
 }
 
+/* ---- loading screen — steam rises while the house wakes --------------- */
+function setupLoader() {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const steam = document.getElementById('loader-steam');
+  if (steam && !reduce) {
+    try { lottie.loadAnimation({ container: steam, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/steam.json' }); } catch (e) { /* ignore */ }
+  }
+  const hide = () => { loader.classList.add('loaded'); setTimeout(() => { loader.style.display = 'none'; }, 900); };
+  const start = (performance && performance.now) ? performance.now() : Date.now();
+  const finish = () => {
+    const now = (performance && performance.now) ? performance.now() : Date.now();
+    setTimeout(hide, Math.max(0, 650 - (now - start)));   // show at least ~0.65s
+  };
+  if (document.readyState === 'complete') finish();
+  else window.addEventListener('load', finish, { once: true });
+}
+
+/* ---- custom cursor — a living gilt ember that follows the pointer ------ */
+function setupCursor() {
+  const cur = document.getElementById('cursor');
+  if (!cur || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  try { lottie.loadAnimation({ container: cur, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/cursor.json' }); } catch (e) { /* ignore */ }
+  const xTo = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' });
+  const yTo = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' });
+  let shown = false;
+  window.addEventListener('pointermove', (e) => {
+    xTo(e.clientX); yTo(e.clientY);
+    if (!shown) { shown = true; cur.classList.add('on'); }
+  }, { passive: true });
+  // the ember swells a little over anything interactive
+  document.querySelectorAll('a, button, .dish, .gift, .house-card').forEach((el) => {
+    el.addEventListener('pointerenter', () => gsap.to(cur, { scale: 1.7, duration: 0.3, overwrite: 'auto' }));
+    el.addEventListener('pointerleave', () => gsap.to(cur, { scale: 1, duration: 0.3, overwrite: 'auto' }));
+  });
+}
+
 /* ---- the full motion layer (motion-allowed only) ---------------------- */
 function setupMotion() {
   // weighted smooth scroll, driven by the single gsap ticker
@@ -170,6 +208,7 @@ function setupMotion() {
 
 export function initSite() {
   document.documentElement.classList.add('js-ready');
+  setupLoader();
   setupPhotos();
   setupLanguage();
   setupChrome();
@@ -180,6 +219,7 @@ export function initSite() {
     (ctx) => {
       if (ctx.conditions.reduced) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); return; }
       setupLottie();
+      setupCursor();
       return setupMotion();
     }
   );

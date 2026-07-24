@@ -152,6 +152,31 @@ body::before {
 @media (max-width: 800px) { .nav-links { display: none; } }
 
 /* =========================================================================
+   LOADING SCREEN + CUSTOM CURSOR — lottie touches
+   ========================================================================= */
+#loader {
+  position: fixed; inset: 0; z-index: 300; display: grid; place-content: center;
+  justify-items: center; gap: 6px; background: var(--cream);
+  transition: opacity .8s ease, visibility .8s ease;
+  animation: loaderFailsafe .8s ease 3s forwards;   /* never stay stuck (no-JS/JS-fail) */
+}
+#loader.loaded { opacity: 0; visibility: hidden; pointer-events: none; }
+@keyframes loaderFailsafe { to { opacity: 0; visibility: hidden; } }
+#loader-steam { width: 132px; height: 172px; opacity: .82; }
+.loader-brand { font-family: var(--song); font-size: 40px; letter-spacing: .14em; color: var(--oxblood); }
+.loader-sub { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--honey); letter-spacing: .04em; }
+
+#cursor {
+  position: fixed; top: 0; left: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  z-index: 250; pointer-events: none; opacity: 0; transition: opacity .5s ease; will-change: transform;
+}
+#cursor.on { opacity: 1; }
+/* the ember is an accent, not a replacement — the OS cursor stays for usability.
+   hidden entirely on touch / coarse pointers. */
+@media (hover: none), (pointer: coarse) { #cursor { display: none; } }
+@media (prefers-reduced-motion: reduce) { #cursor { display: none; } }
+
+/* =========================================================================
    HERO — a full-bleed food photograph + the name + clear CTAs
    ========================================================================= */
 .hero { position: relative; min-height: 92vh; display: grid; }
