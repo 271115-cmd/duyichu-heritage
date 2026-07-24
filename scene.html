@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <title>都一处 · The Diorama — A Lantern-Lit Storefront</title>
+  <meta name="description" content="A baked, lantern-lit miniature of the historic 都一处 Duyichu storefront at Qianmen — scroll to move through it, drag to look around.">
+  <meta name="theme-color" content="#0c0a08">
+  <link rel="stylesheet" href="/src/scene.css">
+  <link rel="preload" href="/duyichu-detail.glb" as="fetch" crossorigin="anonymous">
+</head>
+<body>
+  <!-- loader -->
+  <div id="sc-loader" class="sc-loader" aria-label="Loading">
+    <div class="scl-mark">都一处</div>
+    <div class="scl-bar"><span id="scl-fill"></span></div>
+    <div class="scl-pct" id="scl-pct">0%</div>
+  </div>
+
+  <!-- the fixed baked scene -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="grade" aria-hidden="true"></div>
+
+  <!-- title, fades on first scroll -->
+  <header class="sc-title" id="sc-title">
+    <p class="sc-kicker">前門 · Qianmen · since 1738</p>
+    <h1 class="sc-h1"><span class="cn" lang="zh-Hans">都一处</span><span class="en">The Only Place</span></h1>
+  </header>
+
+  <!-- scene captions (fixed overlay; fade in by scroll range) — readable by AT (the
+       narrative is the page's text alternative; only the canvas itself is aria-hidden) -->
+  <div class="caps">
+    <figure class="cap" data-from="0.05" data-to="0.15"><span class="cap-cn" lang="zh-Hant">門臉</span><span class="cap-en">The Qianmen shopfront — a cream neoclassical wing beside a columned terracotta one, in the eclectic 民國 manner.</span></figure>
+    <figure class="cap" data-from="0.22" data-to="0.34"><span class="cap-cn" lang="zh-Hant">柱廊</span><span class="cap-en">The classical wing: paired columns rising the full height to an arched pediment.</span></figure>
+    <figure class="cap" data-from="0.49" data-to="0.61"><span class="cap-cn" lang="zh-Hant">露臺</span><span class="cap-en">The cream wing's balcony and lattice railing, beneath the red ribbed eave; windows warm at dusk.</span></figure>
+    <figure class="cap" data-from="0.72" data-to="0.85"><span class="cap-cn" lang="zh-Hant">燈火</span><span class="cap-en">The glassed shopfront, glowing — 都一处, the only place, still open.</span></figure>
+  </div>
+
+  <!-- chapter rail -->
+  <nav class="rail" aria-label="Chapters">
+    <button type="button" data-t="0.02"><span lang="zh-Hant">臉</span> Front</button>
+    <button type="button" data-t="0.28"><span lang="zh-Hant">柱</span> Columns</button>
+    <button type="button" data-t="0.55"><span lang="zh-Hant">臺</span> Balcony</button>
+    <button type="button" data-t="0.79"><span lang="zh-Hant">燈</span> Glow</button>
+  </nav>
+
+  <!-- ── 二十四节气 celestial ring — a STATIC calendar, not a cycle (--- T-JIEQI ---) ──
+       Today's real term tick is highlighted; the other 23 stay dim. No orbiting
+       marker, no drift preview — the season simply IS today's 节气, always. -->
+  <div id="sc-solar" class="sc-solar is-locked" aria-hidden="true">
+    <svg class="solar-ring" viewBox="0 0 200 200" role="presentation" focusable="false">
+      <circle class="solar-orbit" cx="100" cy="100" r="84"/>
+      <g class="solar-ticks" id="solar-ticks"></g>
+      <circle class="solar-progress" id="solar-progress" cx="100" cy="100" r="84"
+              pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+    </svg>
+    <div class="solar-label">
+      <span class="solar-term solar-prev" id="solar-prev" lang="zh-Hans"></span>
+      <span class="solar-term solar-cur" id="solar-cur" lang="zh-Hans"></span>
+      <span class="solar-term solar-next" id="solar-next" lang="zh-Hans"></span>
+      <span class="solar-pinyin" id="solar-pinyin"></span>
+    </div>
+    <p class="sc-visually-hidden" id="solar-sr" aria-live="polite"></p>
+  </div>
+
+  <!-- --- TOD --- real Beijing clock beside the 二十四节气 ring (decorative, read-only; time + 节气) -->
+  <div id="sc-clock" class="sc-clock" aria-hidden="true">
+    <span class="sc-clock-time" id="sc-clock-time">--:--</span>
+    <span class="sc-clock-meta" id="sc-clock-meta"></span>
+  </div>
+
+  <a href="/" class="sc-home"><span aria-hidden="true">← </span><span lang="zh-Hans">都一处</span></a>
+  <div class="hint" id="hint"><span class="hint-scroll">a short film is playing</span><span class="hint-drag">press <kbd>Enter</kbd> to step inside ↵</span></div>
+
+  <!-- --- T10 --- skip/enter the film → hand off to the interior (also Enter/Esc key) -->
+  <button type="button" class="sc-skip" id="sc-skip"><span class="cn" lang="zh-Hans">入内</span><span class="en">Step inside</span><span aria-hidden="true"> →</span></button>
+
+  <!-- tall spacer drives the scroll → camera path -->
+  <div class="scroll-spacer"></div>
+
+  <!-- flat fallback (no WebGL / reduced-motion-preferred): a readable still + text -->
+  <div class="sc-fallback" id="sc-fallback" hidden>
+    <img src="/diorama-fallback.jpg" alt="A lantern-lit miniature of the 都一处 Duyichu storefront at Qianmen." />
+    <div class="sc-fallback-copy">
+      <h1>都一处 · The Only Place</h1>
+      <p>A lantern-lit miniature of the historic Duyichu storefront at Qianmen — founded 1738. Enable a modern browser to step inside the scene.</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/scene.js"></script>
+</body>
+</html>

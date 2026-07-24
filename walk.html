@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · First-Person Walkthrough</title>
+  <link rel="stylesheet" href="/src/walk/style.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+
+  <div id="overlay" class="overlay">
+    <div class="overlay-card">
+      <div class="ov-mark">都一处</div>
+      <p class="ov-title">First-Person Walkthrough</p>
+      <p class="ov-keys"><b>W A S D</b> move · <b>Mouse</b> look · <b>Space</b> jump · <b>Shift</b> run · <b>Esc</b> release</p>
+      <button id="enter" class="ov-enter">Click to enter</button>
+      <p class="ov-load" id="loadmsg">building the house…</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/walk/main.js"></script>
+</body>
+</html>

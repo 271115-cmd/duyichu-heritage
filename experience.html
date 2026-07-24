@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <title>都一处 · The House — A Walkthrough</title>
+  <meta name="description" content="A first-person walk through 都一处 Duyichu — in the door, past the tables, up through the private rooms, to the third-floor kitchen.">
+  <meta name="theme-color" content="#0c0a08">
+  <link rel="stylesheet" href="/src/experience.css">
+  <link rel="preload" href="/duyichu-v2.glb" as="fetch" crossorigin="anonymous">
+</head>
+<body>
+  <!-- loader -->
+  <div id="xp-loader" class="xp-loader" aria-label="Loading">
+    <div class="xpl-mark">都一处</div>
+    <div class="xpl-bar"><span id="xpl-fill"></span></div>
+    <div class="xpl-pct" id="xpl-pct">0%</div>
+  </div>
+
+  <!-- the fixed scene -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- floor captions (fixed overlay; fade in per floor) -->
+  <div class="caps" aria-hidden="true">
+    <figure class="cap" data-from="0.02" data-to="0.12"><span class="cap-cn">前門</span><span class="cap-en">No. 36 Qianmen Street · since 1738</span></figure>
+    <figure class="cap" data-from="0.16" data-to="0.40"><span class="cap-cn">一层 · The Floor</span><span class="cap-en">Twelve tables, a lantern at each. The reception faces the door.</span></figure>
+    <figure class="cap" data-from="0.46" data-to="0.66"><span class="cap-cn">二层 · The Rooms</span><span class="cap-en">Round tables in the middle; private dining boxed along the walls.</span></figure>
+    <figure class="cap" data-from="0.72" data-to="0.98"><span class="cap-cn">三层 · The Kitchen</span><span class="cap-en">Dim sum at the front; the woks and the wash behind.</span></figure>
+  </div>
+
+  <!-- progress rail -->
+  <nav class="floors" aria-label="Floors">
+    <button type="button" data-t="0.20"><span>一</span> Ground</button>
+    <button type="button" data-t="0.52"><span>二</span> Rooms</button>
+    <button type="button" data-t="0.82"><span>三</span> Kitchen</button>
+  </nav>
+
+  <a href="/" class="xp-home">← 都一处</a>
+  <div class="scroll-hint" id="scroll-hint" aria-hidden="true">scroll to enter ↓</div>
+
+  <!-- tall spacer drives the scroll → camera path -->
+  <div class="scroll-spacer"></div>
+
+  <!-- flat fallback (no WebGL / reduced-motion): a readable description of the house -->
+  <noscript><div class="xp-fallback"><h1>都一处 — The House</h1><p>A three-floor walkthrough. Enable JavaScript to enter.</p></div></noscript>
+
+  <script type="module" src="/src/experience.js"></script>
+</body>
+</html>

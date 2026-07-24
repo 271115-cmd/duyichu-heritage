@@ -1,0 +1,77 @@
+/* ============================================================
+   都一处 · The House — a first-person scroll walkthrough
+   Fixed WebGL scene; a tall spacer drives the camera path.
+   Warm, editorial overlay. (experience.js builds the scene.)
+   ============================================================ */
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  --ink: #0c0a08;
+  --paper: #efe7d6;
+  --paper-dim: #b3a890;
+  --gold: #d8a24a;
+  --red: #c4332b;
+  --cjk: 'Noto Serif SC','Songti SC','STSong','SimSun','宋体',serif;
+  --disp: 'Archivo Variable','Archivo',system-ui,sans-serif;
+  --ease: cubic-bezier(0.22,1,0.36,1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--ink); }
+body { overflow-x: hidden; color: var(--paper); font-family: var(--disp); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--red); color: var(--ink); }
+
+/* the scene sits fixed behind everything; the spacer scrolls over it */
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+.vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 42%, transparent 55%, rgba(6,4,2,0.62) 100%); }
+.scroll-spacer { position: relative; height: 850vh; pointer-events: none; }
+
+/* ── loader ── */
+.xp-loader { position: fixed; inset: 0; z-index: 50; background: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+  transition: opacity 0.8s var(--ease), visibility 0.8s; }
+.xp-loader.done { opacity: 0; visibility: hidden; }
+.xpl-mark { font-family: var(--cjk); font-weight: 900; font-size: clamp(2.4rem,7vw,4.4rem); letter-spacing: 0.1em; color: var(--paper); }
+.xpl-bar { width: min(240px,60vw); height: 1px; background: rgba(239,231,214,0.18); overflow: hidden; }
+.xpl-bar span { display: block; height: 100%; width: 0%; background: var(--gold); transition: width 0.3s linear; }
+.xpl-pct { font-family: var(--disp); font-size: 0.7rem; letter-spacing: 0.3em; color: var(--paper-dim); }
+
+/* ── floor captions ── */
+.caps { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.cap { position: absolute; left: clamp(1.5rem,5vw,5rem); bottom: clamp(4rem,12vh,8rem); max-width: 30ch;
+  opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.cap.in { opacity: 1; transform: none; }
+.cap-cn { display: block; font-family: var(--cjk); font-weight: 800; font-size: clamp(1.6rem,3.4vw,2.6rem);
+  letter-spacing: 0.04em; color: var(--paper); text-shadow: 0 2px 24px rgba(6,4,2,0.8); }
+.cap-en { display: block; margin-top: 0.7rem; font-size: clamp(0.85rem,1.1vw,1rem); line-height: 1.6;
+  color: var(--paper-dim); text-shadow: 0 1px 12px rgba(6,4,2,0.9); }
+
+/* ── floor rail ── */
+.floors { position: fixed; right: clamp(1rem,2.5vw,2rem); top: 50%; transform: translateY(-50%); z-index: 5;
+  display: flex; flex-direction: column; gap: 0.2rem; }
+.floors button { display: flex; align-items: center; gap: 0.6rem; justify-content: flex-end;
+  background: none; border: none; cursor: pointer; color: var(--paper-dim); font-family: var(--disp);
+  font-weight: 600; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 0.5rem 0; transition: color 0.3s; }
+.floors button span { font-family: var(--cjk); font-size: 1rem; width: 1.4rem; text-align: center;
+  border-right: 1px solid rgba(239,231,214,0.2); }
+.floors button:hover, .floors button.active { color: var(--paper); }
+.floors button.active span { color: var(--gold); border-right-color: var(--gold); }
+
+.xp-home { position: fixed; left: clamp(1rem,2.5vw,2rem); top: clamp(1rem,2.5vh,1.6rem); z-index: 5;
+  font-family: var(--cjk); font-size: 0.95rem; color: var(--paper); opacity: 0.7; transition: opacity 0.3s; }
+.xp-home:hover { opacity: 1; }
+
+.scroll-hint { position: fixed; left: 50%; bottom: clamp(1.4rem,4vh,2.4rem); transform: translateX(-50%); z-index: 5;
+  font-family: var(--disp); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--paper-dim);
+  transition: opacity 0.5s; animation: hintbob 2s var(--ease) infinite; }
+.scroll-hint.gone { opacity: 0; }
+@keyframes hintbob { 0%,100%{ transform: translateX(-50%) translateY(0);} 50%{ transform: translateX(-50%) translateY(5px);} }
+
+.xp-fallback { position: relative; z-index: 10; padding: 18vh 8vw; }
+.xp-fallback h1 { font-family: var(--cjk); font-size: 3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint { animation: none; }
+}

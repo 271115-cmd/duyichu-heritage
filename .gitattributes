@@ -1,0 +1,7 @@
+# Binary bake outputs — git must never text-merge or diff these.
+# The GLB is produced by exactly one lane (L2); marking it binary prevents
+# a corrupt auto-merge if two branches ever touch it.
+public/*.glb -merge -diff
+*.glb binary
+*.jpg binary
+*.png binary
