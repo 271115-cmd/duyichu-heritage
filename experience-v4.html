@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · The Lantern — experience v4 (GSAP)</title>
+  <meta name="description" content="都一处 Duyichu — a sequence of spaces. Scroll is a camera moving deeper into the warm lamplit house." />
+  <link rel="stylesheet" href="/src/lantern/experience.css" />
+</head>
+<body>
+  <!-- the living world: aged-cinnabar room + the one breathing lantern -->
+  <canvas id="lantern-world" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- the stage: chapters that a no-JS visitor reads stacked, and the GSAP
+       cinema cross-dissolves in place -->
+  <main class="lantern-stage" id="main">
+
+    <!-- CHAPTER 1 · Threshold — arrival in near-dark; the name, one lantern -->
+    <section class="chapter" id="ch-threshold">
+      <span class="eyebrow">Imperial shaomai · Qianmen, Beijing</span>
+      <div class="id">
+        <span class="han">都一处</span>
+        <span class="lat">Duyichu</span>
+      </div>
+      <div class="gline"></div>
+      <p class="thesis">Warm, grounded, quietly modern. Since 1738.</p>
+    </section>
+
+    <!-- CHAPTER 2 · Within — the room opens and warms -->
+    <section class="chapter" id="ch-within">
+      <span class="eyebrow">Within · 堂内</span>
+      <div class="couplet">Founded <em>1738</em>,<br>by imperial name.</div>
+      <div class="han-line">烧麦 · 非遗</div>
+      <p class="whisper">The making is the heritage. Come closer — the room is lit, and warm.</p>
+    </section>
+
+  </main>
+
+  <!-- the faint breathing thread, never a shouted "scroll" -->
+  <div class="scroll-hint" aria-hidden="true">
+    <div class="thread"></div>
+    <span>drift deeper</span>
+  </div>
+
+  <!-- gives the cinema its scroll length (0 in the readable fallback) -->
+  <div class="lantern-driver" aria-hidden="true"></div>
+
+  <script type="module">
+    import { initLantern } from '/src/lantern/experience.js';
+    initLantern();
+  </script>
+</body>
+</html>

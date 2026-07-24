@@ -1,0 +1,231 @@
+/* =========================================================================
+   都一处 · The Lantern experience — styles
+   -------------------------------------------------------------------------
+   Two worlds share this stylesheet, split by ONE class on <html>:
+
+     · base (no .lantern-live)  →  a calm, readable, stacked page. This is what
+       a no-JS visitor, a crawler, or a reduced-motion visitor sees. It must be
+       beautiful on its own — the fallback is not an apology.
+
+     · .lantern-live            →  JS present + motion allowed. The stage lifts
+       out of the flow into a fixed, full-viewport cinema where the chapters
+       overlap in one cell and cross-dissolve under the scroll timeline.
+
+   Colour is the aged, LIT cinnabar of a weathered palace wall — never a flat
+   fill. The canvas does the lighting; CSS only sets type, rhythm, and the
+   readable fallback ground.
+   ========================================================================= */
+
+:root {
+  /* aged cinnabar — deep, warm, brown-dusted; always lit, never flat */
+  --cin-deep: #38130a;
+  --cin: #6b2112;
+  --cin-lit: #8f3618;
+  --lacquer: #48160c;
+  --bone: #f2e9d5;
+  --bone-dim: #d7c39d;
+  --bone-faint: #b98d5f;
+  --gilt: #d8b869;
+  --gilt-hot: #f6d78e;
+
+  /* type — SYSTEM FALLBACKS for now; swapped for self-hosted, subsetted
+     思源宋体 / 思源黑体 (Source Han Serif/Sans, OFL) in the fonts pass. */
+  --serif: 'Hoefler Text', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --song: 'Songti SC', 'STSong', 'Songti TC', var(--serif);
+  --sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', system-ui, -apple-system, sans-serif;
+
+  /* spacing rhythm — generous, precise (design-direction §4) */
+  --s-5: 24px; --s-6: 40px; --s-7: 64px; --s-8: 96px; --s-9: 128px; --s-10: 160px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--cin);           /* the wall colour, so there's never a white flash */
+  color: var(--bone);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: .01em;
+  overflow-x: hidden;
+}
+
+/* the living world — the canvas holds the aged room + the breathing lantern */
+#lantern-world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+/* mineral grain — the dust of centuries; only felt on close looking. Sits over
+   the canvas on the 'overlay' blend so it bites into the lit wall, not onto a
+   flat layer. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .05;
+  mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- the stage + chapters -------------------------------------------------
+   BASE (readable, stacked): the stage is a normal centered column with large
+   vertical rhythm between chapters. Everything is visible and legible. */
+.lantern-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 6vw;
+}
+.chapter {
+  min-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--s-10) 0;
+}
+
+/* the faint breathing scroll thread */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 3;
+  text-align: center;
+  color: var(--bone-faint);
+  pointer-events: none;
+}
+.scroll-hint .thread {
+  width: 1px;
+  height: 46px;
+  margin: 0 auto 12px;
+  background: linear-gradient(var(--gilt), transparent);
+  transform-origin: top;
+  animation: hint-breathe 3.6s ease-in-out infinite;
+}
+.scroll-hint span {
+  font-size: 10px;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+}
+@keyframes hint-breathe {
+  0%, 100% { transform: scaleY(.55); opacity: .5; }
+  50%      { transform: scaleY(1);   opacity: .95; }
+}
+
+/* the scroll driver only creates scroll length in the LIVE cinema; base = none */
+.lantern-driver { height: 0; }
+
+/* ---- LIVE cinema ----------------------------------------------------------
+   The stage becomes a fixed, full-viewport grid; every chapter shares the one
+   center cell and stacks, so the timeline can cross-dissolve them in place. */
+.lantern-live .lantern-stage {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.lantern-live .chapter {
+  grid-area: 1 / 1;            /* all chapters in the SAME cell → overlapped */
+  width: min(760px, 84vw);
+  min-height: 0;
+  padding: 0;
+  will-change: opacity, transform;
+}
+/* interactive bits inside a chapter still take the pointer */
+.lantern-live .chapter a,
+.lantern-live .chapter button { pointer-events: auto; }
+
+/* the driver gives the cinema its scroll length (one seam ≈ 2.6 screens for
+   now — enough room for the warm dark to breathe between the two rooms). */
+.lantern-live .lantern-driver { height: 260vh; }
+
+/* chapters after the first start hidden in the cinema; GSAP fades them in.
+   (Base/reduced mode ignores this — they stay visible in the stacked flow.) */
+.lantern-live #ch-within { opacity: 0; visibility: hidden; }
+
+/* =========================================================================
+   Typography — type as illustration: few sizes, big jumps, one display moment
+   per chapter. Ported from the v3 prototype.
+   ========================================================================= */
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+/* chapter 1 · Threshold — the name */
+.id {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: clamp(40px, 9vh, 96px);
+}
+.id .han {
+  font-family: var(--song);
+  font-size: clamp(58px, 10vw, 112px);
+  color: var(--bone);
+  line-height: 1;
+  letter-spacing: .06em;
+  text-shadow: 0 3px 40px rgba(0, 0, 0, .4);
+}
+.id .lat {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(22px, 3.4vw, 38px);
+  color: var(--gilt);
+}
+.gline {
+  height: 1px;
+  width: 60px;
+  margin: clamp(34px, 5vh, 56px) 0 clamp(24px, 4vh, 36px);
+  background: linear-gradient(90deg, var(--gilt), transparent);
+}
+.thesis {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(19px, 2.3vw, 25px);
+  color: var(--bone);
+  max-width: 20ch;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* chapter 2 · Within */
+#ch-within .eyebrow { color: var(--gilt); opacity: .8; }
+.couplet {
+  font-family: var(--serif);
+  font-size: clamp(30px, 4.4vw, 50px);
+  color: var(--bone);
+  line-height: 1.14;
+  margin-top: clamp(36px, 7vh, 84px);
+}
+.couplet em { font-style: italic; color: var(--gilt); }
+.han-line {
+  font-family: var(--song);
+  font-size: clamp(26px, 3.6vw, 40px);
+  color: var(--bone);
+  letter-spacing: .14em;
+  margin-top: clamp(28px, 5vh, 48px);
+}
+.whisper {
+  margin-top: clamp(28px, 5vh, 44px);
+  color: var(--bone-dim);
+  font-size: 15px;
+  max-width: 34ch;
+  line-height: 1.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint .thread { animation: none; }
+}
