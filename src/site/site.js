@@ -80,26 +80,36 @@ function setupLanguage() {
  * removes its <img> and the designed placeholder shows through — so the layout
  * is never broken while photography is still being shot. */
 const PHOTO_FILES = [
-  'hero.jpg',                                                   // 1 · hero
-  'craft.jpg',                                                  // 2 · the fold
-  'dish-shrimp.jpg', 'dish-crab.jpg', 'dish-three.jpg',        // 3-8 · the six dishes
-  'dish-veg.jpg', 'dish-lamb.jpg', 'dish-pork.jpg',
-  'heritage.jpg',                                              // 9 · the plaque
-  'house-qianmen.jpg', 'house-yongdingmen.jpg', 'house-fangzhuang.jpg', // 10-12 · houses
-  'gift-box.jpg', 'gift-frozen.jpg', 'gift-plaque.jpg', 'gift-tea.jpg', // 13-16 · gifts
+  // 1–8 · the home mosaic (tiles 3 and 7 are VIDEO slots — see VIDEO_SLOTS)
+  'mosaic-steamer.jpg', 'mosaic-room.jpg', 'mosaic-steam.mp4', 'mosaic-folding.jpg',
+  'mosaic-closeup.jpg', 'mosaic-plaque.jpg', 'mosaic-hands.mp4', 'mosaic-storefront.jpg',
+  // 9–11 · the three houses
+  'house-qianmen.jpg', 'house-yongdingmen.jpg', 'house-fangzhuang.jpg',
+  // 12–15 · the gifts
+  'gift-box.jpg', 'gift-frozen.jpg', 'gift-plaque.jpg', 'gift-tea.jpg',
 ];
+
 function setupPhotos() {
-  document.querySelectorAll('.photo').forEach((el, i) => {
+  // placeholders in DOM order: the 8 mosaic tiles, then houses, then gifts.
+  const slots = document.querySelectorAll('.tile .ph, .ph-sm');
+  slots.forEach((el, i) => {
     const file = PHOTO_FILES[i];
     if (!file) return;
-    const img = new Image();
-    img.className = 'photo-img';
-    img.alt = el.getAttribute('data-shot') || '';
-    img.loading = i > 1 ? 'lazy' : 'eager';
-    img.decoding = 'async';
-    img.onerror = () => img.remove();     // fall back to the labeled placeholder
-    img.src = '/images/' + file;
-    el.insertBefore(img, el.firstChild);
+    const isVideo = /\.(mp4|webm)$/i.test(file);
+    const node = isVideo ? document.createElement('video') : new Image();
+    if (isVideo) {
+      node.muted = true; node.loop = true; node.autoplay = true;
+      node.playsInline = true; node.setAttribute('playsinline', '');
+      node.onerror = () => node.remove();
+    } else {
+      node.alt = el.getAttribute('data-shot') || '';
+      node.loading = i > 1 ? 'lazy' : 'eager';
+      node.decoding = 'async';
+      node.onerror = () => node.remove();   // fall back to the labelled placeholder
+    }
+    node.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2';
+    node.src = '/images/' + file;
+    el.parentNode.insertBefore(node, el.nextSibling);
   });
 }
 
@@ -182,18 +192,21 @@ function setupMotion() {
     });
   });
 
-  // the wordmark resolves character by character
-  const heroHan = document.querySelector('.hero-han');
+  // the wordmark resolves character by character over the mosaic
+  const heroHan = document.querySelector('.mosaic-mark .han');
   if (heroHan) {
     const split = new SplitText(heroHan, { type: 'chars' });
     gsap.from(split.chars, { yPercent: 120, autoAlpha: 0, duration: 1.15, ease: 'expo.out', stagger: 0.14, delay: 0.15 });
   }
-  gsap.from('.hero-eyebrow', { autoAlpha: 0, y: 14, duration: 1, delay: 0.1 });
-  gsap.from('.hero-lat, .hero-tagline, .hero-cta', { autoAlpha: 0, y: 22, duration: 1, stagger: 0.12, delay: 0.55, ease: 'power3.out' });
+  gsap.from('.mosaic-mark .sub', { autoAlpha: 0, y: 14, duration: 1, delay: 0.75 });
+  gsap.from('.mosaic-cta .btn', { autoAlpha: 0, y: 20, duration: .9, stagger: .1, delay: .9, ease: 'power3.out' });
 
-  // the hero photo drifts + settles as you scroll past (a slow camera push)
-  const heroPhoto = document.querySelector('.hero .photo');
-  if (heroPhoto) gsap.to(heroPhoto, { yPercent: 12, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // the mosaic tiles arrive in a staggered cascade, then drift as you scroll past
+  gsap.from('.tile', { autoAlpha: 0, scale: 1.06, duration: 1.1, stagger: 0.06, ease: 'power3.out' });
+  gsap.to('.mosaic-mark', {
+    yPercent: -18, autoAlpha: 0, ease: 'none',
+    scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
+  });
 
   // everything else settles into place on arrival, in staggered groups
   ScrollTrigger.batch('.reveal', {

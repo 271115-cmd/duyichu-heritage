@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>都一处 Duyichu · Since 1738</title>
   <meta name="description" content="都一处 Duyichu — Beijing's imperial shaomai house, named by the Qianlong Emperor and serving its 24-fold dumplings on Qianmen Street since 1738. A National Intangible Cultural Heritage." />
-  <meta name="theme-color" content="#6e2f28" />
+  <meta name="theme-color" content="#48160c" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="都一处 Duyichu" />
   <meta property="og:title" content="都一处 Duyichu — The Only Place · Imperial Shaomai since 1738" />
   <meta property="og:description" content="Beijing's imperial shaomai house, named by the Qianlong Emperor and serving 24-fold dumplings on Qianmen Street since 1738." />
   <meta property="og:image" content="/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="都一处 Duyichu — The Only Place · Since 1738" />
-  <meta name="twitter:image" content="/og-image.png" />
 
   <script type="application/ld+json">
   {
@@ -46,235 +43,228 @@
 </head>
 <body data-title-key="title.home">
 
-  <!-- LOADING SCREEN — steam rises while the house wakes (lottie) -->
+  <!-- LOADER (lottie steam) -->
   <div id="loader" aria-hidden="true">
     <div id="loader-steam"></div>
     <div class="loader-brand">都一处</div>
     <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
   </div>
-
-  <!-- custom cursor — a living gilt ember that follows you (lottie) -->
   <div id="cursor" aria-hidden="true"></div>
 
-  <!-- HEADER — leads with the essentials -->
-  <header class="site-header">
-    <a href="#top" class="brand"><span class="han">都一处</span><span class="lat">Duyichu</span></a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#menu" data-i18n="nav.menu">Menu</a>
-      <a href="#heritage" data-i18n="nav.heritage">Heritage</a>
-      <a href="#visit" data-i18n="nav.contact">Visit Us</a>
-      <a href="#gifts" data-i18n="nav.gifts">Gifts</a>
-    </nav>
-    <div class="header-right">
+  <!-- HEADER — thirds -->
+  <header class="header clearafter">
+    <div class="col-4">
+      <a href="#home" class="logo">都一处<small>Duyichu · 1738</small></a>
+    </div>
+    <div class="col-4 col-2-mid">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#menu" data-i18n="nav.menu">Menu</a>
+        <a href="#heritage" data-i18n="nav.heritage">Heritage</a>
+        <a href="#visit" data-i18n="nav.contact">Visit</a>
+        <a href="#gifts" data-i18n="nav.gifts">Gifts</a>
+      </nav>
+    </div>
+    <div class="col-4 col-3-end">
       <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
-        <span class="lt-globe" aria-hidden="true">◷</span><span id="lang-label">English</span>
+        <span id="lang-label">English</span>
       </button>
-      <a href="#reserve" class="btn btn-primary" data-i18n="nav.reserve">Reserve</a>
+      <a href="#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
     </div>
   </header>
 
-  <main id="top">
+  <main>
 
-    <!-- HERO — a full-bleed food photograph + the name -->
-    <section class="hero">
-      <div class="photo ar-hero" data-shot="HERO — a single open shaomai, its 24 folds blooming, steam rising, warm light" aria-hidden="true"><span class="mark">烧麦</span></div>
-      <div id="hero-steam" aria-hidden="true"></div>
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <p class="hero-eyebrow" data-i18n="home.eyebrow">Imperial shaomai · Qianmen, Beijing · since 1738</p>
-        <h1 class="hero-han">都一处</h1>
-        <div class="hero-lat">Duyichu</div>
-        <p class="hero-tagline" data-i18n="rec.quote">The only place of its kind in all the capital.</p>
-        <div class="hero-cta">
-          <a href="#menu" class="btn btn-gilt" data-i18n="nav.menu">Menu</a>
-          <a href="#reserve" class="btn btn-light" data-i18n="nav.reserve">Reserve</a>
-        </div>
+    <!-- SLIDE 1 · HOME — the 8-tile mosaic, alternating 5 / 7 -->
+    <section class="slide" id="home">
+      <div class="mosaic clearafter">
+        <div class="tile col-5"><div class="ph" data-shot="Steamer — shaomai, 24 folds blooming"><span class="mark">烧麦</span></div></div>
+        <div class="tile col-7"><div class="ph" data-shot="The dining room, lanterns lit"><span class="mark">堂</span></div></div>
+        <div class="tile col-5"><div class="ph" data-shot="VIDEO — steam rising off the steamer"><span class="mark">蒸</span></div></div>
+        <div class="tile col-7"><div class="ph" data-shot="The masters folding, side by side"><span class="mark">折</span></div></div>
+        <div class="tile col-5"><div class="ph" data-shot="Close-up — one shaomai, filling shown"><span class="mark">鲜</span></div></div>
+        <div class="tile col-7"><div class="ph" data-shot="The 匾额 — Qianlong's signboard"><span class="mark">匾</span></div></div>
+        <div class="tile col-5"><div class="ph" data-shot="VIDEO — hands pleating a wrapper"><span class="mark">手</span></div></div>
+        <div class="tile col-7"><div class="ph" data-shot="Qianmen storefront at dusk"><span class="mark">前门</span></div></div>
       </div>
-      <div class="hero-scroll" aria-hidden="true">Scroll</div>
-    </section>
-
-    <!-- INTRO + credentials -->
-    <section class="section center" id="intro">
-      <div class="wrap-narrow">
-        <p class="eyebrow reveal" data-i18n="h.cred.tag">Earned, not claimed</p>
-        <h2 class="sec-title reveal" data-i18n="h.cred.title">Three centuries of <em>standing</em></h2>
-        <p class="sec-lede reveal" data-i18n="meta.home">Named by the Qianlong Emperor in 1752, serving its 24-fold shaomai on Qianmen Street since 1738 — a National Intangible Cultural Heritage.</p>
-        <div class="creds reveal">
-          <div class="cred"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5.5v3"/><rect x="19" y="8.5" width="10" height="3" rx="1"/><ellipse cx="24" cy="24" rx="11" ry="12.5"/><path d="M24 11.5v25M16.4 14.5c-2.1 5.2-2.1 13.8 0 19M31.6 14.5c2.1 5.2 2.1 13.8 0 19"/><rect x="20" y="36.5" width="8" height="2.6" rx="1"/><path d="M24 39v3.5"/></svg><span class="cred-mark lat">1738</span><span class="cred-sub" data-i18n="cb.founded">Founded</span></div>
-          <div class="cred"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="10" y="10" width="28" height="28" rx="5"/><rect x="14.5" y="14.5" width="19" height="19" rx="2.5" stroke-width="1"/><text x="24" y="25.5" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none" font-family="'Songti SC',serif" font-weight="700" font-size="15">御</text></svg><span class="cred-mark">乾隆御赐</span><span class="cred-sub" data-i18n="cb.imperial">Imperial decree · 1752</span></div>
-          <div class="cred"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="4.6"/><path d="M29 24H36.5M28.3 26.5l6.5 3.8M26.5 28.3l3.8 6.5M24 29v7.5M21.5 28.3l-3.8 6.5M19.7 26.5l-6.5 3.8M19 24h-7.5M19.7 21.5l-6.5-3.8M21.5 19.7l-3.8-6.5M24 19v-7.5M26.5 19.7l3.8-6.5M28.3 21.5l6.5-3.8"/></svg><span class="cred-mark">国家级非遗</span><span class="cred-sub" data-i18n="cb.heritage">National heritage · 2008</span></div>
-          <div class="cred"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 27.5 15.5 42l6-3.6 2.5 4.6 2.5-4.6 6 3.6-3-14.5"/><circle cx="24" cy="19.5" r="11.5"/><circle cx="24" cy="19.5" r="7"/></svg><span class="cred-mark">中华老字号</span><span class="cred-sub" data-i18n="cb.brand">Time-honored brand</span></div>
-        </div>
+      <div class="mosaic-mark">
+        <div class="han">都一处</div>
+        <div class="sub" data-i18n="home.eyebrow">Imperial shaomai · Qianmen, Beijing · since 1738</div>
+      </div>
+      <div class="mosaic-cta">
+        <a href="#menu" class="btn btn-hot" data-i18n="nav.menu">Menu</a>
+        <a href="#reserve" class="btn btn-line" data-i18n="nav.reserve">Reserve</a>
       </div>
     </section>
 
-    <!-- THE CRAFT — big image + the 24-folds / 24 solar terms story -->
-    <section class="section tan" id="craft">
-      <div class="wrap split">
-        <div class="photo ar-tall reveal" data-shot="THE FOLD — a master's hands pleating one wrapper into 24 folds" aria-hidden="true"><span class="mark">折</span></div>
-        <div class="reveal">
-          <p class="eyebrow" data-i18n="c.label">The Art of Dragonfly Wings</p>
-          <h2 class="sec-title" data-i18n="c.tech.title">Rolled so thin<br>it holds the <em>light</em></h2>
-          <p class="han-accent" style="margin-top:16px">烧麦 · 二十四褶 · 二十四节气</p>
-          <p class="sec-lede" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
-          <p class="sec-lede" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
-        </div>
+    <!-- SLIDE 2 · THE CRAFT -->
+    <section class="slide slide-pad clearafter" id="craft">
+      <div class="col-5">
+        <p class="eyebrow" data-i18n="c.label">The Art of Dragonfly Wings</p>
+        <h2 class="statement reveal">24 folds<br><span class="hot">by hand</span></h2>
+        <p class="han-line reveal" style="margin-top:2vh">烧麦 · 二十四褶 · 二十四节气</p>
+      </div>
+      <div class="col-7">
+        <p class="body-copy reveal" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
+        <p class="body-copy reveal" style="margin-top:2vh" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
       </div>
     </section>
 
-    <!-- THE MENU — six fillings as appetizing photo cards -->
-    <section class="section" id="menu">
-      <div class="wrap center">
-        <p class="eyebrow reveal" data-i18n="c.menu.label">The fillings</p>
-        <h2 class="sec-title reveal" data-i18n="c.menu.title">Choose your <em>filling</em></h2>
-      </div>
-      <div class="wrap menu-grid">
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Fresh Shrimp shaomai, plated" aria-hidden="true"><span class="mark">虾</span></div><div class="dish-body"><div class="dish-name">Fresh Shrimp<span class="han">鲜虾</span></div><div class="dish-tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Crab Roe shaomai, plated" aria-hidden="true"><span class="mark">蟹</span></div><div class="dish-body"><div class="dish-name">Crab Roe<span class="han">蟹黄</span></div><div class="dish-tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Three Delicacies shaomai, plated" aria-hidden="true"><span class="mark">三</span></div><div class="dish-body"><div class="dish-name">Three Delicacies<span class="han">三鲜</span></div><div class="dish-tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Vegetable shaomai, plated" aria-hidden="true"><span class="mark">素</span></div><div class="dish-body"><div class="dish-name">Vegetable<span class="han">素菜</span></div><div class="dish-tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Lamb shaomai, plated" aria-hidden="true"><span class="mark">羊</span></div><div class="dish-body"><div class="dish-name">Lamb<span class="han">羊肉</span></div><div class="dish-tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-        <article class="dish reveal"><div class="photo ar-wide" data-shot="Classic Pork shaomai, plated" aria-hidden="true"><span class="mark">猪</span></div><div class="dish-body"><div class="dish-name">Classic Pork<span class="han">猪肉</span></div><div class="dish-tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></div></div></article>
-      </div>
-      <div class="wrap menu-foot reveal">
-        <p class="menu-price" data-i18n="v.price.value">Average per person ¥80 – 150 · about US$11 – 21</p>
-        <div class="allergen-note">
-          <span class="an-mark" data-i18n="c.menu.allergens">Allergens</span>
+    <!-- SLIDE 3 · MENU -->
+    <section class="slide slide-pad clearafter" id="menu">
+      <div class="col-4">
+        <p class="eyebrow" data-i18n="c.menu.label">The fillings</p>
+        <h2 class="section-title reveal" data-i18n="c.menu.title">Choose your filling</h2>
+        <p class="price-line reveal" data-i18n="v.price.value">¥80 – 150 per person</p>
+        <div class="allergen-note reveal">
+          <b data-i18n="c.menu.allergens">Allergens</b>
           <span data-i18n="c.menu.note">Every shaomai wrapper is wheat, folded fresh to order. Please tell us about any allergy when you book — the kitchen will guide you.</span>
         </div>
       </div>
+      <div class="col-7" style="margin-left:calc(var(--col) * 1)">
+        <div class="menu-wrapper">
+          <div class="menu-row reveal"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          <div class="menu-row reveal"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          <div class="menu-row reveal"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          <div class="menu-row reveal"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          <div class="menu-row reveal"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          <div class="menu-row reveal"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+        </div>
+      </div>
     </section>
 
-    <!-- HERITAGE — the one dark, lamplit chapter (contrast) -->
-    <section class="section heritage center" id="heritage">
-      <div class="wrap">
-        <p class="eyebrow reveal" data-i18n="l.idx">Heritage</p>
-        <h2 class="sec-title reveal" data-i18n="l.title">Three centuries, one <em>recipe</em></h2>
-        <div class="decree reveal">
-          <p class="decree-quote" data-i18n="rec.quote">The only place of its kind in all the capital.</p>
-          <p class="decree-by" data-i18n="rec.by">— The Qianlong Emperor, New Year's Eve 1752</p>
+    <!-- SLIDE 4 · HERITAGE -->
+    <section class="slide slide-pad clearafter" id="heritage">
+      <div class="col-5">
+        <p class="eyebrow" data-i18n="l.idx">Heritage</p>
+        <h2 class="statement reveal">Since<br><span class="hot">1738</span></h2>
+        <div class="decree reveal" style="margin-top:4vh">
+          <q data-i18n="rec.quote">The only place of its kind in all the capital.</q>
+          <p class="by" data-i18n="rec.by">— The Qianlong Emperor, New Year's Eve 1752</p>
         </div>
+      </div>
+      <div class="col-7">
         <ol class="timeline">
           <li class="tl-row reveal"><span class="tl-year">1738</span><span class="tl-body" data-i18n="l.y1738"><b>Wang Ruifu</b> arrives from Shanxi by donkey and opens the "Wang Ji" tavern at Xianyukou, near Qianmen.</span></li>
           <li class="tl-row reveal"><span class="tl-year">1752</span><span class="tl-body" data-i18n="l.y1752">Qianlong, incognito, proclaims it "the only place in the capital" and gives it a plaque in his own hand: 都一处.</span></li>
           <li class="tl-row reveal"><span class="tl-year">1956</span><span class="tl-body" data-i18n="l.y1956">Under the public-private partnership, the house moves to larger premises just north of Xianyukou and reopens.</span></li>
           <li class="tl-row reveal"><span class="tl-year">2008</span><span class="tl-body" data-i18n="l.y2008">Duyichu's shaomai craft is inscribed as National Intangible Cultural Heritage.</span></li>
         </ol>
-        <div class="split reveal" style="margin-top:var(--s-12);align-items:center;text-align:left">
-          <div class="photo ar-wide" data-shot="THE PLAQUE — Qianlong's 都一处 signboard / 郭沫若 calligraphy, warm light" aria-hidden="true"><span class="mark">匾</span></div>
-          <div>
-            <p class="eyebrow" data-i18n="o.founder.tag">1738 · Xianyukou</p>
-            <p class="sec-lede" style="color:var(--bone-dim);opacity:1" data-i18n="o.founder.body">In 1738 Wang Ruifu rode from Shanxi by donkey and opened a humble wine shop, "Wang Ji," at Xianyukou outside Qianmen. No one guessed that a decade on, an emperor would name it with his own hand.</p>
-          </div>
+        <div class="gtk reveal" style="margin-top:5vh">
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.imperial">Imperial decree · 1752</div><div class="gtk-v">乾隆御赐</div></div>
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.heritage">National heritage · 2008</div><div class="gtk-v">国家级非遗</div></div>
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.brand">Time-honored brand</div><div class="gtk-v">中华老字号</div></div>
         </div>
       </div>
     </section>
 
-    <!-- VISIT — houses, the central-axis map, hours, taxi card, good-to-know -->
-    <section class="section" id="visit">
-      <div class="wrap center">
-        <p class="eyebrow reveal" data-i18n="h.map.tag">Three houses · Beijing</p>
-        <h2 class="sec-title reveal" data-i18n="h.map.title">One name, three <em>tables</em></h2>
-      </div>
-      <div class="wrap house-cards">
-        <article class="house-card reveal"><div class="photo ar-wide" data-shot="Qianmen storefront / signboard" aria-hidden="true"><span class="mark">前门</span></div><div class="hc-body"><div class="hc-num">01</div><div class="hc-name" data-i18n="loc.1.name">Qianmen</div><div class="hc-addr"><span class="han">前门大街 36 号</span></div><div class="hc-desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div></div></article>
-        <article class="house-card reveal"><div class="photo ar-wide" data-shot="Yongdingmen dining room" aria-hidden="true"><span class="mark">永定门</span></div><div class="hc-body"><div class="hc-num">02</div><div class="hc-name" data-i18n="loc.2.name">Yongdingmen</div><div class="hc-addr"><span class="han">永定门内东街中里 15 号</span></div><div class="hc-desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div></div></article>
-        <article class="house-card reveal"><div class="photo ar-wide" data-shot="Fangzhuang table set" aria-hidden="true"><span class="mark">方庄</span></div><div class="hc-body"><div class="hc-num">03</div><div class="hc-name" data-i18n="loc.3.name">Fangzhuang</div><div class="hc-addr"><span class="han">蒲芳路 1-6 号</span></div><div class="hc-desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div></div></article>
-      </div>
-
-      <div class="wrap visit-detail">
-        <div class="reveal">
-          <div class="axis-map" role="img" aria-label="Map of the three Duyichu houses along Beijing's central axis" data-i18n-aria="aria.mapHome">
-            <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
-              <rect x="70" y="120" width="260" height="300" rx="70" fill="none" stroke="#6f7375" stroke-opacity=".22" stroke-width="1.5"/>
-              <rect x="30" y="70" width="340" height="400" rx="100" fill="none" stroke="#6f7375" stroke-opacity=".14" stroke-width="1.5"/>
-              <line x1="200" y1="55" x2="200" y2="445" stroke="#b08636" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 5"/>
-              <text x="200" y="46" text-anchor="middle" fill="#a97e4a" font-size="10" letter-spacing="2">中轴线</text>
-              <text x="200" y="120" text-anchor="middle" fill="#a97e4a" font-size="9">正阳门</text>
-              <g fill="#6e2f28"><circle cx="200" cy="150" r="5.5"/><text x="212" y="153" fill="#2a231d" font-size="11">前门 · Qianmen</text>
-                <circle cx="200" cy="330" r="5"/><text x="212" y="333" fill="#2a231d" font-size="11">永定门 · Yongdingmen</text>
-                <circle cx="300" cy="360" r="5"/><text x="312" y="363" fill="#2a231d" font-size="11">方庄 · Fangzhuang</text></g>
-              <text x="200" y="460" text-anchor="middle" fill="#a97e4a" font-size="9">永定门</text>
-              <line x1="40" y1="475" x2="90" y2="475" stroke="#6f7375" stroke-opacity=".6" stroke-width="1.5"/>
-              <text x="65" y="470" text-anchor="middle" fill="#6f7375" font-size="8">1 km</text>
-              <text x="360" y="70" text-anchor="middle" fill="#6f7375" font-size="11">N</text>
-            </svg>
-            <div class="map-legend"><span><i style="background:#b08636"></i><span data-i18n="v.lg.axis">Central axis</span></span><span><i style="background:#6f7375"></i><span data-i18n="v.lg.ring">Ring roads</span></span></div>
+    <!-- SLIDE 5 · VISIT / BOOKING — three houses -->
+    <section class="slide slide-pad" id="visit">
+      <p class="eyebrow" data-i18n="h.map.tag">Three houses · Beijing</p>
+      <h2 class="section-title reveal" style="margin-bottom:4vh" data-i18n="h.map.title">One name, three tables</h2>
+      <div class="locations">
+        <div class="house reveal">
+          <div class="ph-sm"><span class="mark">前门</span></div>
+          <div class="house-body">
+            <div class="num">01</div>
+            <div class="name" data-i18n="loc.1.name">Qianmen</div>
+            <div class="addr">前门大街 36 号</div>
+            <div class="desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div>
           </div>
         </div>
-        <div class="reveal">
-          <p class="facts"><b data-i18n="v.facts.open">Open</b> · <span data-i18n="ct.hours">daily 10:00 – 21:00</span> · <span data-i18n="v.hours.last">Last seating 20:15</span></p>
-          <p class="subnote" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
-          <p class="subnote"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 & 8 · about 5 min walk</span></p>
-          <div class="taxi-card">
-            <div class="taxi-label" data-i18n="v.taxi.label">Show this to your taxi driver</div>
-            <div class="taxi-name">都一处</div>
-            <div class="taxi-addr" id="taxi-addr">北京市东城区前门大街 36 号</div>
+        <div class="house reveal">
+          <div class="ph-sm"><span class="mark">永定门</span></div>
+          <div class="house-body">
+            <div class="num">02</div>
+            <div class="name" data-i18n="loc.2.name">Yongdingmen</div>
+            <div class="addr">永定门内东街中里 15 号</div>
+            <div class="desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div>
+          </div>
+        </div>
+        <div class="house reveal">
+          <div class="ph-sm"><span class="mark">方庄</span></div>
+          <div class="house-body">
+            <div class="num">03</div>
+            <div class="name" data-i18n="loc.3.name">Fangzhuang</div>
+            <div class="addr">蒲芳路 1-6 号</div>
+            <div class="desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clearafter" style="margin-top:6vh">
+        <div class="col-6" style="padding-right:20px">
+          <p class="facts reveal"><span class="hot" data-i18n="v.facts.open">Open</span> <span data-i18n="ct.hours">daily 10:00 – 21:00</span></p>
+          <p class="subnote reveal" data-i18n="v.hours.last">Last seating 20:15</p>
+          <p class="subnote reveal" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
+          <p class="subnote reveal"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 & 8 · about 5 min walk</span></p>
+        </div>
+        <div class="col-6">
+          <div class="taxi-card reveal">
+            <div class="lbl" data-i18n="v.taxi.label">Show this to your taxi driver</div>
+            <div class="nm">都一处</div>
+            <div class="ad" id="taxi-addr">北京市东城区前门大街 36 号</div>
             <button class="taxi-copy" id="taxi-copy" type="button" data-i18n="v.taxi.copy">Copy address</button>
           </div>
         </div>
       </div>
 
-      <div class="wrap gtk">
-        <div class="reveal"><div class="gtk-l" data-i18n="gk.diet.l">Diet</div><div class="gtk-v" data-i18n="gk.diet.v">Six fillings, each labelled by allergen. Please tell us about any allergy when you book.</div></div>
-        <div class="reveal"><div class="gtk-l" data-i18n="gk.pay.l">Payment</div><div class="gtk-v" data-i18n="gk.pay.v">Cash (RMB) and UnionPay always welcome. Alipay & WeChat Pay accept foreign cards in-app; a physical Visa/Mastercard may not be accepted.</div></div>
-        <div class="reveal"><div class="gtk-l" data-i18n="gk.tax.l">Tax</div><div class="gtk-v" data-i18n="gk.tax.v">Included — the price you see is the price you pay.</div></div>
-        <div class="reveal"><div class="gtk-l" data-i18n="gk.tip.l">Tipping</div><div class="gtk-v" data-i18n="gk.tip.v">Not expected. There is no tipping in China, and no service charge is added.</div></div>
-        <div class="reveal"><div class="gtk-l" data-i18n="gk.lang.l">Language</div><div class="gtk-v" data-i18n="gk.lang.v">Our front desk will help you in English. Show this page or your booking on arrival.</div></div>
+      <div class="gtk reveal" style="margin-top:6vh">
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.diet.l">Diet</div><div class="gtk-v" data-i18n="gk.diet.v">Six fillings, each labelled by allergen. Please tell us about any allergy when you book.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.pay.l">Payment</div><div class="gtk-v" data-i18n="gk.pay.v">Cash (RMB) and UnionPay always welcome. Alipay & WeChat Pay accept foreign cards in-app; a physical Visa/Mastercard may not be accepted.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tax.l">Tax</div><div class="gtk-v" data-i18n="gk.tax.v">Included — the price you see is the price you pay.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tip.l">Tipping</div><div class="gtk-v" data-i18n="gk.tip.v">Not expected. There is no tipping in China, and no service charge is added.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.lang.l">Language</div><div class="gtk-v" data-i18n="gk.lang.v">Our front desk will help you in English. Show this page or your booking on arrival.</div></div>
       </div>
     </section>
 
-    <!-- RESERVE -->
-    <section class="section tan center" id="reserve">
-      <div class="wrap-narrow">
-        <p class="eyebrow reveal" data-i18n="ct.tag">Qianmen · Beijing</p>
-        <h2 class="sec-title reveal" data-i18n="v.book.title">Reserve a <em>table</em></h2>
+    <!-- SLIDE 6 · RESERVE -->
+    <section class="slide slide-pad" id="reserve">
+      <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
+      <h2 class="statement reveal" style="margin-bottom:4vh">Book<br><span class="hot">a table</span></h2>
+      <div class="reserve-lines reveal">
+        <div class="reserve-line"><div class="k" data-i18n="ct.phone">Phone</div><a class="v" href="tel:+861063012841">+86 10 6301 2841</a></div>
+        <div class="reserve-line"><div class="k" data-i18n="ct.email">Email</div><a class="v" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a></div>
+        <div class="reserve-line"><div class="k" data-i18n="ct.wechat">WeChat booking</div><span class="v">duyichu1738</span></div>
       </div>
-      <div class="wrap-narrow reserve-grid">
-        <div class="reserve-lines reveal">
-          <div><div class="reserve-k" data-i18n="ct.phone">Phone</div><a class="reserve-v" href="tel:+861063012841">+86 10 6301 2841</a></div>
-          <div><div class="reserve-k" data-i18n="ct.email">Email</div><a class="reserve-v" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a></div>
-          <div><div class="reserve-k" data-i18n="ct.wechat">WeChat booking</div><span class="reserve-v">ID · duyichu1738</span></div>
-          <p class="subnote" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
-        </div>
-        <div class="wechat reveal">
-          <div class="qr"><img src="/wechat-qr.svg" alt="WeChat booking QR code" data-i18n-alt="aria.wechatQr" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'han',textContent:'微信'}))" /></div>
-          <div class="wechat-note" data-i18n="ct.wechatNote">Scan to add us — instant booking and confirmation.</div>
-        </div>
-      </div>
+      <p class="subnote reveal" style="margin-top:3vh" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
     </section>
 
-    <!-- GIFTS -->
-    <section class="section" id="gifts">
-      <div class="wrap center">
-        <p class="eyebrow reveal" data-i18n="g.tag">Take a piece home</p>
-        <h2 class="sec-title reveal" data-i18n="g.title">Carry the <em>tradition</em> home</h2>
-        <p class="sec-lede reveal" data-i18n="g.body">From the National Intangible Cultural Heritage kitchen to your table — gift boxes for festivals, frozen shaomai to steam at home, and keepsakes from a nearly-three-century-old house.</p>
+    <!-- SLIDE 7 · GIFTS -->
+    <section class="slide slide-pad" id="gifts">
+      <p class="eyebrow" data-i18n="g.tag">Take a piece home</p>
+      <h2 class="section-title reveal" style="margin-bottom:4vh" data-i18n="g.title">Carry the tradition home</h2>
+      <div class="gifts">
+        <div class="gift reveal"><div class="ph-sm"><span class="mark">礼</span></div><div class="gift-body"><div class="n" data-i18n="g.box.n">Imperial Gift Box</div><div class="d" data-i18n="g.box.d">Hand-folded shaomai, festival packaging — for the Mid-Autumn and Spring Festivals.</div></div></div>
+        <div class="gift reveal"><div class="ph-sm"><span class="mark">冻</span></div><div class="gift-body"><div class="n" data-i18n="g.frozen.n">Frozen Shaomai</div><div class="d" data-i18n="g.frozen.d">Flash-frozen, all 24 folds intact — steam at home in 8 minutes.</div></div></div>
+        <div class="gift reveal"><div class="ph-sm"><span class="mark">匾</span></div><div class="gift-body"><div class="n" data-i18n="g.plaque.n">Plaque Replica</div><div class="d" data-i18n="g.plaque.d">The name decreed by Qianlong, in lacquered carved wood, to hang in your hall.</div></div></div>
+        <div class="gift reveal"><div class="ph-sm"><span class="mark">茶</span></div><div class="gift-body"><div class="n" data-i18n="g.tea.n">House Tea</div><div class="d" data-i18n="g.tea.d">The house blend, to pour beside the rising steam.</div></div></div>
       </div>
-      <div class="wrap gift-grid">
-        <article class="gift reveal"><div class="photo ar-square" data-shot="Imperial gift box, festival packaging" aria-hidden="true"><span class="mark">礼</span></div><div class="gift-body"><div class="gift-n" data-i18n="g.box.n">Imperial Gift Box</div><div class="gift-d" data-i18n="g.box.d">Hand-folded shaomai, festival packaging — for the Mid-Autumn and Spring Festivals.</div></div></article>
-        <article class="gift reveal"><div class="photo ar-square" data-shot="Frozen shaomai retail pack" aria-hidden="true"><span class="mark">冻</span></div><div class="gift-body"><div class="gift-n" data-i18n="g.frozen.n">Frozen Shaomai</div><div class="gift-d" data-i18n="g.frozen.d">Flash-frozen, all 24 folds intact — steam at home in 8 minutes.</div></div></article>
-        <article class="gift reveal"><div class="photo ar-square" data-shot="Lacquered 都一处 plaque replica" aria-hidden="true"><span class="mark">匾</span></div><div class="gift-body"><div class="gift-n" data-i18n="g.plaque.n">"都一处" Plaque Replica</div><div class="gift-d" data-i18n="g.plaque.d">The name decreed by Qianlong, in lacquered carved wood, to hang in your hall.</div></div></article>
-        <article class="gift reveal"><div class="photo ar-square" data-shot="House tea, packaged" aria-hidden="true"><span class="mark">茶</span></div><div class="gift-body"><div class="gift-n" data-i18n="g.tea.n">House Tea</div><div class="gift-d" data-i18n="g.tea.d">The house blend, to pour beside the rising steam.</div></div></article>
-      </div>
-      <div class="wrap center"><p class="subnote reveal" data-i18n="g.order">Order in-store, or ask our WeChat for festival delivery within Beijing.</p></div>
+      <p class="subnote reveal" style="margin-top:3vh" data-i18n="g.order">Order in-store, or ask our WeChat for festival delivery within Beijing.</p>
     </section>
   </main>
 
   <!-- FOOTER -->
-  <footer class="site-footer" id="footer">
-    <div class="foot-brand">都一处</div>
-    <div class="foot-line" data-i18n="h.visit.brand">The one and only place.</div>
-    <nav class="foot-nav" aria-label="Sections">
+  <footer class="footer clearafter">
+    <div class="col-4 fcol">
+      <div class="big">都一处</div>
+      <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col1">Visit</div>
+      <p><span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span>, <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span></p>
+      <p data-i18n="ct.hours">daily 10:00 – 21:00</p>
+      <a href="tel:+861063012841">+86 10 6301 2841</a>
+      <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col2">Index</div>
       <a href="#menu" data-i18n="nav.menu">Menu</a>
       <a href="#heritage" data-i18n="nav.heritage">Heritage</a>
       <a href="#visit" data-i18n="nav.contact">Visit Us</a>
       <a href="#gifts" data-i18n="nav.gifts">Gifts</a>
       <a href="#reserve" data-i18n="nav.reserve">Reserve</a>
-    </nav>
-    <div class="foot-meta">
-      <span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span> · <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span><br>
-      <a href="tel:+861063012841">+86 10 6301 2841</a> · <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a><br>
+    </div>
+    <div class="col-12 legal">
       <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
     </div>
   </footer>
