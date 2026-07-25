@@ -1,54 +1,50 @@
 /* =========================================================================
-   都一处 Duyichu — full-bleed mosaic restaurant site
+   都一处 Duyichu — restaurant site
    -------------------------------------------------------------------------
-   Layout system modelled on the reference taqueria site's structure (measured
-   from its markup/CSS), rebuilt in our own code and identity:
+   Layout system modelled on the reference restaurant site's measured structure,
+   written from scratch here:
 
-     · a 12-column grid measured against 100vw — FULL BLEED, edge to edge,
-       never a centered max-width column. 20px total gutter.
-     · the hero is a MOSAIC of photo/video tiles alternating 5 / 7 columns —
-       asymmetric, so it never reads symmetric or static.
-     · full-screen slides: one screen = one complete idea.
+     · 12-column grid measured against 100vw — FULL BLEED, 20px total gutter.
+     · the home hero is a continuously drifting photo/video filmstrip; tiles
+       are 5 or 7 columns wide, so two fill the viewport exactly (5+7=12).
      · type sized in vw so every screen reads poster-scale at any width.
-     · ONE breakpoint (960px): desktop 5/7 → mobile 100% stacked.
-     · monochrome discipline + a single hot accent; the FOOD is the colour.
-
-   Our identity: the ground is the deep lacquer red / aged cinnabar from the
-   lantern-room ideation, with a hot vermilion accent.
+     · ONE breakpoint (960px): desktop 5/7 → mobile one tile at a time.
+     · black + white with a single hot accent — the FOOD is the only colour.
    ========================================================================= */
 
 :root {
-  /* ---- ground: deep lacquer red (from the lantern room) ---------------- */
-  --lacquer: #48160c;      /* the ground */
-  --lacquer-deep: #2c0f07; /* deeper wells, footer */
-  --cin: #6b2112;          /* weathered cinnabar — panels */
-  --cin-lit: #8f3618;
-
-  /* ---- the single hot accent + one secondary pop ----------------------- */
-  --hot: #ff5a14;          /* the accent — buttons, rules, live marks */
-  --pop: #ff508c;          /* secondary pop, sparingly */
-  --gilt: #d8b869;         /* aged gold — heritage marks only */
-
   --white: #fff;
-  --bone: #f4ecdc;
-  --dim: rgba(244,236,220,.62);
-  --faint: rgba(244,236,220,.34);
-  --hair: rgba(244,236,220,.16);
+  --black: #000;
+  --hot: #ff5a14;          /* the single accent — buttons, rules, marks */
+  --pop: #ff508c;          /* secondary pop, sparingly */
+
+  /* light ground (the default) */
+  --bg: #fff;
+  --fg: #000;
+  --dim: rgba(0,0,0,.62);
+  --faint: rgba(0,0,0,.38);
+  --hair: rgba(0,0,0,.14);
+
+  /* inverted ground (hero, heritage, footer) */
+  --bg-inv: #000;
+  --fg-inv: #fff;
+  --dim-inv: rgba(255,255,255,.66);
+  --faint-inv: rgba(255,255,255,.38);
+  --hair-inv: rgba(255,255,255,.18);
 
   /* ---- the grid: 12 columns of the viewport, 20px total gutter --------- */
   --gutter: 20px;
   --col: calc((100vw - var(--gutter)) / 12);
 
   /* ---- type: viewport-scaled, poster-like ----------------------------- */
-  --t-mega: 10vw;   /* the wordmark */
-  --t-huge: 7vw;    /* slide statements */
-  --t-big: 5vw;     /* section titles */
+  --t-mega: 10vw;
+  --t-huge: 7vw;
+  --t-big: 5vw;
   --t-mid: 2.5vw;
   --t-body: 1.9vw;
-  --t-fine: 12px;
 
-  /* display = condensed/compressed bold (their display face is licensed;
-     this stack matches its character with system + free faces) */
+  /* display = condensed/compressed bold (the reference's faces are
+     commercially licensed; this stack matches their character) */
   --display: 'Haettenschweiler', 'Arial Narrow', 'Helvetica Neue', Impact, sans-serif;
   --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;
   --song: 'Songti SC', 'STSong', 'Songti TC', serif;
@@ -57,19 +53,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: var(--lacquer);
-  color: var(--bone);
-  font-family: var(--sans);
-  font-size: var(--t-body);
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: var(--t-body); line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 a { color: inherit; text-decoration: none; }
 img, video { display: block; max-width: 100%; }
 h1, h2, h3, p { margin: 0; font-weight: 400; }
 :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
-
 .clearafter::after { content: ""; display: table; clear: both; }
 
 /* ---- the 12-column viewport grid -------------------------------------- */
@@ -79,13 +70,20 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .col-7  { width: calc(var(--col) * 7);  float: left; }
 .col-12 { width: calc(var(--col) * 12); float: left; }
 
+/* an inverted section (black ground) */
+.inv { background: var(--bg-inv); color: var(--fg-inv); }
+.inv .body-copy, .inv .subnote, .inv .tl-body, .inv .gtk-v { color: var(--dim-inv); }
+.inv .statement, .inv .section-title, .inv .facts, .inv .name { color: var(--fg-inv); }
+.inv .tag { border-color: var(--hair-inv); color: var(--dim-inv); }
+.inv .menu-row, .inv .tl-row, .inv .menu-wrapper { border-color: var(--hair-inv); }
+
 /* =========================================================================
-   HEADER — thirds, fixed, over the mosaic
+   HEADER
    ========================================================================= */
 .header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-  padding: 14px 10px; mix-blend-mode: normal;
-  background: linear-gradient(180deg, rgba(44,15,7,.8), rgba(44,15,7,0));
+  padding: 16px 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0));
 }
 .header .col-4 { display: flex; align-items: center; gap: 14px; }
 .header .col-2-mid { justify-content: center; }
@@ -94,89 +92,91 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .logo small { font-family: var(--sans); font-size: 10px; letter-spacing: .28em; color: var(--hot);
   display: block; margin-top: 2px; }
 .nav-links { display: flex; gap: 22px; }
-.nav-links a { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
-  transition: color .25s ease; }
+.nav-links a { font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.8); transition: color .25s ease; }
 .nav-links a:hover { color: var(--hot); }
 
 .btn {
   display: inline-block; cursor: pointer; font-family: var(--sans);
   font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
-  padding: 12px 22px; border: 0; border-radius: 0; transition: background .25s ease, color .25s ease;
+  padding: 13px 24px; border: 0; transition: background .25s ease, color .25s ease, border-color .25s ease;
 }
-.btn-hot { background: var(--hot); color: #2a0d04; }
-.btn-hot:hover { background: var(--white); }
-.btn-line { border: 1px solid var(--hair); color: var(--bone); background: transparent; }
-.btn-line:hover { border-color: var(--hot); color: var(--hot); }
+.btn-hot { background: var(--hot); color: var(--white); }
+.btn-hot:hover { background: var(--white); color: var(--black); }
+.btn-line { border: 1px solid rgba(255,255,255,.5); color: var(--white); background: transparent; }
+.btn-line:hover { background: var(--white); color: var(--black); }
+.btn-dark { background: var(--black); color: var(--white); }
+.btn-dark:hover { background: var(--hot); }
 
-.lang-switch { background: transparent; border: 1px solid var(--hair); color: var(--dim);
-  font-size: 12px; letter-spacing: .12em; padding: 10px 14px; cursor: pointer; font-family: var(--sans); }
+.lang-switch { background: transparent; border: 1px solid rgba(255,255,255,.4); color: var(--white);
+  font-size: 12px; letter-spacing: .12em; padding: 11px 15px; cursor: pointer; font-family: var(--sans); }
 .lang-switch:hover { border-color: var(--hot); color: var(--hot); }
 .lang-menu { position: fixed; z-index: 70; min-width: 180px; display: flex; flex-direction: column;
-  background: var(--lacquer-deep); border: 1px solid var(--hair); padding: 6px; }
-.lang-menu button { background: none; border: 0; color: var(--bone); font-family: var(--sans);
+  background: var(--black); border: 1px solid var(--hair-inv); padding: 6px; }
+.lang-menu button { background: none; border: 0; color: var(--white); font-family: var(--sans);
   font-size: 13px; text-align: left; padding: 10px 12px; cursor: pointer; display: flex;
   justify-content: space-between; gap: 12px; }
-.lang-menu button:hover { background: var(--hot); color: #2a0d04; }
-.lang-menu .lm-label { color: var(--faint); font-size: 10px; }
-.lang-menu button:hover .lm-label { color: #2a0d04; }
+.lang-menu button:hover { background: var(--hot); }
+.lang-menu .lm-label { color: var(--faint-inv); font-size: 10px; }
+.lang-menu button:hover .lm-label { color: var(--white); }
 
 /* =========================================================================
-   SLIDES — one screen = one idea
+   SLIDES
    ========================================================================= */
 .slide { position: relative; width: 100%; }
 .slide-pad { padding: 12vh 10px; }
 
 /* =========================================================================
-   THE HOME FILMSTRIP — a full-screen horizontal carousel that auto-cycles.
-   Two tiles are visible at once (5 + 7 cols = exactly 12 = full viewport),
-   and it advances ONE tile every 3s, so the pairing keeps flipping
-   5/7 → 7/5 → 5/7. Infinite, automatic, no arrows and no swipe.
-   ≤960px: one full-width tile at a time.
+   THE HOME FILMSTRIP — a continuously drifting wall of photos and video.
+   Tiles are 5 or 7 columns wide, so two fill the viewport exactly. The track
+   never stops and never steps: it glides at a constant speed, which is what
+   makes it feel effortless.
    ========================================================================= */
-.mosaic { position: relative; width: 100%; height: 100vh; overflow: hidden; background: var(--lacquer-deep); }
+.mosaic { position: relative; width: 100%; height: 100vh; overflow: hidden; background: var(--black); }
 .strip { display: flex; height: 100%; will-change: transform; }
-.tile { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; background: var(--cin); }
+.tile { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; background: #111; }
 .tile.w5 { width: calc(var(--col) * 5); }
 .tile.w7 { width: calc(var(--col) * 7); }
 .tile > img, .tile > video { width: 100%; height: 100%; object-fit: cover; }
 /* labelled placeholder until the real photo lands */
 .tile .ph { position: absolute; inset: 0; display: grid; place-items: center;
-  background: linear-gradient(150deg, var(--cin-lit), var(--lacquer) 72%, var(--lacquer-deep)); }
-.tile .ph .mark { font-family: var(--song); font-size: 4vw; color: rgba(244,236,220,.26); }
+  background: linear-gradient(150deg, #241a16, #0d0b0a 74%); }
+.tile .ph .mark { font-family: var(--song); font-size: 4vw; color: rgba(255,255,255,.16); }
 .tile .ph::after {
   content: attr(data-shot); position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px;
-  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(244,236,220,.6);
-  background: linear-gradient(0deg, rgba(44,15,7,.7), transparent); text-align: left;
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5);
+  background: linear-gradient(0deg, rgba(0,0,0,.75), transparent); text-align: left;
 }
-/* the wordmark is centred in the FIRST viewport, over the photo wall, with a
-   soft scrim so it stays legible whatever photo lands behind it */
+/* the wordmark, centred over the drifting wall */
 .mosaic-mark {
   position: absolute; z-index: 5; left: 0; right: 0; top: 50%; transform: translateY(-50%);
   text-align: center; pointer-events: none;
 }
 .mosaic-mark::before {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: 120vw; height: 62vh; z-index: -1;
-  background: radial-gradient(closest-side, rgba(44,15,7,.72), rgba(44,15,7,0) 78%);
+  width: 120vw; height: 66vh; z-index: -1;
+  background: radial-gradient(closest-side, rgba(0,0,0,.68), rgba(0,0,0,0) 78%);
 }
 .mosaic-mark .han { font-family: var(--song); font-size: var(--t-mega); line-height: .95;
-  letter-spacing: .08em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.6); }
+  letter-spacing: .08em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.7); }
+.mosaic-mark .plaque-img { max-width: min(52vw, 620px); margin: 0 auto; }
 .mosaic-mark .sub { font-size: 13px; letter-spacing: .3em; text-transform: uppercase;
-  color: var(--hot); margin-top: 12px; }
+  color: var(--hot); margin-top: 14px; }
 .mosaic-cta { position: absolute; z-index: 6; left: 0; right: 0; bottom: 7vh; text-align: center; }
 .mosaic-cta .btn { margin: 0 5px; pointer-events: auto; vertical-align: top; }
 
 /* =========================================================================
-   STATEMENT / TEXT SLIDES
+   STATEMENT / TEXT
    ========================================================================= */
 .statement { font-family: var(--display); font-size: var(--t-huge); line-height: .92;
-  text-transform: uppercase; letter-spacing: -.01em; color: var(--white); }
+  text-transform: uppercase; letter-spacing: -.01em; color: var(--fg); }
 .statement .hot { color: var(--hot); }
 .eyebrow { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--hot); }
-.han-line { font-family: var(--song); font-size: var(--t-mid); letter-spacing: .16em; color: var(--gilt); }
+.han-line { font-family: var(--song); font-size: var(--t-mid); letter-spacing: .16em; color: var(--fg); }
+.inv .han-line { color: var(--fg-inv); }
 .body-copy { font-size: var(--t-body); line-height: 1.6; color: var(--dim); max-width: 46ch; }
 .section-title { font-family: var(--display); font-size: var(--t-big); line-height: .95;
-  text-transform: uppercase; color: var(--white); }
+  text-transform: uppercase; color: var(--fg); }
 
 /* =========================================================================
    MENU
@@ -185,51 +185,51 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 2.2vh 0; border-bottom: 1px solid var(--hair); }
 .menu-row .name { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase;
-  color: var(--white); letter-spacing: .01em; }
-.menu-row .name .han { font-family: var(--song); font-size: .7em; color: var(--gilt);
+  color: var(--fg); }
+.menu-row .name .han { font-family: var(--song); font-size: .7em; color: var(--hot);
   margin-left: .5em; letter-spacing: .08em; text-transform: none; }
 .tags { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
 .tag { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px;
   border: 1px solid var(--hair); color: var(--dim); white-space: nowrap; }
 .tag--allergen { border-color: var(--hot); color: var(--hot); }
-.tag--veg { border-color: #8fc46a; color: #8fc46a; }
-.allergen-note { margin-top: 3vh; padding: 18px 20px; border: 1px solid var(--hot);
-  font-size: 13px; line-height: 1.6; color: var(--bone); max-width: 62ch; }
+.tag--veg { border-color: #4b8f2e; color: #4b8f2e; }
+.allergen-note { margin-top: 3vh; padding: 18px 20px; border: 2px solid var(--hot);
+  font-size: 13px; line-height: 1.6; max-width: 62ch; }
 .allergen-note b { display: block; color: var(--hot); font-size: 10px; letter-spacing: .22em;
   text-transform: uppercase; margin-bottom: 6px; font-weight: 400; }
 .price-line { margin-top: 2vh; font-family: var(--display); font-size: var(--t-mid);
   text-transform: uppercase; color: var(--hot); }
 
 /* =========================================================================
-   BOOKING / LOCATIONS — three houses, like a three-up booking rail
+   LOCATIONS / VISIT
    ========================================================================= */
 .locations { display: flex; gap: 10px; flex-wrap: wrap; }
 .house { flex: 1 1 260px; border: 1px solid var(--hair); }
-.house .ph-sm { position: relative; height: 22vh; overflow: hidden;
-  background: linear-gradient(150deg, var(--cin-lit), var(--lacquer) 74%); }
+.inv .house { border-color: var(--hair-inv); }
+.house .ph-sm { position: relative; height: 24vh; overflow: hidden; background: #111; }
 .house .ph-sm img { width: 100%; height: 100%; object-fit: cover; }
 .house .ph-sm .mark { position: absolute; inset: 0; display: grid; place-items: center;
-  font-family: var(--song); font-size: 2.4vw; color: rgba(244,236,220,.24); }
+  font-family: var(--song); font-size: 2.4vw; color: rgba(255,255,255,.18); }
 .house-body { padding: 18px; }
 .house .num { font-family: var(--display); font-size: 13px; color: var(--hot); letter-spacing: .1em; }
-.house .name { font-family: var(--song); font-size: 1.7vw; color: var(--white); margin: 6px 0 4px;
-  letter-spacing: .08em; }
-.house .addr { font-family: var(--song); font-size: 13px; color: var(--bone); }
+.house .name { font-family: var(--song); font-size: 1.7vw; margin: 6px 0 4px; letter-spacing: .08em; }
+.house .addr { font-family: var(--song); font-size: 13px; }
 .house .desc { font-size: 11px; letter-spacing: .06em; color: var(--faint); margin-top: 5px;
   text-transform: uppercase; }
+.inv .house .desc { color: var(--faint-inv); }
 
-.facts { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase; color: var(--white); }
+.facts { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase; }
 .facts .hot { color: var(--hot); }
 .subnote { font-size: 13px; color: var(--dim); line-height: 1.6; margin-top: 8px; }
 
-.taxi-card { border: 1px solid var(--hot); padding: 22px; text-align: center; }
+.taxi-card { border: 2px solid var(--hot); padding: 24px; text-align: center; }
 .taxi-card .lbl { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); }
-.taxi-card .nm { font-family: var(--song); font-size: 2.4vw; color: var(--white); margin: 8px 0 4px; letter-spacing: .12em; }
-.taxi-card .ad { font-family: var(--song); font-size: 1.5vw; color: var(--bone); }
-.taxi-copy { margin-top: 14px; background: transparent; border: 1px solid var(--hair); color: var(--bone);
+.taxi-card .nm { font-family: var(--song); font-size: 2.4vw; margin: 8px 0 4px; letter-spacing: .12em; }
+.taxi-card .ad { font-family: var(--song); font-size: 1.5vw; }
+.taxi-copy { margin-top: 14px; background: transparent; border: 1px solid var(--hair); color: inherit;
   font-family: var(--sans); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-  padding: 9px 16px; cursor: pointer; }
-.taxi-copy:hover { background: var(--hot); color: #2a0d04; border-color: var(--hot); }
+  padding: 10px 18px; cursor: pointer; }
+.taxi-copy:hover { background: var(--hot); color: var(--white); border-color: var(--hot); }
 
 .gtk { display: flex; flex-wrap: wrap; gap: 26px; }
 .gtk-item { flex: 1 1 210px; }
@@ -239,60 +239,63 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .reserve-lines { display: flex; flex-wrap: wrap; gap: 30px; }
 .reserve-line .k { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); }
 .reserve-line .v { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase;
-  color: var(--white); margin-top: 4px; display: block; }
+  margin-top: 4px; display: block; }
 .reserve-line .v:hover { color: var(--hot); }
 
 /* =========================================================================
-   TIMELINE (heritage)
+   TIMELINE
    ========================================================================= */
 .timeline { list-style: none; margin: 0; padding: 0; }
-.tl-row { display: flex; gap: 30px; padding: 2.2vh 0; border-bottom: 1px solid var(--hair); align-items: baseline; }
+.tl-row { display: flex; gap: 30px; padding: 2.2vh 0; border-bottom: 1px solid var(--hair);
+  align-items: baseline; }
 .tl-year { font-family: var(--display); font-size: var(--t-mid); color: var(--hot); min-width: 4.5em;
   font-variant-numeric: tabular-nums; }
 .tl-body { font-size: 14px; line-height: 1.65; color: var(--dim); }
-.tl-body b { color: var(--white); font-weight: 400; }
-.decree { border-left: 2px solid var(--hot); padding-left: 24px; }
+.tl-body b { font-weight: 400; }
+.inv .tl-body b { color: var(--fg-inv); }
+.decree { border-left: 3px solid var(--hot); padding-left: 24px; }
 .decree q { font-family: var(--display); font-size: var(--t-big); text-transform: uppercase;
-  color: var(--white); quotes: none; line-height: .98; display: block; }
+  quotes: none; line-height: .98; display: block; }
 .decree .by { font-size: 13px; color: var(--hot); margin-top: 12px; }
+.plaque-art { max-width: 100%; margin-top: 4vh; }
 
 /* =========================================================================
-   GIFTS — card rail
+   GIFTS
    ========================================================================= */
 .gifts { display: flex; gap: 10px; flex-wrap: wrap; }
 .gift { flex: 1 1 220px; border: 1px solid var(--hair); }
-.gift .ph-sm { position: relative; height: 20vh; overflow: hidden;
-  background: linear-gradient(150deg, var(--cin-lit), var(--lacquer) 74%); }
+.gift .ph-sm { position: relative; height: 22vh; overflow: hidden; background: #111; }
 .gift .ph-sm img { width: 100%; height: 100%; object-fit: cover; }
 .gift .ph-sm .mark { position: absolute; inset: 0; display: grid; place-items: center;
-  font-family: var(--song); font-size: 2.2vw; color: rgba(244,236,220,.24); }
+  font-family: var(--song); font-size: 2.2vw; color: rgba(255,255,255,.18); }
 .gift-body { padding: 16px; }
-.gift .n { font-family: var(--display); font-size: 1.6vw; text-transform: uppercase; color: var(--white); }
+.gift .n { font-family: var(--display); font-size: 1.6vw; text-transform: uppercase; }
 .gift .d { font-size: 12px; line-height: 1.6; color: var(--faint); margin-top: 7px; }
 
 /* =========================================================================
-   FOOTER — column rail + details
+   FOOTER
    ========================================================================= */
-.footer { background: var(--lacquer-deep); padding: 10vh 10px 6vh; }
+.footer { background: var(--black); color: var(--white); padding: 10vh 10px 6vh; }
 .footer .fcol { padding-right: 20px; }
 .footer .fhead { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot);
   margin-bottom: 14px; }
-.footer a, .footer p { font-size: 13px; color: var(--dim); line-height: 1.9; display: block; }
+.footer a, .footer p { font-size: 13px; color: var(--dim-inv); line-height: 1.9; display: block; }
 .footer a:hover { color: var(--hot); }
 .footer .big { font-family: var(--song); font-size: 4vw; color: var(--white); letter-spacing: .1em; }
-.footer .legal { border-top: 1px solid var(--hair); margin-top: 6vh; padding-top: 3vh;
-  font-size: 11px; color: var(--faint); letter-spacing: .06em; }
+.footer .legal { border-top: 1px solid var(--hair-inv); margin-top: 6vh; padding-top: 3vh;
+  font-size: 11px; color: var(--faint-inv); letter-spacing: .06em; }
 
 /* =========================================================================
-   LOADER · CURSOR (lottie)
+   LOADER · CURSOR
    ========================================================================= */
 #loader { position: fixed; inset: 0; z-index: 300; display: grid; place-content: center;
-  justify-items: center; gap: 6px; background: var(--lacquer);
+  justify-items: center; gap: 8px; background: var(--black);
   transition: opacity .8s ease, visibility .8s ease;
   animation: loaderFailsafe .8s ease 3s forwards; }
 #loader.loaded { opacity: 0; visibility: hidden; pointer-events: none; }
 @keyframes loaderFailsafe { to { opacity: 0; visibility: hidden; } }
-#loader-steam { width: 120px; height: 158px; opacity: .8; }
+#loader-steam { width: 118px; height: 154px; opacity: .8; }
+#loader-plaque { max-width: min(56vw, 420px); }
 .loader-brand { font-family: var(--song); font-size: 38px; letter-spacing: .14em; color: var(--white); }
 .loader-sub { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--hot); }
 
@@ -307,13 +310,12 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .js-ready .reveal { opacity: 1; transform: none; } }
 
 /* =========================================================================
-   THE ONE BREAKPOINT — 960px. Desktop 5/7 → mobile stacked full width.
+   THE ONE BREAKPOINT — 960px
    ========================================================================= */
 @media screen and (max-width: 960px) {
   :root { --t-mega: 20vw; --t-huge: 12vw; --t-big: 9vw; --t-mid: 5.5vw; --t-body: 15px; }
   .col-4, .col-5, .col-6, .col-7, .col-12 { width: 100%; float: none; }
-  /* one full-width tile at a time (variableWidth off) */
-  .tile.w5, .tile.w7 { width: 100vw; }
+  .tile.w5, .tile.w7 { width: 78vw; }        /* one tile at a time, a sliver of the next */
   .header .nav-links { display: none; }
   .slide-pad { padding: 9vh 14px; }
   .house .name, .taxi-card .nm { font-size: 22px; }

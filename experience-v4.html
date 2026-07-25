@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>都一处 Duyichu · Since 1738</title>
   <meta name="description" content="都一处 Duyichu — Beijing's imperial shaomai house, named by the Qianlong Emperor and serving its 24-fold dumplings on Qianmen Street since 1738. A National Intangible Cultural Heritage." />
-  <meta name="theme-color" content="#48160c" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="website" />
@@ -46,7 +46,8 @@
   <!-- LOADER (lottie steam) -->
   <div id="loader" aria-hidden="true">
     <div id="loader-steam"></div>
-    <div class="loader-brand">都一处</div>
+    <!-- the 匾额 replaces the wordmark once /images/plaque.* is present -->
+    <div data-plaque="plaque-img" id="loader-plaque"><div class="loader-brand">都一处</div></div>
     <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
   </div>
   <div id="cursor" aria-hidden="true"></div>
@@ -83,9 +84,9 @@
           <div class="tile w5"><div class="ph" data-shot="VIDEO — steam rising off the steamer"><span class="mark">蒸</span></div></div>
           <div class="tile w7"><div class="ph" data-shot="The masters folding, side by side"><span class="mark">折</span></div></div>
           <div class="tile w5"><div class="ph" data-shot="Close-up — one shaomai, filling shown"><span class="mark">鲜</span></div></div>
-          <div class="tile w7"><div class="ph" data-shot="The 匾额 — Qianlong's signboard"><span class="mark">匾</span></div></div>
+          <div class="tile w7"><div class="ph" data-fit="contain" data-shot="The 匾额 — Qianlong's plaque"><span class="mark">匾</span></div></div>
           <div class="tile w5"><div class="ph" data-shot="VIDEO — hands pleating a wrapper"><span class="mark">手</span></div></div>
-          <div class="tile w7"><div class="ph" data-shot="Qianmen storefront at dusk"><span class="mark">前门</span></div></div>
+          <div class="tile w7"><div class="ph" data-shot="Shaomai and the 走槌 rolling hammer"><span class="mark">槌</span></div></div>
         </div>
       </div>
       <div class="mosaic-mark">
@@ -135,7 +136,7 @@
     </section>
 
     <!-- SLIDE 4 · HERITAGE -->
-    <section class="slide slide-pad clearafter" id="heritage">
+    <section class="slide slide-pad clearafter inv" id="heritage">
       <div class="col-5">
         <p class="eyebrow" data-i18n="l.idx">Heritage</p>
         <h2 class="statement reveal">Since<br><span class="hot">1738</span></h2>
@@ -143,6 +144,8 @@
           <q data-i18n="rec.quote">The only place of its kind in all the capital.</q>
           <p class="by" data-i18n="rec.by">— The Qianlong Emperor, New Year's Eve 1752</p>
         </div>
+        <!-- the plaque itself, the name he gave -->
+        <div class="reveal" data-plaque="plaque-art"></div>
       </div>
       <div class="col-7">
         <ol class="timeline">

@@ -80,36 +80,77 @@ function setupLanguage() {
  * removes its <img> and the designed placeholder shows through — so the layout
  * is never broken while photography is still being shot. */
 const PHOTO_FILES = [
-  // 1–8 · the home mosaic (tiles 3 and 7 are VIDEO slots — see VIDEO_SLOTS)
-  'mosaic-steamer.jpg', 'mosaic-room.jpg', 'mosaic-steam.mp4', 'mosaic-folding.jpg',
-  'mosaic-closeup.jpg', 'mosaic-plaque.jpg', 'mosaic-hands.mp4', 'mosaic-storefront.jpg',
+  // Base names only — the extension doesn't matter (see EXTS). Slots 3 and 7
+  // are video. Anything missing simply keeps its labelled placeholder.
+  // 1–8 · the home filmstrip
+  'mosaic-steamer', 'mosaic-room', 'mosaic-steam.mp4', 'mosaic-folding',
+  'mosaic-closeup', 'plaque', 'mosaic-hands.mp4', 'mosaic-craft',
   // 9–11 · the three houses
-  'house-qianmen.jpg', 'house-yongdingmen.jpg', 'house-fangzhuang.jpg',
+  'house-qianmen', 'house-yongdingmen', 'house-fangzhuang',
   // 12–15 · the gifts
-  'gift-box.jpg', 'gift-frozen.jpg', 'gift-plaque.jpg', 'gift-tea.jpg',
+  'gift-box', 'gift-frozen', 'gift-plaque', 'gift-tea',
 ];
+const EXTS = ['webp', 'jpg', 'jpeg', 'png'];
+
+/* The 匾额 — the gold plaque. Dropped in as /images/plaque.(png|jpg|webp) it
+ * appears on the loading screen and in the heritage section. Any of the three
+ * extensions works; the first that loads wins, and if none do, the text
+ * fallbacks that are already in the markup simply stay. */
+function setupPlaque() {
+  const targets = [...document.querySelectorAll('[data-plaque]')];
+  if (!targets.length) return;
+  const exts = ['png', 'jpg', 'webp'];
+  const tryNext = (i) => {
+    if (i >= exts.length) return;
+    const probe = new Image();
+    probe.onload = () => targets.forEach((t) => {
+      const img = new Image();
+      img.src = probe.src;
+      img.alt = '都一处 — the plaque named by the Qianlong Emperor';
+      img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-art"
+      t.replaceChildren(img);
+    });
+    probe.onerror = () => tryNext(i + 1);
+    probe.src = `/images/plaque.${exts[i]}`;
+  };
+  tryNext(0);
+}
 
 function setupPhotos() {
-  // placeholders in DOM order: the 8 mosaic tiles, then houses, then gifts.
-  const slots = document.querySelectorAll('.tile .ph, .ph-sm');
-  slots.forEach((el, i) => {
-    const file = PHOTO_FILES[i];
-    if (!file) return;
-    const isVideo = /\.(mp4|webm)$/i.test(file);
-    const node = isVideo ? document.createElement('video') : new Image();
-    if (isVideo) {
-      node.muted = true; node.loop = true; node.autoplay = true;
-      node.playsInline = true; node.setAttribute('playsinline', '');
-      node.onerror = () => node.remove();
-    } else {
-      node.alt = el.getAttribute('data-shot') || '';
-      node.loading = i > 1 ? 'lazy' : 'eager';
-      node.decoding = 'async';
-      node.onerror = () => node.remove();   // fall back to the labelled placeholder
+  // placeholders in DOM order: the 8 filmstrip tiles, then houses, then gifts.
+  document.querySelectorAll('.tile .ph, .ph-sm').forEach((el, i) => {
+    const name = PHOTO_FILES[i];
+    if (!name) return;
+    const fit = el.dataset.fit || 'cover';   // the plaque is a graphic → contain
+    const place = (node) => {
+      node.style.cssText =
+        `position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};z-index:2`;
+      el.parentNode.insertBefore(node, el.nextSibling);
+    };
+
+    if (/\.(mp4|webm)$/i.test(name)) {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.onerror = () => v.remove();
+      v.src = '/images/' + name;
+      place(v);
+      return;
     }
-    node.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2';
-    node.src = '/images/' + file;
-    el.parentNode.insertBefore(node, el.nextSibling);
+
+    // probe the extensions in order; the first that decodes wins
+    (function tryExt(k) {
+      if (k >= EXTS.length) return;          // none found → keep the placeholder
+      const probe = new Image();
+      probe.onload = () => {
+        probe.alt = el.getAttribute('data-shot') || '';
+        probe.loading = i > 1 ? 'lazy' : 'eager';
+        probe.decoding = 'async';
+        place(probe);
+      };
+      probe.onerror = () => tryExt(k + 1);
+      probe.src = `/images/${name}.${EXTS[k]}`;
+    })(0);
   });
 }
 
@@ -201,7 +242,8 @@ function setupMotion() {
   gsap.from('.mosaic-mark .sub', { autoAlpha: 0, y: 14, duration: 1, delay: 0.75 });
   gsap.from('.mosaic-cta .btn', { autoAlpha: 0, y: 20, duration: .9, stagger: .1, delay: .9, ease: 'power3.out' });
 
-  gsap.from('.tile', { autoAlpha: 0, scale: 1.05, duration: 1.1, stagger: 0.07, ease: 'power3.out' });
+  // the wall fades up as one (a per-tile stagger would fight the drift)
+  gsap.from('.strip', { autoAlpha: 0, duration: 1.4, ease: 'power2.out' });
   gsap.to('.mosaic-mark', {
     yPercent: -18, autoAlpha: 0, ease: 'none',
     scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
@@ -219,45 +261,66 @@ function setupMotion() {
   return () => { stopStrip(); gsap.ticker.remove(raf); lenis.destroy(); };
 }
 
-/* ---- the home filmstrip — auto-cycling, one tile at a time ------------
- * Two tiles are on screen at once (5 + 7 columns = exactly the viewport).
- * Every ADVANCE_EVERY seconds the strip glides left by the width of the
- * leading tile, which is then moved to the end and the offset reset — an
- * endless loop with no jump. Because it advances ONE tile, the pairing keeps
- * flipping 5/7 → 7/5, so the rhythm never settles. Automatic only: no arrows,
- * no swipe, and it does not pause on hover.
+/* ---- the home filmstrip — one continuous, effortless drift ------------
+ * Not a stepping carousel: the track never stops and never jumps. The tiles
+ * are duplicated once, then the whole track glides left at a CONSTANT speed
+ * (ease 'none'); when it has travelled exactly the width of the original set
+ * the tween repeats, and because the duplicate set is sitting in precisely
+ * that position the reset is invisible. Constant velocity is what makes it
+ * read as effortless rather than mechanical.
  * ------------------------------------------------------------------------ */
 function startFilmstrip() {
   const strip = document.getElementById('strip');
-  if (!strip || strip.children.length < 2) return () => {};
-  const ADVANCE_EVERY = 3000;   // ms between advances
-  const GLIDE = 1.15;           // seconds of travel
+  if (!strip || !strip.children.length) return () => {};
+  const SPEED = 46;                       // px per second — slow and unhurried
 
-  let gliding = false;
-  const advance = () => {
-    if (gliding || document.hidden) return;
-    const lead = strip.firstElementChild;
-    if (!lead) return;
-    gliding = true;
-    gsap.to(strip, {
-      x: -lead.getBoundingClientRect().width,
-      duration: GLIDE,
-      ease: 'power2.inOut',
-      onComplete: () => {
-        strip.appendChild(lead);      // the leading tile rejoins at the end
-        gsap.set(strip, { x: 0 });    // …and the offset resets — no visible jump
-        gliding = false;
-      },
+  let tween = null;
+  const build = () => {
+    if (tween) { tween.kill(); tween = null; }
+    strip.querySelectorAll('[data-clone]').forEach((n) => n.remove());
+    gsap.set(strip, { x: 0 });
+
+    const originals = [...strip.children];
+    const setWidth = originals.reduce((sum, t) => sum + t.getBoundingClientRect().width, 0);
+    if (!setWidth) return;
+
+    // one duplicate set, so the wrap-around lands on identical pixels
+    originals.forEach((t) => {
+      const c = t.cloneNode(true);
+      c.setAttribute('data-clone', '');
+      c.setAttribute('aria-hidden', 'true');
+      strip.appendChild(c);
+      const v = c.querySelector('video');
+      if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); }
+    });
+
+    tween = gsap.to(strip, {
+      x: -setWidth,
+      duration: setWidth / SPEED,
+      ease: 'none',
+      repeat: -1,
     });
   };
 
-  const id = setInterval(advance, ADVANCE_EVERY);
-  return () => { clearInterval(id); gsap.killTweensOf(strip); gsap.set(strip, { x: 0 }); };
+  build();
+  // the tile widths are vw-based, so re-measure after a resize settles
+  let rt;
+  const onResize = () => { clearTimeout(rt); rt = setTimeout(build, 250); };
+  window.addEventListener('resize', onResize, { passive: true });
+
+  return () => {
+    window.removeEventListener('resize', onResize);
+    clearTimeout(rt);
+    if (tween) tween.kill();
+    strip.querySelectorAll('[data-clone]').forEach((n) => n.remove());
+    gsap.set(strip, { x: 0 });
+  };
 }
 
 export function initSite() {
   document.documentElement.classList.add('js-ready');
   setupLoader();
+  setupPlaque();
   setupPhotos();
   setupLanguage();
   setupChrome();
