@@ -127,10 +127,17 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .slide-pad { padding: 12vh 10px; }
 
 /* =========================================================================
-   THE MOSAIC — 8 tiles alternating 5 / 7, full bleed
+   THE HOME FILMSTRIP — a full-screen horizontal carousel that auto-cycles.
+   Two tiles are visible at once (5 + 7 cols = exactly 12 = full viewport),
+   and it advances ONE tile every 3s, so the pairing keeps flipping
+   5/7 → 7/5 → 5/7. Infinite, automatic, no arrows and no swipe.
+   ≤960px: one full-width tile at a time.
    ========================================================================= */
-.mosaic { position: relative; width: 100%; }
-.tile { position: relative; float: left; height: 46vh; overflow: hidden; background: var(--cin); }
+.mosaic { position: relative; width: 100%; height: 100vh; overflow: hidden; background: var(--lacquer-deep); }
+.strip { display: flex; height: 100%; will-change: transform; }
+.tile { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; background: var(--cin); }
+.tile.w5 { width: calc(var(--col) * 5); }
+.tile.w7 { width: calc(var(--col) * 7); }
 .tile > img, .tile > video { width: 100%; height: 100%; object-fit: cover; }
 /* labelled placeholder until the real photo lands */
 .tile .ph { position: absolute; inset: 0; display: grid; place-items: center;
@@ -144,7 +151,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 /* the wordmark is centred in the FIRST viewport, over the photo wall, with a
    soft scrim so it stays legible whatever photo lands behind it */
 .mosaic-mark {
-  position: absolute; z-index: 5; left: 0; right: 0; top: 50vh; transform: translateY(-50%);
+  position: absolute; z-index: 5; left: 0; right: 0; top: 50%; transform: translateY(-50%);
   text-align: center; pointer-events: none;
 }
 .mosaic-mark::before {
@@ -156,8 +163,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   letter-spacing: .08em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.6); }
 .mosaic-mark .sub { font-size: 13px; letter-spacing: .3em; text-transform: uppercase;
   color: var(--hot); margin-top: 12px; }
-.mosaic-cta { position: absolute; z-index: 6; left: 0; right: 0; top: calc(100vh - 13vh);
-  text-align: center; }
+.mosaic-cta { position: absolute; z-index: 6; left: 0; right: 0; bottom: 7vh; text-align: center; }
 .mosaic-cta .btn { margin: 0 5px; pointer-events: auto; vertical-align: top; }
 
 /* =========================================================================
@@ -306,7 +312,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 @media screen and (max-width: 960px) {
   :root { --t-mega: 20vw; --t-huge: 12vw; --t-big: 9vw; --t-mid: 5.5vw; --t-body: 15px; }
   .col-4, .col-5, .col-6, .col-7, .col-12 { width: 100%; float: none; }
-  .tile { width: 100% !important; height: 38vh; }
+  /* one full-width tile at a time (variableWidth off) */
+  .tile.w5, .tile.w7 { width: 100vw; }
   .header .nav-links { display: none; }
   .slide-pad { padding: 9vh 14px; }
   .house .name, .taxi-card .nm { font-size: 22px; }

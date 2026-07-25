@@ -201,12 +201,12 @@ function setupMotion() {
   gsap.from('.mosaic-mark .sub', { autoAlpha: 0, y: 14, duration: 1, delay: 0.75 });
   gsap.from('.mosaic-cta .btn', { autoAlpha: 0, y: 20, duration: .9, stagger: .1, delay: .9, ease: 'power3.out' });
 
-  // the mosaic tiles arrive in a staggered cascade, then drift as you scroll past
-  gsap.from('.tile', { autoAlpha: 0, scale: 1.06, duration: 1.1, stagger: 0.06, ease: 'power3.out' });
+  gsap.from('.tile', { autoAlpha: 0, scale: 1.05, duration: 1.1, stagger: 0.07, ease: 'power3.out' });
   gsap.to('.mosaic-mark', {
     yPercent: -18, autoAlpha: 0, ease: 'none',
     scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
   });
+  const stopStrip = startFilmstrip();
 
   // everything else settles into place on arrival, in staggered groups
   ScrollTrigger.batch('.reveal', {
@@ -216,7 +216,43 @@ function setupMotion() {
   // reveal anything already above the fold on load
   ScrollTrigger.refresh();
 
-  return () => { gsap.ticker.remove(raf); lenis.destroy(); };
+  return () => { stopStrip(); gsap.ticker.remove(raf); lenis.destroy(); };
+}
+
+/* ---- the home filmstrip — auto-cycling, one tile at a time ------------
+ * Two tiles are on screen at once (5 + 7 columns = exactly the viewport).
+ * Every ADVANCE_EVERY seconds the strip glides left by the width of the
+ * leading tile, which is then moved to the end and the offset reset — an
+ * endless loop with no jump. Because it advances ONE tile, the pairing keeps
+ * flipping 5/7 → 7/5, so the rhythm never settles. Automatic only: no arrows,
+ * no swipe, and it does not pause on hover.
+ * ------------------------------------------------------------------------ */
+function startFilmstrip() {
+  const strip = document.getElementById('strip');
+  if (!strip || strip.children.length < 2) return () => {};
+  const ADVANCE_EVERY = 3000;   // ms between advances
+  const GLIDE = 1.15;           // seconds of travel
+
+  let gliding = false;
+  const advance = () => {
+    if (gliding || document.hidden) return;
+    const lead = strip.firstElementChild;
+    if (!lead) return;
+    gliding = true;
+    gsap.to(strip, {
+      x: -lead.getBoundingClientRect().width,
+      duration: GLIDE,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        strip.appendChild(lead);      // the leading tile rejoins at the end
+        gsap.set(strip, { x: 0 });    // …and the offset resets — no visible jump
+        gliding = false;
+      },
+    });
+  };
+
+  const id = setInterval(advance, ADVANCE_EVERY);
+  return () => { clearInterval(id); gsap.killTweensOf(strip); gsap.set(strip, { x: 0 }); };
 }
 
 export function initSite() {
