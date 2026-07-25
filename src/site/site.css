@@ -361,6 +361,66 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 @media (hover: none), (pointer: coarse) { #cursor { display: none; } }
 @media (prefers-reduced-motion: reduce) { #cursor { display: none; } }
 
+/* =========================================================================
+   MOTION LAYER — the things that keep the page alive between the photos
+   ========================================================================= */
+
+/* 1 · the cursor-following dish image on the menu — hover a row, the dish
+   appears and tracks you. Pure image; no extra copy. */
+#hover-img {
+  position: fixed; top: 0; left: 0; z-index: 240; pointer-events: none;
+  width: 22vw; max-width: 320px; aspect-ratio: 3 / 2; overflow: hidden;
+  border: var(--rule) solid var(--black); background: #111;
+  opacity: 0; will-change: transform;
+}
+#hover-img img { width: 100%; height: 100%; object-fit: cover; }
+#hover-img .mark { position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--song); font-size: 3vw; color: rgba(255,255,255,.35); }
+@media (hover: none), (pointer: coarse) { #hover-img { display: none; } }
+.menu-row { cursor: pointer; transition: padding-left .35s ease, background .35s ease; }
+.menu-row:hover { padding-left: 12px; background: rgba(255,90,20,.07); }
+.menu-row:hover .name { color: var(--hot); }
+
+/* 2 · the counter-drift band — a second strip running the OTHER way, so the
+   page reads as layered movement rather than one conveyor. */
+.band { position: relative; width: 100%; overflow: hidden; background: var(--black);
+  border-top: var(--rule) solid var(--black); border-bottom: var(--rule) solid var(--black); }
+.band .strip { height: 26vh; }
+.band .tile { height: 100%; }
+.band .tile.w5 { width: calc(var(--col) * 3); }
+.band .tile.w7 { width: calc(var(--col) * 4); }
+
+/* 3 · the craft sequence — images cross-fade as you scroll through the pinned
+   section, so the making plays out under your own scrolling. */
+.seq { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden;
+  border: var(--rule) solid var(--white); background: #111; }
+.seq-frame { position: absolute; inset: 0; opacity: 0; }
+.seq-frame:first-child { opacity: 1; }
+.seq-frame img { width: 100%; height: 100%; object-fit: cover; }
+.seq-frame .mark { position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--song); font-size: 5vw; color: rgba(255,255,255,.25); }
+.seq-progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--hot);
+  width: 0%; z-index: 3; }
+
+/* 4 · lottie steam accents that sit over the dark sections */
+.steam-accent { position: absolute; pointer-events: none; opacity: .4;
+  mix-blend-mode: screen; width: 16vw; height: 21vw; }
+.steam-accent--l { left: 4vw; bottom: 0; }
+.steam-accent--r { right: 4vw; top: 6vh; }
+@media (prefers-reduced-motion: reduce) { .steam-accent { display: none; } }
+
+/* 5 · the counting numbers */
+.bignum { font-family: var(--display); font-size: var(--t-huge); line-height: .9;
+  color: var(--hot); font-variant-numeric: tabular-nums; }
+.numrow { display: flex; flex-wrap: wrap; gap: 4vw; margin-top: 4vh; }
+.numrow .cell { min-width: 150px; }
+.numrow .lbl { font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dim-inv); margin-top: 6px; }
+
+/* 6 · gift + house cards lift on hover */
+.gift, .house { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease; }
+.gift:hover, .house:hover { transform: translateY(-8px); }
+
 /* reveals (hidden only once JS is present, so no-JS stays readable) */
 .js-ready .reveal { opacity: 0; transform: translateY(20px); }
 @media (prefers-reduced-motion: reduce) { .js-ready .reveal { opacity: 1; transform: none; } }

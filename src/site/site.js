@@ -116,6 +116,20 @@ function setupPlaque() {
   tryNext(0);
 }
 
+/* the craft-sequence frames each name their own image via data-seq */
+function setupSeqPhotos() {
+  document.querySelectorAll('.seq-frame[data-seq]').forEach((frame) => {
+    const name = frame.dataset.seq;
+    (function tryExt(k) {
+      if (k >= EXTS.length) return;      // none → the 汉字 mark stands in
+      const probe = new Image();
+      probe.onload = () => frame.insertBefore(probe, frame.firstChild);
+      probe.onerror = () => tryExt(k + 1);
+      probe.src = `/images/${name}.${EXTS[k]}`;
+    })(0);
+  });
+}
+
 function setupPhotos() {
   // placeholders in DOM order: the 8 filmstrip tiles, then houses, then gifts.
   document.querySelectorAll('.tile .ph, .ph-sm').forEach((el, i) => {
@@ -228,6 +242,141 @@ function setupCursor() {
   });
 }
 
+/* ---- the cursor-following dish image on the menu ----------------------
+ * Hovering a menu row brings up that dish and tracks the pointer with an
+ * eased lag. Image-led, so the menu is interactive without a word of copy. */
+function setupHoverImage() {
+  const box = document.getElementById('hover-img');
+  const rows = [...document.querySelectorAll('.menu-row[data-img]')];
+  if (!box || !rows.length || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  const xTo = gsap.quickTo(box, 'x', { duration: 0.5, ease: 'power3' });
+  const yTo = gsap.quickTo(box, 'y', { duration: 0.5, ease: 'power3' });
+  window.addEventListener('pointermove', (e) => {
+    xTo(e.clientX + 26); yTo(e.clientY - 90);
+  }, { passive: true });
+
+  rows.forEach((row) => {
+    row.addEventListener('pointerenter', () => {
+      const name = row.dataset.img;
+      box.replaceChildren();
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = row.dataset.mark || '';
+      box.appendChild(mark);
+      // use the photo if one exists for this dish; otherwise the mark stands in
+      (function tryExt(k) {
+        if (k >= EXTS.length) return;
+        const probe = new Image();
+        probe.onload = () => box.insertBefore(probe, box.firstChild);
+        probe.onerror = () => tryExt(k + 1);
+        probe.src = `/images/${name}.${EXTS[k]}`;
+      })(0);
+      gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+    });
+    row.addEventListener('pointerleave', () => {
+      gsap.to(box, { autoAlpha: 0, scale: 0.94, duration: 0.3, ease: 'power2.in', overwrite: 'auto' });
+    });
+  });
+}
+
+/* ---- wait for real layout before measuring ----------------------------
+ * The strips build before the stylesheet's <link> has applied, so --col is
+ * still unresolved; the vw-sized tiles measure 0, the width reduce() sums to
+ * 0, the early return bails, and the duplicate set that seams the loop is
+ * never created (the strip shows one set, the wrap-around jumps). This polls
+ * across a few animation frames until `el` actually has width, then runs cb.
+ * It gives up after `tries` frames and runs cb anyway — cb's own zero-width
+ * guard then bails cleanly — so a genuinely empty element can't spin forever.
+ * Returns a canceller for teardown / rebuilds. */
+function whenMeasurable(el, cb, tries = 30) {
+  let id = 0;
+  const tick = (n) => {
+    if (!el || el.getBoundingClientRect().width > 0 || n <= 0) { cb(); return; }
+    id = requestAnimationFrame(() => tick(n - 1));
+  };
+  tick(tries);
+  return () => cancelAnimationFrame(id);
+}
+
+/* ---- the counter-drift band — a second strip running the other way ----
+ * Layered movement: the hero drifts left, this drifts right, so the page
+ * never reads as one conveyor belt. */
+function startBands() {
+  const stops = [];
+  document.querySelectorAll('.band .strip').forEach((strip) => {
+    if (!strip.children.length) return;
+    const originals = [...strip.children];
+    // measure a real tile, not the flex strip (which spans the viewport regardless)
+    const cancel = whenMeasurable(strip.firstElementChild, () => {
+      const setWidth = originals.reduce((s, t) => s + t.getBoundingClientRect().width, 0);
+      if (!setWidth) return;
+      originals.forEach((t) => {
+        const c = t.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        strip.appendChild(c);
+      });
+      // start shifted left by one set, then travel right — the opposite direction
+      gsap.set(strip, { x: -setWidth });
+      const tw = gsap.to(strip, { x: 0, duration: setWidth / 34, ease: 'none', repeat: -1 });
+      stops.push(() => tw.kill());
+    });
+    stops.push(cancel);   // cancels a still-pending poll if we tear down early
+  });
+  return () => stops.forEach((fn) => fn());
+}
+
+/* ---- the craft sequence — the making plays out as you scroll ----------
+ * The frames cross-fade under a scrubbed ScrollTrigger, so the visitor's own
+ * scrolling drives the process rather than watching a loop. */
+function setupSequence() {
+  const seq = document.querySelector('.seq');
+  if (!seq) return;
+  const frames = [...seq.querySelectorAll('.seq-frame')];
+  const bar = seq.querySelector('.seq-progress');
+  if (frames.length < 2) return;
+
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: seq, start: 'top 80%', end: 'bottom 30%', scrub: 0.8 },
+  });
+  frames.forEach((f, i) => {
+    if (i === 0) return;
+    tl.to(frames[i - 1], { autoAlpha: 0, duration: 1 }, i - 1)
+      .to(f, { autoAlpha: 1, duration: 1 }, i - 1);
+  });
+  if (bar) {
+    gsap.to(bar, {
+      width: '100%', ease: 'none',
+      scrollTrigger: { trigger: seq, start: 'top 80%', end: 'bottom 30%', scrub: 0.8 },
+    });
+  }
+}
+
+/* ---- the numbers count up as they arrive ------------------------------ */
+function setupCounters() {
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    const obj = { v: 0 };
+    gsap.to(obj, {
+      v: target, duration: 1.8, ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+      onUpdate: () => { el.textContent = Math.round(obj.v).toString(); },
+    });
+  });
+}
+
+/* ---- extra lottie steam drifting over the dark sections --------------- */
+function setupSteamAccents() {
+  document.querySelectorAll('.steam-accent').forEach((el, i) => {
+    try {
+      const anim = lottie.loadAnimation({
+        container: el, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/steam.json',
+      });
+      anim.setSpeed(0.55 + i * 0.12);   // each wisp on its own clock
+    } catch (e) { /* a garnish — never break the page */ }
+  });
+}
+
 /* ---- the full motion layer (motion-allowed only) ---------------------- */
 function setupMotion() {
   // weighted smooth scroll, driven by the single gsap ticker
@@ -261,6 +410,11 @@ function setupMotion() {
     scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
   });
   const stopStrip = startFilmstrip();
+  const stopBands = startBands();
+  setupHoverImage();
+  setupSequence();
+  setupCounters();
+  setupSteamAccents();
 
   // everything else settles into place on arrival, in staggered groups
   ScrollTrigger.batch('.reveal', {
@@ -270,7 +424,7 @@ function setupMotion() {
   // reveal anything already above the fold on load
   ScrollTrigger.refresh();
 
-  return () => { stopStrip(); gsap.ticker.remove(raf); lenis.destroy(); };
+  return () => { stopStrip(); stopBands(); gsap.ticker.remove(raf); lenis.destroy(); };
 }
 
 /* ---- the home filmstrip — one continuous, effortless drift ------------
@@ -287,30 +441,37 @@ function startFilmstrip() {
   const SPEED = 46;                       // px per second — slow and unhurried
 
   let tween = null;
+  let cancelPoll = null;
   const build = () => {
+    if (cancelPoll) { cancelPoll(); cancelPoll = null; }
     if (tween) { tween.kill(); tween = null; }
     strip.querySelectorAll('[data-clone]').forEach((n) => n.remove());
     gsap.set(strip, { x: 0 });
 
-    const originals = [...strip.children];
-    const setWidth = originals.reduce((sum, t) => sum + t.getBoundingClientRect().width, 0);
-    if (!setWidth) return;
+    // build() can run before the <link> stylesheet resolves --col, leaving the
+    // vw-sized tiles at width 0; wait for real layout, then measure and clone.
+    cancelPoll = whenMeasurable(strip.firstElementChild, () => {
+      cancelPoll = null;
+      const originals = [...strip.children];
+      const setWidth = originals.reduce((sum, t) => sum + t.getBoundingClientRect().width, 0);
+      if (!setWidth) return;
 
-    // one duplicate set, so the wrap-around lands on identical pixels
-    originals.forEach((t) => {
-      const c = t.cloneNode(true);
-      c.setAttribute('data-clone', '');
-      c.setAttribute('aria-hidden', 'true');
-      strip.appendChild(c);
-      const v = c.querySelector('video');
-      if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); }
-    });
+      // one duplicate set, so the wrap-around lands on identical pixels
+      originals.forEach((t) => {
+        const c = t.cloneNode(true);
+        c.setAttribute('data-clone', '');
+        c.setAttribute('aria-hidden', 'true');
+        strip.appendChild(c);
+        const v = c.querySelector('video');
+        if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); }
+      });
 
-    tween = gsap.to(strip, {
-      x: -setWidth,
-      duration: setWidth / SPEED,
-      ease: 'none',
-      repeat: -1,
+      tween = gsap.to(strip, {
+        x: -setWidth,
+        duration: setWidth / SPEED,
+        ease: 'none',
+        repeat: -1,
+      });
     });
   };
 
@@ -323,6 +484,7 @@ function startFilmstrip() {
   return () => {
     window.removeEventListener('resize', onResize);
     clearTimeout(rt);
+    if (cancelPoll) { cancelPoll(); cancelPoll = null; }
     if (tween) tween.kill();
     strip.querySelectorAll('[data-clone]').forEach((n) => n.remove());
     gsap.set(strip, { x: 0 });
@@ -334,6 +496,7 @@ export function initSite() {
   setupLoader();
   setupPlaque();
   setupPhotos();
+  setupSeqPhotos();
   setupLanguage();
   setupHouses();
   setupChrome();

@@ -51,6 +51,8 @@
     <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
   </div>
   <div id="cursor" aria-hidden="true"></div>
+  <!-- the dish image that follows the cursor across the menu -->
+  <div id="hover-img" aria-hidden="true"></div>
 
   <!-- HEADER — thirds -->
   <header class="header clearafter">
@@ -99,15 +101,44 @@
       </div>
     </section>
 
-    <!-- SLIDE 2 · THE CRAFT — the big compressed copy block, plaque inline -->
-    <section class="slide slide-pad inv" id="craft">
-      <div class="text-wrapper reveal">
-        <div data-plaque="plaque-inline"></div>
-        <p>24 folds, <span class="hot">by hand</span> — one for every solar term of the year.</p>
-        <p class="lower" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
-        <p class="lower" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
+    <!-- SLIDE 2 · THE CRAFT — copy block + the sequence that plays on scroll -->
+    <section class="slide slide-pad inv" id="craft" style="position:relative">
+      <div class="steam-accent steam-accent--l" aria-hidden="true"></div>
+      <div class="split-2" style="align-items:center">
+        <div class="text-wrapper reveal">
+          <div data-plaque="plaque-inline"></div>
+          <p>24 folds, <span class="hot">by hand</span>.</p>
+          <p class="lower" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
+          <p class="lower" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
+        </div>
+        <!-- the making, scrubbed by your own scrolling -->
+        <div class="seq reveal" aria-hidden="true">
+          <div class="seq-frame" data-seq="mosaic-folding"><span class="mark">折</span></div>
+          <div class="seq-frame" data-seq="mosaic-craft"><span class="mark">槌</span></div>
+          <div class="seq-frame" data-seq="mosaic-steamer"><span class="mark">蒸</span></div>
+          <div class="seq-frame" data-seq="mosaic-closeup"><span class="mark">鲜</span></div>
+          <div class="seq-progress"></div>
+        </div>
+      </div>
+
+      <!-- the numbers, counting up as they arrive -->
+      <div class="numrow reveal">
+        <div class="cell"><div class="bignum"><span data-count="1738">1738</span></div><div class="lbl" data-i18n="cb.founded">Founded</div></div>
+        <div class="cell"><div class="bignum"><span data-count="24">24</span></div><div class="lbl" data-i18n="c.tag">Folds, by hand</div></div>
+        <div class="cell"><div class="bignum"><span data-count="16">16</span></div><div class="lbl">工序 · Steps</div></div>
+        <div class="cell"><div class="bignum"><span data-count="3">3</span></div><div class="lbl" data-i18n="h.map.tag">Houses · Beijing</div></div>
       </div>
     </section>
+
+    <!-- the counter-drift band: a second strip running the other way -->
+    <div class="band" aria-hidden="true">
+      <div class="strip">
+        <div class="tile w5"><div class="ph" data-shot=""><span class="mark">烧麦</span></div></div>
+        <div class="tile w7"><div class="ph" data-shot=""><span class="mark">非遗</span></div></div>
+        <div class="tile w5"><div class="ph" data-shot=""><span class="mark">二十四褶</span></div></div>
+        <div class="tile w7"><div class="ph" data-shot=""><span class="mark">前门</span></div></div>
+      </div>
+    </div>
 
     <!-- SLIDE 3 · MENU — a narrow centred column in a bordered panel -->
     <section class="slide slide-pad" id="menu">
@@ -116,12 +147,12 @@
           <p class="eyebrow" data-i18n="c.menu.label">The fillings</p>
           <h2 class="section-title" style="margin-bottom:1.4vh" data-i18n="c.menu.title">Choose your filling</h2>
           <div class="menu-wrapper">
-            <div class="menu-row"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-shrimp" data-mark="虾"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-crab" data-mark="蟹"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-three" data-mark="三鲜"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-veg" data-mark="素"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-lamb" data-mark="羊"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row" data-img="dish-pork" data-mark="猪"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
           </div>
           <p class="price-line" data-i18n="v.price.value">¥80 – 150 per person</p>
           <div class="allergen-note">
