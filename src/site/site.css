@@ -88,9 +88,17 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .header .col-4 { display: flex; align-items: center; gap: 14px; }
 .header .col-2-mid { justify-content: center; }
 .header .col-3-end { justify-content: flex-end; }
-.logo { font-family: var(--song); font-size: 26px; letter-spacing: .1em; color: var(--white); }
+.logo { font-family: var(--song); font-size: 26px; letter-spacing: .1em; color: var(--white);
+  display: block; }
 .logo small { font-family: var(--sans); font-size: 10px; letter-spacing: .28em; color: var(--hot);
   display: block; margin-top: 2px; }
+/* the 匾額 stands in for the wordmark wherever the brand appears */
+.logo .plaque-logo { height: 44px; width: auto; display: block; }
+.mosaic-mark .plaque-hero { width: min(46vw, 620px); height: auto; margin: 0 auto;
+  filter: drop-shadow(0 10px 46px rgba(0,0,0,.75)); }
+.footer .big .plaque-foot { height: 5.5vw; min-height: 54px; width: auto; }
+#loader-plaque .plaque-img { width: min(50vw, 380px); height: auto; }
+.plaque-art { width: 100%; max-width: 520px; height: auto; margin-top: 4vh; }
 .nav-links { display: flex; gap: 22px; }
 .nav-links a { font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
   color: rgba(255,255,255,.8); transition: color .25s ease; }
@@ -166,8 +174,39 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .mosaic-cta .btn { margin: 0 5px; pointer-events: auto; vertical-align: top; }
 
 /* =========================================================================
-   STATEMENT / TEXT
+   THE POSTER COMPONENTS
+   The reference's whole visual language is heavy black rules and chunky
+   full-width blocks: panels and buttons carry a 5px border, type is compressed
+   bold, uppercase, set at ~1em leading and packed tight.
    ========================================================================= */
+:root { --rule: 5px; }
+
+/* a bordered panel — the recurring container */
+.panel { border: var(--rule) solid var(--black); background: var(--white); color: var(--black);
+  padding: 3vw; }
+.inv .panel { border-color: var(--white); }
+
+/* the chunky full-width block button */
+.blockbtn {
+  font-family: var(--display); font-size: var(--t-mid); line-height: .8em;
+  text-transform: uppercase; text-align: center; display: block; width: 100%;
+  border: var(--rule) solid var(--black); background: var(--hot); color: var(--white);
+  padding: .34em .4em .22em; margin-bottom: 1vw; cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.blockbtn:hover, .blockbtn.active { background: var(--white); color: var(--hot); }
+.blockbtn--plain { background: var(--white); color: var(--black); }
+.blockbtn--plain:hover { background: var(--hot); color: var(--white); }
+.inv .blockbtn { border-color: var(--white); }
+
+/* the big compressed copy block (the "about" voice) */
+.text-wrapper { font-family: var(--display); font-size: var(--t-mid); line-height: 1em;
+  text-transform: uppercase; }
+.text-wrapper p { margin-bottom: .4em; }
+.text-wrapper .plaque-inline { display: block; height: 7vw; width: auto; margin-bottom: .5em; }
+.text-wrapper .lower { text-transform: none; font-family: var(--sans); font-size: var(--t-body);
+  line-height: 1.55; }
+
 .statement { font-family: var(--display); font-size: var(--t-huge); line-height: .92;
   text-transform: uppercase; letter-spacing: -.01em; color: var(--fg); }
 .statement .hot { color: var(--hot); }
@@ -178,14 +217,23 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .section-title { font-family: var(--display); font-size: var(--t-big); line-height: .95;
   text-transform: uppercase; color: var(--fg); }
 
+/* the two-column split used by booking: a list of choices | the detail panel */
+.split-2 { display: flex; flex-direction: row; align-items: flex-start;
+  justify-content: center; gap: 2vw; width: 100%; }
+.split-2 > * { width: 50%; }
+@media screen and (max-width: 960px) { .split-2 { flex-direction: column; } .split-2 > * { width: 100%; } }
+
 /* =========================================================================
    MENU
    ========================================================================= */
-.menu-wrapper { border-top: 1px solid var(--hair); }
+/* the menu sits in a narrow centred column, in a bordered white panel */
+.menu-col { max-width: 44vw; margin: 0 auto; }
+@media screen and (max-width: 960px) { .menu-col { max-width: none; } }
+.menu-wrapper { border-top: 3px solid var(--black); }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 2.2vh 0; border-bottom: 1px solid var(--hair); }
+  padding: 1.6vh 0; border-bottom: 3px solid var(--black); }
 .menu-row .name { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase;
-  color: var(--fg); }
+  line-height: .9em; color: var(--black); }
 .menu-row .name .han { font-family: var(--song); font-size: .7em; color: var(--hot);
   margin-left: .5em; letter-spacing: .08em; text-transform: none; }
 .tags { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
@@ -193,8 +241,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   border: 1px solid var(--hair); color: var(--dim); white-space: nowrap; }
 .tag--allergen { border-color: var(--hot); color: var(--hot); }
 .tag--veg { border-color: #4b8f2e; color: #4b8f2e; }
-.allergen-note { margin-top: 3vh; padding: 18px 20px; border: 2px solid var(--hot);
-  font-size: 13px; line-height: 1.6; max-width: 62ch; }
+.allergen-note { margin-top: 2vh; padding: 16px 18px; border: var(--rule) solid var(--hot);
+  font-size: 13px; line-height: 1.6; color: var(--black); background: var(--white); }
 .allergen-note b { display: block; color: var(--hot); font-size: 10px; letter-spacing: .22em;
   text-transform: uppercase; margin-bottom: 6px; font-weight: 400; }
 .price-line { margin-top: 2vh; font-family: var(--display); font-size: var(--t-mid);
@@ -204,9 +252,11 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    LOCATIONS / VISIT
    ========================================================================= */
 .locations { display: flex; gap: 10px; flex-wrap: wrap; }
-.house { flex: 1 1 260px; border: 1px solid var(--hair); }
-.inv .house { border-color: var(--hair-inv); }
-.house .ph-sm { position: relative; height: 24vh; overflow: hidden; background: #111; }
+.house { flex: 1 1 260px; border: var(--rule) solid var(--black); background: var(--white);
+  color: var(--black); }
+.inv .house { border-color: var(--white); }
+.house .ph-sm { position: relative; height: 24vh; overflow: hidden; background: #111;
+  border-bottom: var(--rule) solid var(--black); }
 .house .ph-sm img { width: 100%; height: 100%; object-fit: cover; }
 .house .ph-sm .mark { position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--song); font-size: 2.4vw; color: rgba(255,255,255,.18); }
@@ -222,7 +272,10 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .facts .hot { color: var(--hot); }
 .subnote { font-size: 13px; color: var(--dim); line-height: 1.6; margin-top: 8px; }
 
-.taxi-card { border: 2px solid var(--hot); padding: 24px; text-align: center; }
+.taxi-card { border: var(--rule) solid var(--black); background: var(--hot); color: var(--white);
+  padding: 24px; text-align: center; }
+.inv .taxi-card { border-color: var(--white); }
+.taxi-card .lbl { color: var(--white); }
 .taxi-card .lbl { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); }
 .taxi-card .nm { font-family: var(--song); font-size: 2.4vw; margin: 8px 0 4px; letter-spacing: .12em; }
 .taxi-card .ad { font-family: var(--song); font-size: 1.5vw; }
@@ -263,8 +316,11 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    GIFTS
    ========================================================================= */
 .gifts { display: flex; gap: 10px; flex-wrap: wrap; }
-.gift { flex: 1 1 220px; border: 1px solid var(--hair); }
-.gift .ph-sm { position: relative; height: 22vh; overflow: hidden; background: #111; }
+.gift { flex: 1 1 220px; border: var(--rule) solid var(--black); background: var(--white);
+  color: var(--black); }
+.inv .gift { border-color: var(--white); }
+.gift .ph-sm { position: relative; height: 22vh; overflow: hidden; background: #111;
+  border-bottom: var(--rule) solid var(--black); }
 .gift .ph-sm img { width: 100%; height: 100%; object-fit: cover; }
 .gift .ph-sm .mark { position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--song); font-size: 2.2vw; color: rgba(255,255,255,.18); }

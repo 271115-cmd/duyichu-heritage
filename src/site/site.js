@@ -154,6 +154,18 @@ function setupPhotos() {
   });
 }
 
+/* ---- the house switcher — pick a house, see its panel ----------------- */
+function setupHouses() {
+  const btns = [...document.querySelectorAll('[data-house]')];
+  const panels = [...document.querySelectorAll('[data-house-panel]')];
+  if (!btns.length || !panels.length) return;
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const i = b.dataset.house;
+    btns.forEach((o) => o.classList.toggle('active', o === b));
+    panels.forEach((p) => { p.hidden = p.dataset.housePanel !== i; });
+  }));
+}
+
 /* ---- taxi-card copy ---------------------------------------------------- */
 function setupChrome() {
   const copyBtn = document.getElementById('taxi-copy');
@@ -323,6 +335,7 @@ export function initSite() {
   setupPlaque();
   setupPhotos();
   setupLanguage();
+  setupHouses();
   setupChrome();
 
   const mm = gsap.matchMedia();

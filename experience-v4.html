@@ -55,7 +55,7 @@
   <!-- HEADER — thirds -->
   <header class="header clearafter">
     <div class="col-4">
-      <a href="#home" class="logo">都一处<small>Duyichu · 1738</small></a>
+      <a href="#home" class="logo" data-plaque="plaque-logo">都一处<small>Duyichu · 1738</small></a>
     </div>
     <div class="col-4 col-2-mid">
       <nav class="nav-links" aria-label="Primary">
@@ -90,7 +90,7 @@
         </div>
       </div>
       <div class="mosaic-mark">
-        <div class="han">都一处</div>
+        <div data-plaque="plaque-hero"><div class="han">都一处</div></div>
         <div class="sub" data-i18n="home.eyebrow">Imperial shaomai · Qianmen, Beijing · since 1738</div>
       </div>
       <div class="mosaic-cta">
@@ -99,38 +99,36 @@
       </div>
     </section>
 
-    <!-- SLIDE 2 · THE CRAFT -->
-    <section class="slide slide-pad clearafter" id="craft">
-      <div class="col-5">
-        <p class="eyebrow" data-i18n="c.label">The Art of Dragonfly Wings</p>
-        <h2 class="statement reveal">24 folds<br><span class="hot">by hand</span></h2>
-        <p class="han-line reveal" style="margin-top:2vh">烧麦 · 二十四褶 · 二十四节气</p>
-      </div>
-      <div class="col-7">
-        <p class="body-copy reveal" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
-        <p class="body-copy reveal" style="margin-top:2vh" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
+    <!-- SLIDE 2 · THE CRAFT — the big compressed copy block, plaque inline -->
+    <section class="slide slide-pad inv" id="craft">
+      <div class="text-wrapper reveal">
+        <div data-plaque="plaque-inline"></div>
+        <p>24 folds, <span class="hot">by hand</span> — one for every solar term of the year.</p>
+        <p class="lower" data-i18n="c.tech.body">Every shaomai takes sixteen steps. With a "rolling hammer" (走槌) each wrapper is pressed translucent, then gathered into twenty-four folds — one for each solar term of the year (二十四节气) — that bloom open like a flower, by hand, unchanged since the imperial era.</p>
+        <p class="lower" data-i18n="l.living.body">A new generation trains under the old masters, inheriting the art of rolling the wrapper thin as a cicada's wing — a skill that takes years to hone and a lifetime to keep.</p>
       </div>
     </section>
 
-    <!-- SLIDE 3 · MENU -->
-    <section class="slide slide-pad clearafter" id="menu">
-      <div class="col-4">
-        <p class="eyebrow" data-i18n="c.menu.label">The fillings</p>
-        <h2 class="section-title reveal" data-i18n="c.menu.title">Choose your filling</h2>
-        <p class="price-line reveal" data-i18n="v.price.value">¥80 – 150 per person</p>
-        <div class="allergen-note reveal">
-          <b data-i18n="c.menu.allergens">Allergens</b>
-          <span data-i18n="c.menu.note">Every shaomai wrapper is wheat, folded fresh to order. Please tell us about any allergy when you book — the kitchen will guide you.</span>
-        </div>
-      </div>
-      <div class="col-7" style="margin-left:calc(var(--col) * 1)">
-        <div class="menu-wrapper">
-          <div class="menu-row reveal"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-          <div class="menu-row reveal"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-          <div class="menu-row reveal"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-          <div class="menu-row reveal"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-          <div class="menu-row reveal"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-          <div class="menu-row reveal"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+    <!-- SLIDE 3 · MENU — a narrow centred column in a bordered panel -->
+    <section class="slide slide-pad" id="menu">
+      <div class="menu-col">
+        <div class="panel reveal">
+          <p class="eyebrow" data-i18n="c.menu.label">The fillings</p>
+          <h2 class="section-title" style="margin-bottom:1.4vh" data-i18n="c.menu.title">Choose your filling</h2>
+          <div class="menu-wrapper">
+            <div class="menu-row"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <div class="menu-row"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+          </div>
+          <p class="price-line" data-i18n="v.price.value">¥80 – 150 per person</p>
+          <div class="allergen-note">
+            <b data-i18n="c.menu.allergens">Allergens</b>
+            <span data-i18n="c.menu.note">Every shaomai wrapper is wheat, folded fresh to order. Please tell us about any allergy when you book — the kitchen will guide you.</span>
+          </div>
+          <a href="#reserve" class="blockbtn" style="margin-top:1.6vw" data-i18n="nav.reserve">Reserve</a>
         </div>
       </div>
     </section>
@@ -162,49 +160,59 @@
       </div>
     </section>
 
-    <!-- SLIDE 5 · VISIT / BOOKING — three houses -->
-    <section class="slide slide-pad" id="visit">
+    <!-- SLIDE 5 · VISIT — choose a house on the left, its detail on the right -->
+    <section class="slide slide-pad inv" id="visit">
       <p class="eyebrow" data-i18n="h.map.tag">Three houses · Beijing</p>
-      <h2 class="section-title reveal" style="margin-bottom:4vh" data-i18n="h.map.title">One name, three tables</h2>
-      <div class="locations">
-        <div class="house reveal">
-          <div class="ph-sm"><span class="mark">前门</span></div>
-          <div class="house-body">
-            <div class="num">01</div>
-            <div class="name" data-i18n="loc.1.name">Qianmen</div>
-            <div class="addr">前门大街 36 号</div>
-            <div class="desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div>
-          </div>
+      <h2 class="section-title reveal" style="margin-bottom:3vh; color:var(--fg-inv)" data-i18n="h.map.title">One name, three tables</h2>
+
+      <div class="split-2 reveal">
+        <div class="col-houses">
+          <button type="button" class="blockbtn active" data-house="0" data-i18n="loc.1.name">Qianmen</button>
+          <button type="button" class="blockbtn" data-house="1" data-i18n="loc.2.name">Yongdingmen</button>
+          <button type="button" class="blockbtn" data-house="2" data-i18n="loc.3.name">Fangzhuang</button>
+          <p class="subnote" data-i18n="v.lg.hint">Choose a house to see its details.</p>
         </div>
-        <div class="house reveal">
-          <div class="ph-sm"><span class="mark">永定门</span></div>
-          <div class="house-body">
-            <div class="num">02</div>
-            <div class="name" data-i18n="loc.2.name">Yongdingmen</div>
-            <div class="addr">永定门内东街中里 15 号</div>
-            <div class="desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div>
+
+        <div class="col-detail">
+          <div class="house" data-house-panel="0">
+            <div class="ph-sm"><span class="mark">前门</span></div>
+            <div class="house-body">
+              <div class="num">01</div>
+              <div class="name" data-i18n="loc.1.name">Qianmen</div>
+              <div class="addr">前门大街 36 号</div>
+              <div class="desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div>
+              <p class="subnote"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 &amp; 8 · about 5 min walk</span></p>
+            </div>
           </div>
-        </div>
-        <div class="house reveal">
-          <div class="ph-sm"><span class="mark">方庄</span></div>
-          <div class="house-body">
-            <div class="num">03</div>
-            <div class="name" data-i18n="loc.3.name">Fangzhuang</div>
-            <div class="addr">蒲芳路 1-6 号</div>
-            <div class="desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div>
+          <div class="house" data-house-panel="1" hidden>
+            <div class="ph-sm"><span class="mark">永定门</span></div>
+            <div class="house-body">
+              <div class="num">02</div>
+              <div class="name" data-i18n="loc.2.name">Yongdingmen</div>
+              <div class="addr">永定门内东街中里 15 号</div>
+              <div class="desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div>
+            </div>
+          </div>
+          <div class="house" data-house-panel="2" hidden>
+            <div class="ph-sm"><span class="mark">方庄</span></div>
+            <div class="house-body">
+              <div class="num">03</div>
+              <div class="name" data-i18n="loc.3.name">Fangzhuang</div>
+              <div class="addr">蒲芳路 1-6 号</div>
+              <div class="desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="clearafter" style="margin-top:6vh">
-        <div class="col-6" style="padding-right:20px">
-          <p class="facts reveal"><span class="hot" data-i18n="v.facts.open">Open</span> <span data-i18n="ct.hours">daily 10:00 – 21:00</span></p>
-          <p class="subnote reveal" data-i18n="v.hours.last">Last seating 20:15</p>
-          <p class="subnote reveal" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
-          <p class="subnote reveal"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 & 8 · about 5 min walk</span></p>
+      <div class="split-2 reveal" style="margin-top:4vh">
+        <div>
+          <p class="facts"><span class="hot" data-i18n="v.facts.open">Open</span> <span data-i18n="ct.hours">daily 10:00 – 21:00</span></p>
+          <p class="subnote" data-i18n="v.hours.last">Last seating 20:15</p>
+          <p class="subnote" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
         </div>
-        <div class="col-6">
-          <div class="taxi-card reveal">
+        <div>
+          <div class="taxi-card">
             <div class="lbl" data-i18n="v.taxi.label">Show this to your taxi driver</div>
             <div class="nm">都一处</div>
             <div class="ad" id="taxi-addr">北京市东城区前门大街 36 号</div>
@@ -222,16 +230,18 @@
       </div>
     </section>
 
-    <!-- SLIDE 6 · RESERVE -->
+    <!-- SLIDE 6 · RESERVE — the booking panel, block buttons -->
     <section class="slide slide-pad" id="reserve">
-      <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
-      <h2 class="statement reveal" style="margin-bottom:4vh">Book<br><span class="hot">a table</span></h2>
-      <div class="reserve-lines reveal">
-        <div class="reserve-line"><div class="k" data-i18n="ct.phone">Phone</div><a class="v" href="tel:+861063012841">+86 10 6301 2841</a></div>
-        <div class="reserve-line"><div class="k" data-i18n="ct.email">Email</div><a class="v" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a></div>
-        <div class="reserve-line"><div class="k" data-i18n="ct.wechat">WeChat booking</div><span class="v">duyichu1738</span></div>
+      <div class="menu-col">
+        <div class="panel reveal">
+          <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
+          <h2 class="section-title" style="margin-bottom:1.6vw" data-i18n="v.book.title">Book a table</h2>
+          <a class="blockbtn" href="tel:+861063012841">+86 10 6301 2841</a>
+          <a class="blockbtn blockbtn--plain" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+          <div class="blockbtn blockbtn--plain">WeChat · duyichu1738</div>
+          <p class="subnote" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
+        </div>
       </div>
-      <p class="subnote reveal" style="margin-top:3vh" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
     </section>
 
     <!-- SLIDE 7 · GIFTS -->
@@ -251,7 +261,7 @@
   <!-- FOOTER -->
   <footer class="footer clearafter">
     <div class="col-4 fcol">
-      <div class="big">都一处</div>
+      <div class="big" data-plaque="plaque-foot">都一处</div>
       <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
     </div>
     <div class="col-4 fcol">
