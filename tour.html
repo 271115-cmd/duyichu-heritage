@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · Tour — Step inside the house</title>
+  <meta name="description" content="Step inside 都一处 Duyichu's Qianmen house — a real-time 3D walk from the lantern-lit storefront up to the kitchen where the 24-fold shaomai is made." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/src/site/site.css" />
+  <style>
+    /* The Tour landing — a lightweight poster. The heavy real-time 3D lives on
+       /scene.html and loads ONLY when the visitor chooses "Enter the house",
+       so this page (and the homepage) stay HTML-fast — the China-perf strategy. */
+    .tour { position: relative; width: 100%; height: 100vh; min-height: 560px;
+      overflow: hidden; background: var(--black); }
+    .tour-bg { position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: .5; filter: saturate(1.05); }
+    .tour-scrim { position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.82) 100%); }
+    .tour-inner { position: absolute; inset: 0; z-index: 2; display: flex;
+      flex-direction: column; justify-content: flex-end; gap: 2.4vh;
+      padding: 0 var(--gutter) 8vh; }
+    .tour-eyebrow { font-size: 13px; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--hot); }
+    .tour-title { font-family: var(--song); font-size: var(--t-huge); line-height: .96;
+      letter-spacing: .06em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.7); margin: 0; }
+    .tour-lede { max-width: 46ch; color: var(--dim-inv);
+      font-size: clamp(15px, 1.35vw, 21px); line-height: 1.55; }
+    .tour-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 1vh; }
+    .tour-note { font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--faint-inv); }
+    .tour-frame { position: absolute; inset: 16px; z-index: 2; pointer-events: none;
+      border: var(--rule) solid var(--white); }
+    @media (max-width: 960px) {
+      .tour-title { font-size: 15vw; }
+      .tour-inner { padding-bottom: 12vh; }
+      .tour-frame { inset: 10px; }
+    }
+  </style>
+</head>
+<body data-title-key="title.tour">
+
+  <!-- LOADER (lottie steam) -->
+  <div id="loader" aria-hidden="true">
+    <div id="loader-steam"></div>
+    <div data-plaque="plaque-img" id="loader-plaque"><div class="loader-brand">都一处</div></div>
+    <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
+  </div>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- HEADER — thirds (cross-page links back to the single-page home) -->
+  <header class="header clearafter">
+    <div class="col-4">
+      <a href="/experience-v4.html" class="logo" data-plaque="plaque-logo">都一处<small>Duyichu · 1738</small></a>
+    </div>
+    <div class="col-4 col-2-mid">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/experience-v4.html#menu" data-i18n="nav.menu">Menu</a>
+        <a href="/experience-v4.html#heritage" data-i18n="nav.heritage">Heritage</a>
+        <a href="/tour.html" aria-current="page" data-i18n="nav.tour">Tour</a>
+        <a href="/experience-v4.html#visit" data-i18n="nav.contact">Visit</a>
+        <a href="/experience-v4.html#gifts" data-i18n="nav.gifts">Gifts</a>
+      </nav>
+    </div>
+    <div class="col-4 col-3-end">
+      <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
+        <span id="lang-label">English</span>
+      </button>
+      <a href="/experience-v4.html#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="tour">
+      <img class="tour-bg" src="/diorama-fallback.jpg" alt="" aria-hidden="true" />
+      <div class="tour-scrim"></div>
+      <div class="tour-frame" aria-hidden="true"></div>
+      <div class="tour-inner">
+        <div class="tour-eyebrow" data-i18n="tour.eyebrow">A 3-D visit · the Qianmen house</div>
+        <h1 class="tour-title" data-plaque="plaque-hero">都一处</h1>
+        <p class="tour-lede" data-i18n="tour.lede">Step inside the Qianmen house — a real-time walk from the lantern-lit storefront up to the kitchen where the shaomai is folded.</p>
+        <div class="tour-cta">
+          <a href="/scene.html" class="btn btn-hot" data-i18n="tour.enter">Enter the house →</a>
+          <span class="tour-note" data-i18n="tour.note">Best on desktop · loads a real-time 3-D scene</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer clearafter">
+    <div class="col-4 fcol">
+      <div class="big" data-plaque="plaque-foot">都一处</div>
+      <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col1">Visit</div>
+      <p><span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span>, <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span></p>
+      <p data-i18n="ct.hours">daily 10:00 – 21:00</p>
+      <a href="tel:+861063012841">+86 10 6301 2841</a>
+      <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col2">Index</div>
+      <a href="/experience-v4.html#menu" data-i18n="nav.menu">Menu</a>
+      <a href="/experience-v4.html#heritage" data-i18n="nav.heritage">Heritage</a>
+      <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+      <a href="/experience-v4.html#visit" data-i18n="nav.contact">Visit Us</a>
+      <a href="/experience-v4.html#gifts" data-i18n="nav.gifts">Gifts</a>
+    </div>
+    <div class="col-12 legal">
+      <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSite } from '/src/site/site.js';
+    initSite();
+  </script>
+</body>
+</html>

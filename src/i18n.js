@@ -49,6 +49,13 @@ export const T = {
   'nav.heritage': { zh:`传承`, ja:`伝承`, ko:`전통`, fr:`Héritage`, de:`Erbe`, es:`Legado`, ru:`Наследие` },
   'nav.gifts':    { zh:`礼盒`, ja:`ギフト`, ko:`선물`, fr:`Boutique`, de:`Geschenke`, es:`Regalos`, ru:`Подарки` },
   'nav.reserve':  { zh:`预订`, ja:`予約`, ko:`예약`, fr:`Réserver`, de:`Reservieren`, es:`Reservar`, ru:`Бронь` },
+  'nav.tour':     { zh:`游览`, ja:`ツアー`, ko:`투어`, fr:`Visite`, de:`Rundgang`, es:`Recorrido`, ru:`Тур` },
+  // — the standalone 3D Tour landing (tour.html) —
+  'title.tour':   { zh:`都一处 · 游览 — 步入店内`, ja:`都一処 · ツアー — 店内へ`, ko:`두이추 · 투어 — 매장 속으로`, fr:`Duyichu · Visite — Entrez dans la maison`, de:`Duyichu · Rundgang — Treten Sie ein`, es:`Duyichu · Visita — Entra en la casa`, ru:`Дуйичу · Тур — Войдите в дом` },
+  'tour.eyebrow': { zh:`三维实景 · 前门老店`, ja:`3Dツアー · 前門本店`, ko:`3D 투어 · 첸먼 본점`, fr:`Une visite 3D · la maison de Qianmen`, de:`Ein 3D-Rundgang · das Haus am Qianmen`, es:`Una visita 3D · la casa de Qianmen`, ru:`3D-визит · дом у Цяньмэнь` },
+  'tour.lede':    { zh:`步入前门老店——从灯火通明的店面，一路走到亲手包制烧麦的后厨，实时呈现。`, ja:`前門の本店へ足を踏み入れる——提灯のともる店先から、焼売を手で包む厨房まで、リアルタイムで。`, ko:`첸먼 본점 안으로——등불 밝힌 점포에서 사오마이를 손으로 빚는 주방까지, 실시간으로 걷습니다.`, fr:`Entrez dans la maison de Qianmen — une marche en temps réel, de la devanture éclairée aux lanternes jusqu'à la cuisine où l'on plie les shaomai.`, de:`Treten Sie in das Haus am Qianmen — ein Echtzeit-Rundgang, vom laternenerleuchteten Eingang bis in die Küche, in der die Shaomai gefaltet werden.`, es:`Entra en la casa de Qianmen: un paseo en tiempo real, desde la fachada iluminada por farolillos hasta la cocina donde se pliegan los shaomai.`, ru:`Войдите в дом у Цяньмэнь — прогулка в реальном времени: от освещённой фонарями витрины до кухни, где вручную лепят шаомай.` },
+  'tour.enter':   { zh:`步入店内 →`, ja:`中へ入る →`, ko:`안으로 들어가기 →`, fr:`Entrer dans la maison →`, de:`Das Haus betreten →`, es:`Entrar en la casa →`, ru:`Войти в дом →` },
+  'tour.note':    { zh:`建议使用电脑 · 将载入实时三维场景`, ja:`PC推奨 · リアルタイム3Dシーンを読み込みます`, ko:`데스크톱 권장 · 실시간 3D 장면을 불러옵니다`, fr:`Idéalement sur ordinateur · charge une scène 3D en temps réel`, de:`Am besten am Desktop · lädt eine Echtzeit-3D-Szene`, es:`Mejor en ordenador · carga una escena 3D en tiempo real`, ru:`Лучше на компьютере · загрузит 3D-сцену в реальном времени` },
   'a11y.skip':    { zh:`跳到主要内容`, ja:`本文へスキップ`, ko:`본문으로 건너뛰기`, fr:`Aller au contenu principal`, de:`Zum Hauptinhalt springen`, es:`Saltar al contenido principal`, ru:`Перейти к основному содержанию` },
 
   /* Structural aria-labels / alt text. The HTML-driven ones (loading, timeline,
