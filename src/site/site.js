@@ -197,15 +197,15 @@ function setupPlaqueRipple(img) {
     + 'uniform sampler2D uTex; uniform vec2 uMouse; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
     + 'void main(){'
     + '  vec2 uv=vUv; vec2 d=uv-uMouse; d.x*=uAspect; float dist=length(d);'
-    + '  float fall=smoothstep(0.62,0.0,dist);'                                   // soft gradient around the cursor
-    + '  float wave=sin(dist*24.0-uTime*2.3)*0.6 + sin(dist*9.0-uTime*1.15)*0.5;' // two ripple layers
+    + '  float fall=smoothstep(1.05,0.0,dist);'                                   // large, soft gradient reach
+    + '  float wave=sin(dist*6.5-uTime*1.1)*0.6 + sin(dist*3.0-uTime*0.55)*0.4;'  // slow, WIDE waves (calm, not dizzy)
     + '  float ripple=wave*fall*uHover;'
+    + '  float bulge=fall*fall*uHover;'                                            // smooth 3D dome — gradient depth, not rings
     + '  vec2 dir = dist>1e-4 ? d/dist : vec2(0.0);'
-    + '  vec2 disp = dir*ripple*0.05; disp.x/=uAspect;'
-    + '  disp.x += sin(uv.y*40.0+uTime*3.0)*0.004*fall*uHover;'                    // rippling horizontal bands
+    + '  vec2 disp = dir*(ripple*0.032 + bulge*0.05); disp.x/=uAspect;'
     + '  float r=texture2D(uTex, uv+disp*1.0).r;'                                  // R/G/B smear apart along the wave
-    + '  vec4  g=texture2D(uTex, uv+disp*1.8);'
-    + '  float b=texture2D(uTex, uv+disp*2.7).b;'
+    + '  vec4  g=texture2D(uTex, uv+disp*2.0);'
+    + '  float b=texture2D(uTex, uv+disp*3.1).b;'
     + '  gl_FragColor=vec4(r,g.g,b,g.a);'
     + '}';
 
@@ -274,8 +274,8 @@ function setupPlaqueRipple(img) {
 
   const t0 = performance.now();
   const draw = (now) => {
-    mx += (tmx - mx) * 0.09; my += (tmy - my) * 0.09;   // slow, trailing pointer
-    hov += (thov - hov) * 0.05;                           // deliberate ease in / out
+    mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07;   // slower, trailing pointer (calmer)
+    hov += (thov - hov) * 0.04;                           // deliberate ease in / out
     if (ready) {
       gl.uniform2f(uMouse, mx, my);
       gl.uniform1f(uTime, (now - t0) / 1000);
