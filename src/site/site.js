@@ -194,19 +194,31 @@ function setupPlaqueRipple(img) {
   const VS = 'attribute vec2 aPos; varying vec2 vUv;'
     + 'void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }';
   const FS = 'precision highp float;'
-    + 'uniform sampler2D uTex; uniform vec2 uMouse; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
+    + 'uniform sampler2D uTex; uniform vec2 uMouse,uRes; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
+    + 'float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }'
     + 'void main(){'
-    + '  vec2 uv=vUv; vec2 d=uv-uMouse; d.x*=uAspect; float dist=length(d);'
-    + '  float fall=smoothstep(1.05,0.0,dist);'                                   // large, soft gradient reach
-    + '  float wave=sin(dist*6.5-uTime*1.1)*0.6 + sin(dist*3.0-uTime*0.55)*0.4;'  // slow, WIDE waves (calm, not dizzy)
-    + '  float ripple=wave*fall*uHover;'
-    + '  float bulge=fall*fall*uHover;'                                            // smooth 3D dome — gradient depth, not rings
-    + '  vec2 dir = dist>1e-4 ? d/dist : vec2(0.0);'
-    + '  vec2 disp = dir*(ripple*0.032 + bulge*0.05); disp.x/=uAspect;'
-    + '  float r=texture2D(uTex, uv+disp*1.0).r;'                                  // R/G/B smear apart along the wave
-    + '  vec4  g=texture2D(uTex, uv+disp*2.0);'
-    + '  float b=texture2D(uTex, uv+disp*3.1).b;'
-    + '  gl_FragColor=vec4(r,g.g,b,g.a);'
+    + '  vec2 uv=vUv; vec2 dm=uv-uMouse; dm.x*=uAspect; float dist=length(dm);'
+    + '  float amt=smoothstep(0.5,0.0,dist)*uHover;'                                  // ripple region ONLY (rest = solid)
+    + '  float wave=sin(dist*7.0-uTime*1.1)*0.6 + sin(dist*3.0-uTime*0.55)*0.4;'      // slow, wide ripple
+    + '  vec2 dir=dist>1e-4?dm/dist:vec2(0.0);'
+    + '  vec2 disp=dir*wave*amt*0.028; disp.x/=uAspect;'
+    + '  vec4 solid=texture2D(uTex,uv);'                                              // the plaque at rest
+    + '  float cellPx=uRes.x/34.0; vec2 cUv=vec2(cellPx)/uRes;'                       // LARGE pixels (tune the 34)
+    + '  vec2 cId=floor(uv/cUv); vec2 cCen=(cId+0.5)*cUv; vec2 f=fract(uv/cUv);'
+    + '  float e=0.06;'                                                              // block = central ~66% of cell → gap ~50% of pixel
+    + '  float pix=smoothstep(0.167-e,0.167+e,f.x)*(1.0-smoothstep(0.833-e,0.833+e,f.x))'
+    + '           *smoothstep(0.167-e,0.167+e,f.y)*(1.0-smoothstep(0.833-e,0.833+e,f.y));'
+    + '  vec2 cc=(uv-0.5); cc.x*=uAspect;'
+    + '  float ed=length(cc/vec2(0.40*uAspect,0.26));'                               // inner-field ellipse (the characters)
+    + '  float inner=1.0-smoothstep(0.85,1.15,ed);'                                  // 1 = inner field, 0 = outer frame
+    + '  vec4 pc=texture2D(uTex,cCen+disp);'                                         // one gradient pixel = plaque at the cell centre
+    + '  float lum=dot(pc.rgb,vec3(0.299,0.587,0.114));'
+    + '  float ham=hash(cId)*0.5+0.5*sin(cId.x*1.7+cId.y*2.3+uTime*0.6);'            // hammered dapple per pixel
+    + '  vec3 silver=vec3(lum)*vec3(0.86,0.90,1.0)+ham*0.12;'                        // inner: cool hammered silver
+    + '  vec3 chroma=vec3(texture2D(uTex,cCen+disp*1.0).r, texture2D(uTex,cCen+disp*2.2).g, texture2D(uTex,cCen+disp*3.4).b);'  // outer: RGB split
+    + '  vec3 pixRgb=mix(chroma,silver,inner);'
+    + '  float pixA=pc.a*pix;'
+    + '  gl_FragColor=vec4(mix(solid.rgb,pixRgb,amt), mix(solid.a,pixA,amt));'       // solid outside → gapped pixels inside
     + '}';
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -228,6 +240,7 @@ function setupPlaqueRipple(img) {
   const uTime = gl.getUniformLocation(prog, 'uTime');
   const uHover = gl.getUniformLocation(prog, 'uHover');
   const uAspect = gl.getUniformLocation(prog, 'uAspect');
+  const uRes = gl.getUniformLocation(prog, 'uRes');
 
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
 
@@ -257,6 +270,7 @@ function setupPlaqueRipple(img) {
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform1f(uAspect, r.width / r.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
   };
   resize();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(img);
