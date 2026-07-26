@@ -99,21 +99,53 @@ const EXTS = ['webp', 'jpg', 'jpeg', 'png'];
 function setupPlaque() {
   const targets = [...document.querySelectorAll('[data-plaque]')];
   if (!targets.length) return;
-  const exts = ['png', 'jpg', 'webp'];
+  // webp FIRST — it's the one the page <head> preloads, so by the time this
+  // runs the image is already fetched and decoding is near-instant (no pop-in).
+  const exts = ['webp', 'png', 'jpg'];
   const tryNext = (i) => {
     if (i >= exts.length) return;
     const probe = new Image();
     probe.onload = () => targets.forEach((t) => {
       const img = new Image();
-      img.src = probe.src;
+      img.fetchPriority = 'high';
+      img.decoding = 'async';
+      img.src = probe.src;                // already cached → swaps in immediately
       img.alt = '都一处 — the plaque named by the Qianlong Emperor';
-      img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-art"
+      img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-hero"
       t.replaceChildren(img);
+      if (t.dataset.plaque === 'plaque-hero') setupPlaqueReveal(img);
     });
     probe.onerror = () => tryNext(i + 1);
     probe.src = `/images/plaque.${exts[i]}`;
   };
   tryNext(0);
+}
+
+/* ---- the hero plaque becomes a "window" under the cursor --------------
+ * A soft circle of the plaque turns transparent and follows the pointer,
+ * revealing the drifting wall behind it — light through gold. Driven off the
+ * window pointer (the mark is pointer-events:none); the hole eases open/shut
+ * via the registered custom property --pr (see site.css). Fine-pointer +
+ * motion-allowed only; a touch or reduced-motion visitor gets the solid plaque. */
+function setupPlaqueReveal(img) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0, x = 0, y = 0;
+  window.addEventListener('pointermove', (e) => {
+    const r = img.getBoundingClientRect();
+    if (!r.width) return;
+    const pad = 48;   // let the window open a little before the cursor reaches the edge
+    const inside = e.clientX >= r.left - pad && e.clientX <= r.right + pad
+                && e.clientY >= r.top  - pad && e.clientY <= r.bottom + pad;
+    img.style.setProperty('--pr', inside ? '1' : '0');
+    if (!inside) return;
+    x = e.clientX - r.left; y = e.clientY - r.top;
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      img.style.setProperty('--mx', x + 'px');
+      img.style.setProperty('--my', y + 'px');
+    });
+  }, { passive: true });
 }
 
 /* the craft-sequence frames each name their own image via data-seq */
