@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · Gifts — Carry the tradition home</title>
+  <meta name="description" content="The 都一处 Duyichu gift shop — hand-folded shaomai gift boxes, frozen shaomai, keepsakes, and the house tea, packed to travel from the Qianmen kitchen to your table." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/src/site/site.css" />
+  <link rel="stylesheet" href="/src/shop/shop.css" />
+</head>
+<body class="shop-page">
+
+  <div id="loader" aria-hidden="true">
+    <div id="loader-steam"></div>
+    <div data-plaque="plaque-img" id="loader-plaque"><div class="loader-brand">都一处</div></div>
+    <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
+  </div>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <header class="header clearafter">
+    <div class="col-4">
+      <a href="/experience-v4.html" class="logo" data-plaque="plaque-logo">都一处<small>Duyichu · 1738</small></a>
+    </div>
+    <div class="col-4 col-2-mid">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/experience-v4.html#menu" data-i18n="nav.menu">Menu</a>
+        <a href="/experience-v4.html#heritage" data-i18n="nav.heritage">Heritage</a>
+        <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+        <a href="/experience-v4.html#visit" data-i18n="nav.contact">Visit</a>
+        <a href="/shop.html" aria-current="page" data-i18n="nav.gifts">Gifts</a>
+      </nav>
+    </div>
+    <div class="col-4 col-3-end">
+      <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
+        <span id="lang-label">English</span>
+      </button>
+      <button class="cart-btn" id="cart-btn" type="button" aria-label="Open cart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-badge" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="shop-hero">
+      <p class="shop-eyebrow" id="shop-eyebrow">Take a piece home</p>
+      <h1 class="shop-title" id="shop-title">Carry the tradition home</h1>
+      <p class="shop-intro" id="shop-intro">Hand-folded shaomai, keepsakes, and the house tea — packed to travel from the Qianmen kitchen to your table.</p>
+    </section>
+
+    <div class="shop-filter" id="shop-filter" aria-label="Categories"></div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </main>
+
+  <footer class="footer clearafter">
+    <div class="col-4 fcol">
+      <div class="big" data-plaque="plaque-foot">都一处</div>
+      <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col1">Visit</div>
+      <p><span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span>, <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span></p>
+      <p data-i18n="ct.hours">daily 10:00 – 21:00</p>
+      <a href="tel:+861063012841">+86 10 6301 2841</a>
+      <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col2">Index</div>
+      <a href="/experience-v4.html#menu" data-i18n="nav.menu">Menu</a>
+      <a href="/experience-v4.html#heritage" data-i18n="nav.heritage">Heritage</a>
+      <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+      <a href="/experience-v4.html#visit" data-i18n="nav.contact">Visit Us</a>
+      <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
+    </div>
+    <div class="col-12 legal">
+      <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSite } from '/src/site/site.js';
+    import { initShop } from '/src/shop/shop.js';
+    initSite();
+    initShop();
+  </script>
+</body>
+</html>

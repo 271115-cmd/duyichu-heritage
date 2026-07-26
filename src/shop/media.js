@@ -1,0 +1,23 @@
+/* shop/media.js — product imagery with a graceful placeholder.
+ * Probes /shop/<base>.<ext> in order; the first that decodes is shown. Until a
+ * photo exists, a woven 汉字 mark stands in — so the shop reads as designed
+ * before a single photo is shot, and each image appears the moment it lands in
+ * /public/shop/. Mirrors the homepage's setupPhotos() fallback pattern. */
+const EXTS = ['avif', 'webp', 'jpg', 'jpeg', 'png'];
+
+export function fillMedia(box, base, mark) {
+  box.textContent = '';
+  const ph = document.createElement('span');
+  ph.className = 'ph-mark';
+  ph.textContent = mark || '';
+  box.appendChild(ph);
+  if (!base) return;
+  (function tryExt(i) {
+    if (i >= EXTS.length) return;                 // none yet → the mark stands in
+    const img = new Image();
+    img.onload = () => { img.className = 'media-img'; img.alt = ''; img.decoding = 'async';
+      box.insertBefore(img, box.firstChild); };
+    img.onerror = () => tryExt(i + 1);
+    img.src = `/shop/${base}.${EXTS[i]}`;
+  })(0);
+}

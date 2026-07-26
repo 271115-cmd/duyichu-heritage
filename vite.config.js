@@ -13,6 +13,8 @@ export default defineConfig({
         scene:     resolve(__dirname, 'scene.html'),
         experience: resolve(__dirname, 'experience-v4.html'),
         tour:      resolve(__dirname, 'tour.html'),
+        shop:      resolve(__dirname, 'shop.html'),
+        product:   resolve(__dirname, 'product.html'),
       },
     },
   },
