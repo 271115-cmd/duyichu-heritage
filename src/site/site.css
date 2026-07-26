@@ -463,3 +463,35 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .js-ready .mosaic-mark { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* =========================================================================
+   MOBILE NAV — a hamburger + full-screen overlay (built by setupMobileNav).
+   Shows below 960px, where the desktop nav-links hide; gives every page its
+   navigation at the top on a phone.
+   ========================================================================= */
+.nav-toggle { display: none; flex-direction: column; justify-content: center; gap: 5px;
+  width: 42px; height: 42px; padding: 9px; background: none; border: 0; cursor: pointer; }
+.nav-toggle span { display: block; width: 100%; height: 2px; background: var(--white); }
+
+.nav-overlay { position: fixed; inset: 0; z-index: 210; background: var(--black);
+  opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s ease; }
+.nav-overlay.on { opacity: 1; visibility: visible; }
+.nav-overlay-inner { position: absolute; inset: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 2.4vh; padding: 12vh 8vw; text-align: center; }
+.nav-ov-link { font-family: var(--song); font-size: clamp(30px, 9vw, 54px); line-height: 1.04;
+  letter-spacing: .06em; color: var(--white); }
+.nav-ov-link:active, .nav-ov-link:hover { color: var(--hot); }
+.nav-ov-reserve { color: var(--hot); }
+.nav-ov-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px;
+  margin-top: 3vh; max-width: 92vw; }
+.nav-ov-langs button { background: none; border: 0; cursor: pointer; font-family: var(--sans);
+  font-size: 15px; letter-spacing: .04em; color: rgba(255,255,255,.55); }
+.nav-ov-langs button:hover, .nav-ov-langs button:active { color: var(--hot); }
+.nav-x { position: absolute; top: 18px; right: 22px; z-index: 2; background: none; border: 0;
+  cursor: pointer; color: var(--white); font-size: 26px; line-height: 1; }
+.nav-x:hover { color: var(--hot); }
+
+@media (max-width: 960px) {
+  .nav-toggle { display: flex; }
+  .header .col-3-end .lang-switch, .header .col-3-end .btn-hot { display: none; }
+}

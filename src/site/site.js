@@ -74,6 +74,55 @@ function setupLanguage() {
   applyLang(start);
 }
 
+/* ---- mobile navigation — a hamburger + full-screen overlay ------------
+ * The desktop nav-links hide below 960px; without this there was no way to
+ * navigate on a phone. Built once from the current page's own nav (so the
+ * links are correct per page) + Reserve + a language row. Runs on every page
+ * (initSite), so the tabs are reachable at the top of each one. */
+function setupMobileNav() {
+  const header = document.querySelector('.header');
+  const nav = header && header.querySelector('.nav-links');
+  const end = header && header.querySelector('.col-3-end');
+  if (!header || !nav || !end || document.querySelector('.nav-toggle')) return;
+
+  const burger = document.createElement('button');
+  burger.className = 'nav-toggle'; burger.type = 'button';
+  burger.setAttribute('aria-label', 'Menu'); burger.setAttribute('aria-expanded', 'false');
+  burger.innerHTML = '<span></span><span></span><span></span>';
+  end.appendChild(burger);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'nav-overlay'; overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Menu'); overlay.hidden = true;
+  const inner = document.createElement('div'); inner.className = 'nav-overlay-inner';
+  nav.querySelectorAll('a').forEach((a) => {
+    const c = a.cloneNode(true); c.className = 'nav-ov-link'; inner.appendChild(c);
+  });
+  const reserve = end.querySelector('.btn-hot');
+  if (reserve) { const c = reserve.cloneNode(true); c.className = 'nav-ov-link nav-ov-reserve'; inner.appendChild(c); }
+  const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
+  LANGS.forEach((l) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l.native;
+    b.addEventListener('click', () => { applyLang(l.code); close(); });
+    langRow.appendChild(b);
+  });
+  inner.appendChild(langRow);
+  overlay.appendChild(inner);
+  const x = document.createElement('button');
+  x.className = 'nav-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  overlay.appendChild(x);
+  document.body.appendChild(overlay);
+
+  const open = () => { overlay.hidden = false; requestAnimationFrame(() => overlay.classList.add('on'));
+    burger.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; };
+  const close = () => { overlay.classList.remove('on'); burger.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = ''; setTimeout(() => { overlay.hidden = true; }, 420); };
+  burger.addEventListener('click', open);
+  x.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target.closest('.nav-ov-link')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
 /* ---- real photos, injected in DOM order (graceful fallback) ------------
  * The .photo blocks appear in a fixed order; drop matching files into
  * /public/images/ and they replace the labeled placeholders. A missing file
@@ -539,6 +588,7 @@ export function initSite() {
   setupPhotos();
   setupSeqPhotos();
   setupLanguage();
+  setupMobileNav();
   setupHouses();
   setupChrome();
 
