@@ -196,26 +196,29 @@ function setupPlaqueRipple(img) {
   const FS = 'precision highp float;'
     + 'uniform sampler2D uTex; uniform vec2 uMouse,uRes; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
     + 'float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }'
+    + 'float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);'
+    + '  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x), f.y); }'
+    + 'float fbm(vec2 p){ float s=0.0,a=0.55; for(int k=0;k<3;k++){ s+=a*vn(p); p=p*2.03+7.1; a*=0.5; } return s; }'
     + 'void main(){'
     + '  vec2 uv=vUv; vec2 dm=uv-uMouse; dm.x*=uAspect; float dist=length(dm);'
-    + '  float amt=smoothstep(0.5,0.0,dist)*uHover;'                                  // ripple region ONLY (rest = solid)
-    + '  float wave=sin(dist*7.0-uTime*1.1)*0.6 + sin(dist*3.0-uTime*0.55)*0.4;'      // slow, wide ripple
-    + '  vec2 dir=dist>1e-4?dm/dist:vec2(0.0);'
-    + '  vec2 disp=dir*wave*amt*0.028; disp.x/=uAspect;'
+    + '  float amt=smoothstep(0.85,0.0,dist)*uHover;'                                  // ripple region ONLY (rest = solid)
+    + '  float t=uTime*0.16; vec2 fp=uv*vec2(3.2*uAspect,3.2); vec2 q=vec2(fbm(fp+t),fbm(fp+vec2(3.1,1.7)-t*0.8)); float flow=fbm(fp+2.6*q-t*0.5); float sheen=fbm(fp*1.7+2.6*q+t*1.5);'      // slow, wide ripple
+    + '  vec2 dir=vec2(0.0);'
+    + '  vec2 disp=((q-0.5)*0.07+dm*0.015)*amt; disp.x/=uAspect;'
     + '  vec4 solid=texture2D(uTex,uv);'                                              // the plaque at rest
-    + '  float cellPx=uRes.x/34.0; vec2 cUv=vec2(cellPx)/uRes;'                       // LARGE pixels (tune the 34)
+    + '  float cellPx=uRes.x/22.0; vec2 cUv=vec2(cellPx)/uRes;'                       // LARGE pixels (tune the 34)
     + '  vec2 cId=floor(uv/cUv); vec2 cCen=(cId+0.5)*cUv; vec2 f=fract(uv/cUv);'
     + '  float e=0.06;'                                                              // block = central ~66% of cell → gap ~50% of pixel
     + '  float pix=smoothstep(0.167-e,0.167+e,f.x)*(1.0-smoothstep(0.833-e,0.833+e,f.x))'
     + '           *smoothstep(0.167-e,0.167+e,f.y)*(1.0-smoothstep(0.833-e,0.833+e,f.y));'
     + '  vec2 cc=(uv-0.5); cc.x*=uAspect;'
-    + '  float ed=length(cc/vec2(0.40*uAspect,0.26));'                               // inner-field ellipse (the characters)
+    + '  float ed=length(cc/vec2(0.46*uAspect,0.34));'                               // inner-field ellipse (the characters)
     + '  float inner=1.0-smoothstep(0.85,1.15,ed);'                                  // 1 = inner field, 0 = outer frame
     + '  vec4 pc=texture2D(uTex,cCen+disp);'                                         // one gradient pixel = plaque at the cell centre
     + '  float lum=dot(pc.rgb,vec3(0.299,0.587,0.114));'
-    + '  float ham=hash(cId)*0.5+0.5*sin(cId.x*1.7+cId.y*2.3+uTime*0.6);'            // hammered dapple per pixel
-    + '  vec3 silver=vec3(lum)*vec3(0.86,0.90,1.0)+ham*0.12;'                        // inner: cool hammered silver
-    + '  vec3 chroma=vec3(texture2D(uTex,cCen+disp*1.0).r, texture2D(uTex,cCen+disp*2.2).g, texture2D(uTex,cCen+disp*3.4).b);'  // outer: RGB split
+    + '  float rib=mod(cId.x-cId.y,4.0); float weave=step(rib,1.5); float carbon=smoothstep(0.52,0.78,flow);'            // hammered dapple per pixel
+    + '  vec3 liquid=vec3(0.30+0.62*sheen+0.16*lum)*vec3(0.93,0.96,1.07); vec3 fibre=mix(vec3(0.05,0.055,0.075),vec3(0.30,0.32,0.37),weave)*(0.55+0.9*sheen); vec3 silver=mix(liquid,fibre,carbon);'                        // inner: cool hammered silver
+    + '  vec3 chroma=vec3(texture2D(uTex,cCen+disp*1.0).r, texture2D(uTex,cCen+disp*2.6).g, texture2D(uTex,cCen+disp*4.2).b);'  // outer: RGB split
     + '  vec3 pixRgb=mix(chroma,silver,inner);'
     + '  float pixA=pc.a*pix;'
     + '  gl_FragColor=vec4(mix(solid.rgb,pixRgb,amt), mix(solid.a,pixA,amt));'       // solid outside → gapped pixels inside
