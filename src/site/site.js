@@ -162,7 +162,7 @@ function setupPlaque() {
       img.alt = '都一处 — the plaque named by the Qianlong Emperor';
       img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-hero"
       t.replaceChildren(img);
-      if (t.dataset.plaque === 'plaque-hero') setupPlaqueGlitch(img);
+      if (t.dataset.plaque === 'plaque-hero') setupPlaqueRipple(img);
     });
     probe.onerror = () => tryNext(i + 1);
     probe.src = `/images/plaque.${exts[i]}`;
@@ -170,34 +170,122 @@ function setupPlaque() {
   tryNext(0);
 }
 
-/* ---- the hero plaque glitches when the cursor crosses it --------------
- * A brief digital fault in the buttermax "console" register: while the pointer
- * is over the mark, the gold tears into RGB-split ghosts (an animated chromatic
- * drop-shadow) and a few displaced scan-bands (a clipped copy that jumps), then
- * snaps clean the instant the cursor leaves. Window-pointer driven (the mark is
- * pointer-events:none); fine-pointer + motion-allowed only — a touch or
- * reduced-motion visitor just sees the solid plaque (see the CSS guard). */
-function setupPlaqueGlitch(img) {
-  const box = img.parentElement;          // the [data-plaque="plaque-hero"] slot
+/* ---- the hero plaque: a slow chromatic RIPPLE under the cursor --------
+ * A fluid fault-in-water: the pointer drags a smooth radial displacement wave
+ * across the gold mark, and the R/G/B channels smear apart ALONG that wave into
+ * banded colour that ripples outward — slow and deliberate, then easing flat
+ * when the cursor leaves. Raw WebGL (the plaque image is the texture; no
+ * three.js → no bundle cost). Fine-pointer + motion-allowed + WebGL only;
+ * otherwise the plain <img> is left untouched. */
+function setupPlaqueRipple(img) {
+  const box = img.parentElement;
   if (!box) return;
-  box.classList.add('plaque-glitch');
-  const slice = document.createElement('span');
-  slice.className = 'pg-slice';
-  slice.setAttribute('aria-hidden', 'true');
-  slice.style.backgroundImage = `url("${img.src}")`;   // the displaced scan-band copy
-  box.appendChild(slice);
-
+  box.classList.add('plaque-fx');
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let on = false;
-  window.addEventListener('pointermove', (e) => {
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'pg-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true });
+  if (!gl) return;                                   // no WebGL → keep the plain plaque
+  box.appendChild(canvas);
+
+  const VS = 'attribute vec2 aPos; varying vec2 vUv;'
+    + 'void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }';
+  const FS = 'precision highp float;'
+    + 'uniform sampler2D uTex; uniform vec2 uMouse; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
+    + 'void main(){'
+    + '  vec2 uv=vUv; vec2 d=uv-uMouse; d.x*=uAspect; float dist=length(d);'
+    + '  float fall=smoothstep(0.62,0.0,dist);'                                   // soft gradient around the cursor
+    + '  float wave=sin(dist*24.0-uTime*2.3)*0.6 + sin(dist*9.0-uTime*1.15)*0.5;' // two ripple layers
+    + '  float ripple=wave*fall*uHover;'
+    + '  vec2 dir = dist>1e-4 ? d/dist : vec2(0.0);'
+    + '  vec2 disp = dir*ripple*0.05; disp.x/=uAspect;'
+    + '  disp.x += sin(uv.y*40.0+uTime*3.0)*0.004*fall*uHover;'                    // rippling horizontal bands
+    + '  float r=texture2D(uTex, uv+disp*1.0).r;'                                  // R/G/B smear apart along the wave
+    + '  vec4  g=texture2D(uTex, uv+disp*1.8);'
+    + '  float b=texture2D(uTex, uv+disp*2.7).b;'
+    + '  gl_FragColor=vec4(r,g.g,b,g.a);'
+    + '}';
+
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { return null; } return s; };
+  const vsO = sh(gl.VERTEX_SHADER, VS), fsO = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vsO || !fsO) { canvas.remove(); return; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vsO); gl.attachShader(prog, fsO); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const uMouse = gl.getUniformLocation(prog, 'uMouse');
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+  const uHover = gl.getUniformLocation(prog, 'uHover');
+  const uAspect = gl.getUniformLocation(prog, 'uAspect');
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+   [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
+    .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+
+  let ready = false;
+  const tImg = new Image();
+  tImg.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tImg);
+    ready = true;
+    box.classList.add('fx-on');                      // canvas has the plaque now — hide the plain img
+  };
+  tImg.src = img.src;
+
+  const resize = () => {
     const r = img.getBoundingClientRect();
     if (!r.width) return;
-    const pad = 10;
-    const inside = e.clientX >= r.left - pad && e.clientX <= r.right + pad
-                && e.clientY >= r.top  - pad && e.clientY <= r.bottom + pad;
-    if (inside !== on) { on = inside; box.classList.toggle('glitching', inside); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uAspect, r.width / r.height);
+  };
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(img);
+  else window.addEventListener('resize', resize, { passive: true });
+
+  let mx = 0.5, my = 0.5, tmx = 0.5, tmy = 0.5, hov = 0, thov = 0;
+  window.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const u = (e.clientX - r.left) / r.width, v = 1 - (e.clientY - r.top) / r.height;
+    const over = u > -0.06 && u < 1.06 && v > -0.06 && v < 1.06;
+    if (over) { tmx = u; tmy = v; }
+    thov = over ? 1 : 0;
   }, { passive: true });
+
+  const t0 = performance.now();
+  const draw = (now) => {
+    mx += (tmx - mx) * 0.09; my += (tmy - my) * 0.09;   // slow, trailing pointer
+    hov += (thov - hov) * 0.05;                           // deliberate ease in / out
+    if (ready) {
+      gl.uniform2f(uMouse, mx, my);
+      gl.uniform1f(uTime, (now - t0) / 1000);
+      gl.uniform1f(uHover, hov);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
 }
 
 /* the craft-sequence frames each name their own image via data-seq */
