@@ -113,7 +113,6 @@ function setupPlaque() {
       img.alt = '都一处 — the plaque named by the Qianlong Emperor';
       img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-hero"
       t.replaceChildren(img);
-      if (t.dataset.plaque === 'plaque-hero') setupPlaqueReveal(img);
     });
     probe.onerror = () => tryNext(i + 1);
     probe.src = `/images/plaque.${exts[i]}`;
@@ -121,30 +120,39 @@ function setupPlaque() {
   tryNext(0);
 }
 
-/* ---- the hero plaque becomes a "window" under the cursor --------------
- * A soft circle of the plaque turns transparent and follows the pointer,
- * revealing the drifting wall behind it — light through gold. Driven off the
- * window pointer (the mark is pointer-events:none); the hole eases open/shut
- * via the registered custom property --pr (see site.css). Fine-pointer +
- * motion-allowed only; a touch or reduced-motion visitor gets the solid plaque. */
-function setupPlaqueReveal(img) {
+/* ---- the hero mark becomes a soft "window" under the cursor -----------
+ * A feathered circle of the wordmark turns transparent and follows the pointer,
+ * revealing the BRIGHT drifting wall behind. We mask the whole .mosaic-mark
+ * (not just the plaque img), so the hole clears the plaque AND its dark scrim —
+ * otherwise the reveal showed the scrim as a black blob. GSAP quick-follows the
+ * position and eases the hole open/shut for a fluid, weighted (buttermax) feel.
+ * Window-pointer driven (the mark is pointer-events:none); called only from the
+ * motion path, and gated to fine pointers (touch/reduced-motion → solid mark). */
+function setupHeroReveal() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let raf = 0, x = 0, y = 0;
+  const mark = document.querySelector('.mosaic-mark');
+  if (!mark) return;
+  const xTo = gsap.quickTo(mark, '--mx', { duration: 0.5, ease: 'power3' });
+  const yTo = gsap.quickTo(mark, '--my', { duration: 0.5, ease: 'power3' });
+  const plaque = () => mark.querySelector('.plaque-hero') || mark;
+  let on = false, primed = false;
   window.addEventListener('pointermove', (e) => {
-    const r = img.getBoundingClientRect();
-    if (!r.width) return;
-    const pad = 48;   // let the window open a little before the cursor reaches the edge
-    const inside = e.clientX >= r.left - pad && e.clientX <= r.right + pad
-                && e.clientY >= r.top  - pad && e.clientY <= r.bottom + pad;
-    img.style.setProperty('--pr', inside ? '1' : '0');
-    if (!inside) return;
-    x = e.clientX - r.left; y = e.clientY - r.top;
-    if (!raf) raf = requestAnimationFrame(() => {
-      raf = 0;
-      img.style.setProperty('--mx', x + 'px');
-      img.style.setProperty('--my', y + 'px');
-    });
+    const mr = mark.getBoundingClientRect();
+    const p = plaque().getBoundingClientRect();
+    if (!p.width) return;
+    const pad = 32;   // open a little before the cursor reaches the plaque edge
+    const inside = e.clientX >= p.left - pad && e.clientX <= p.right + pad
+                && e.clientY >= p.top  - pad && e.clientY <= p.bottom + pad;
+    if (inside) {
+      const mx = e.clientX - mr.left, my = e.clientY - mr.top;
+      if (!primed) { gsap.set(mark, { '--mx': mx, '--my': my }); primed = true; }  // open at the cursor, don't slide in from 0,0
+      xTo(mx); yTo(my);
+    }
+    if (inside !== on) {
+      on = inside;
+      if (!inside) primed = false;
+      gsap.to(mark, { '--pr': inside ? 1 : 0, duration: inside ? 0.55 : 0.4, ease: 'power2.out', overwrite: true });
+    }
   }, { passive: true });
 }
 
@@ -245,11 +253,11 @@ function setupLoader() {
   if (steam && !reduce) {
     try { lottie.loadAnimation({ container: steam, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/steam.json' }); } catch (e) { /* ignore */ }
   }
-  const hide = () => { loader.classList.add('loaded'); setTimeout(() => { loader.style.display = 'none'; }, 900); };
+  const hide = () => { loader.classList.add('loaded'); setTimeout(() => { loader.style.display = 'none'; }, 520); };
   const start = (performance && performance.now) ? performance.now() : Date.now();
   const finish = () => {
     const now = (performance && performance.now) ? performance.now() : Date.now();
-    setTimeout(hide, Math.max(0, 650 - (now - start)));   // show at least ~0.65s
+    setTimeout(hide, Math.max(0, 200 - (now - start)));   // brief brand beat, then reveal fast (~<0.5s)
   };
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish, { once: true });
@@ -447,6 +455,7 @@ function setupMotion() {
   setupSequence();
   setupCounters();
   setupSteamAccents();
+  setupHeroReveal();
 
   // everything else settles into place on arrival, in staggered groups
   ScrollTrigger.batch('.reveal', {

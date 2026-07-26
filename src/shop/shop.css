@@ -16,7 +16,10 @@
   background: var(--paper);
   color: var(--ink);
 }
-.shop-page a { color: inherit; }
+/* the header is a black bar here — keep its links light (the shop's ink text
+   color must NOT bleed onto them, or the nav goes black-on-black = invisible) */
+.shop-page .header a { color: rgba(255,255,255,.86); }
+.shop-page .header a:hover { color: var(--hot); }
 
 /* the header sits on white here → a slim solid bar so the white chrome reads */
 .shop-page .header {
