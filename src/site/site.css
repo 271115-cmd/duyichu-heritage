@@ -495,3 +495,9 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   .nav-toggle { display: flex; }
   .header .col-3-end .lang-switch, .header .col-3-end .btn-hot { display: none; }
 }
+
+/* dedicated sub-pages (Menu · Heritage · Visit): a solid, in-flow header so the
+   nav is always legible over any section background, and a dark ground for the
+   inverted (heritage/visit) pages so there are no white gaps. */
+.subpage .header { position: sticky; top: 0; z-index: 200; background: var(--black); }
+.subpage-dark { background: var(--bg-inv); }

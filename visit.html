@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · Visit — Three houses in Beijing</title>
+  <meta name="description" content="Visit 都一处 Duyichu — three houses in Beijing (Qianmen, Yongdingmen, Fangzhuang), hours, directions, and how to book a table." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
+  <link rel="stylesheet" href="/src/site/site.css" />
+</head>
+<body class="subpage subpage-dark" data-title-key="title.contact">
+
+  <div id="loader" aria-hidden="true">
+    <div id="loader-steam"></div>
+    <div data-plaque="plaque-img" id="loader-plaque"><div class="loader-brand">都一处</div></div>
+    <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
+  </div>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <header class="header clearafter">
+    <div class="col-4">
+      <a href="/experience-v4.html" class="logo" data-plaque="plaque-logo">都一处<small>Duyichu · 1738</small></a>
+    </div>
+    <div class="col-4 col-2-mid">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/menu.html" data-i18n="nav.menu">Menu</a>
+        <a href="/heritage.html" data-i18n="nav.heritage">Heritage</a>
+        <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+        <a href="/visit.html" aria-current="page" data-i18n="nav.contact">Visit</a>
+        <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
+      </nav>
+    </div>
+    <div class="col-4 col-3-end">
+      <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
+        <span id="lang-label">English</span>
+      </button>
+      <a href="#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="slide slide-pad inv" id="visit">
+      <p class="eyebrow" data-i18n="h.map.tag">Three houses · Beijing</p>
+      <h2 class="section-title reveal" style="margin-bottom:3vh; color:var(--fg-inv)" data-i18n="h.map.title">One name, three tables</h2>
+
+      <div class="split-2 reveal">
+        <div class="col-houses">
+          <button type="button" class="blockbtn active" data-house="0" data-i18n="loc.1.name">Qianmen</button>
+          <button type="button" class="blockbtn" data-house="1" data-i18n="loc.2.name">Yongdingmen</button>
+          <button type="button" class="blockbtn" data-house="2" data-i18n="loc.3.name">Fangzhuang</button>
+          <p class="subnote" data-i18n="v.lg.hint">Choose a house to see its details.</p>
+        </div>
+
+        <div class="col-detail">
+          <div class="house" data-house-panel="0">
+            <div class="ph-sm"><span class="mark">前门</span></div>
+            <div class="house-body">
+              <div class="num">01</div>
+              <div class="name" data-i18n="loc.1.name">Qianmen</div>
+              <div class="addr">前门大街 36 号</div>
+              <div class="desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div>
+              <p class="subnote"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 &amp; 8 · about 5 min walk</span></p>
+            </div>
+          </div>
+          <div class="house" data-house-panel="1" hidden>
+            <div class="ph-sm"><span class="mark">永定门</span></div>
+            <div class="house-body">
+              <div class="num">02</div>
+              <div class="name" data-i18n="loc.2.name">Yongdingmen</div>
+              <div class="addr">永定门内东街中里 15 号</div>
+              <div class="desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div>
+            </div>
+          </div>
+          <div class="house" data-house-panel="2" hidden>
+            <div class="ph-sm"><span class="mark">方庄</span></div>
+            <div class="house-body">
+              <div class="num">03</div>
+              <div class="name" data-i18n="loc.3.name">Fangzhuang</div>
+              <div class="addr">蒲芳路 1-6 号</div>
+              <div class="desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-2 reveal" style="margin-top:4vh">
+        <div>
+          <p class="facts"><span class="hot" data-i18n="v.facts.open">Open</span> <span data-i18n="ct.hours">daily 10:00 – 21:00</span></p>
+          <p class="subnote" data-i18n="v.hours.last">Last seating 20:15</p>
+          <p class="subnote" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
+        </div>
+        <div>
+          <div class="taxi-card">
+            <div class="lbl" data-i18n="v.taxi.label">Show this to your taxi driver</div>
+            <div class="nm">都一处</div>
+            <div class="ad" id="taxi-addr">北京市东城区前门大街 36 号</div>
+            <button class="taxi-copy" id="taxi-copy" type="button" data-i18n="v.taxi.copy">Copy address</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gtk reveal" style="margin-top:6vh">
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.diet.l">Diet</div><div class="gtk-v" data-i18n="gk.diet.v">Six fillings, each labelled by allergen. Please tell us about any allergy when you book.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.pay.l">Payment</div><div class="gtk-v" data-i18n="gk.pay.v">Cash (RMB) and UnionPay always welcome. Alipay & WeChat Pay accept foreign cards in-app; a physical Visa/Mastercard may not be accepted.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tax.l">Tax</div><div class="gtk-v" data-i18n="gk.tax.v">Included — the price you see is the price you pay.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tip.l">Tipping</div><div class="gtk-v" data-i18n="gk.tip.v">Not expected. There is no tipping in China, and no service charge is added.</div></div>
+        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.lang.l">Language</div><div class="gtk-v" data-i18n="gk.lang.v">Our front desk will help you in English. Show this page or your booking on arrival.</div></div>
+      </div>
+    </section>
+
+    <section class="slide slide-pad inv" id="reserve">
+      <div class="menu-col">
+        <div class="panel reveal">
+          <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
+          <h2 class="section-title" style="margin-bottom:1.6vw" data-i18n="v.book.title">Book a table</h2>
+          <a class="blockbtn" href="tel:+861063012841">+86 10 6301 2841</a>
+          <a class="blockbtn blockbtn--plain" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+          <div class="blockbtn blockbtn--plain">WeChat · duyichu1738</div>
+          <p class="subnote" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer clearafter">
+    <div class="col-4 fcol">
+      <div class="big" data-plaque="plaque-foot">都一处</div>
+      <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col1">Visit</div>
+      <p><span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span>, <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span></p>
+      <p data-i18n="ct.hours">daily 10:00 – 21:00</p>
+      <a href="tel:+861063012841">+86 10 6301 2841</a>
+      <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col2">Index</div>
+      <a href="/menu.html" data-i18n="nav.menu">Menu</a>
+      <a href="/heritage.html" data-i18n="nav.heritage">Heritage</a>
+      <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+      <a href="/visit.html" data-i18n="nav.contact">Visit Us</a>
+      <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
+    </div>
+    <div class="col-12 legal">
+      <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSite } from '/src/site/site.js';
+    initSite();
+  </script>
+</body>
+</html>

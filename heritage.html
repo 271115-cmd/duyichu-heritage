@@ -1,81 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>Heritage · 都一处 Duyichu — The House</title>
-  <meta name="description" content="Walk through 都一处 Duyichu — in the door, past the tables, up to the third-floor kitchen — and through nearly three centuries: founded 1738, named in secret by the Qianlong Emperor in 1752, its 24-fold shaomai a craft the state safeguards as National Intangible Cultural Heritage.">
-  <meta name="theme-color" content="#0c0a08">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="都一处 Duyichu">
-  <meta property="og:title" content="Heritage · 都一处 Duyichu — The House">
-  <meta property="og:description" content="A walk through the house — and through nearly three centuries of 都一处 Duyichu.">
-  <meta property="og:image" content="/og-heritage.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="1200">
-  <meta property="og:image:alt" content="都一处 Duyichu — The Only Place">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Heritage · 都一处 Duyichu — The House">
-  <meta name="twitter:description" content="A walk through the house — and through nearly three centuries of 都一处 Duyichu.">
-  <meta name="twitter:image" content="/og-heritage.png">
-  <script type="application/ld+json">
-  { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "/" },
-    { "@type": "ListItem", "position": 2, "name": "Heritage", "item": "/heritage.html" }
-  ] }
-  </script>
-  <link rel="stylesheet" href="/src/experience.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · Heritage — Since 1738</title>
+  <meta name="description" content="The 都一处 Duyichu story — founded 1738, named by the Qianlong Emperor in 1752, its shaomai craft a National Intangible Cultural Heritage since 2008." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
+  <link rel="stylesheet" href="/src/site/site.css" />
 </head>
-<body>
-  <!-- loader -->
-  <div id="xp-loader" class="xp-loader" aria-label="Loading">
-    <div class="xpl-mark">都一处</div>
-    <div class="xpl-bar"><span id="xpl-fill"></span></div>
-    <div class="xpl-pct" id="xpl-pct">0%</div>
+<body class="subpage subpage-dark" data-title-key="title.heritage">
+
+  <div id="loader" aria-hidden="true">
+    <div id="loader-steam"></div>
+    <div data-plaque="plaque-img" id="loader-plaque"><div class="loader-brand">都一处</div></div>
+    <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
   </div>
+  <div id="cursor" aria-hidden="true"></div>
 
-  <!-- the fixed scene -->
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
+  <header class="header clearafter">
+    <div class="col-4">
+      <a href="/experience-v4.html" class="logo" data-plaque="plaque-logo">都一处<small>Duyichu · 1738</small></a>
+    </div>
+    <div class="col-4 col-2-mid">
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/menu.html" data-i18n="nav.menu">Menu</a>
+        <a href="/heritage.html" aria-current="page" data-i18n="nav.heritage">Heritage</a>
+        <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+        <a href="/visit.html" data-i18n="nav.contact">Visit</a>
+        <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
+      </nav>
+    </div>
+    <div class="col-4 col-3-end">
+      <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
+        <span id="lang-label">English</span>
+      </button>
+      <a href="/visit.html#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
+    </div>
+  </header>
 
-  <!-- the history, told where it happened — captions fade in floor by floor -->
-  <div class="caps" aria-hidden="true">
-    <figure class="cap" data-from="0.00" data-to="0.13">
-      <span class="cap-cn">都一处 · The House</span>
-      <span class="cap-en">No. 36 Qianmen Street, Beijing · since 1738 · National Intangible Cultural Heritage. Move into the house.</span>
-    </figure>
-    <figure class="cap" data-from="0.17" data-to="0.42">
-      <span class="cap-cn">一层 · 1738</span>
-      <span class="cap-en">Wang Ruifu opened a wine shop here, its lantern kept burning later than the rest. One winter night an emperor — Qianlong, travelling in secret — stepped in from the cold and named it in his own hand: 都一处, the one and only place. (1752)</span>
-    </figure>
-    <figure class="cap" data-from="0.46" data-to="0.68">
-      <span class="cap-cn">二层 · The Rooms</span>
-      <span class="cap-en">Nearly three centuries on, the house has moved and grown — private rooms, round tables, a name an emperor gave. The rooms change; the recipe, and the hands that fold it, do not.</span>
-    </figure>
-    <figure class="cap" data-from="0.72" data-to="0.98">
-      <span class="cap-cn">三层 · The Craft</span>
-      <span class="cap-en">Folded by hand, twenty-four times, thin as a dragonfly's wing. Inscribed as National Intangible Cultural Heritage in 2008 — kept alive by being kept in use.</span>
-    </figure>
-  </div>
+  <main>
+    <section class="slide slide-pad clearafter inv" id="heritage">
+      <div class="col-5">
+        <p class="eyebrow" data-i18n="l.idx">Heritage</p>
+        <h2 class="statement reveal">Since<br><span class="hot">1738</span></h2>
+        <div class="decree reveal" style="margin-top:4vh">
+          <q data-i18n="rec.quote">The only place of its kind in all the capital.</q>
+          <p class="by" data-i18n="rec.by">— The Qianlong Emperor, New Year's Eve 1752</p>
+        </div>
+        <div class="reveal" data-plaque="plaque-art"></div>
+      </div>
+      <div class="col-7">
+        <ol class="timeline">
+          <li class="tl-row reveal"><span class="tl-year">1738</span><span class="tl-body" data-i18n="l.y1738"><b>Wang Ruifu</b> arrives from Shanxi by donkey and opens the "Wang Ji" tavern at Xianyukou, near Qianmen.</span></li>
+          <li class="tl-row reveal"><span class="tl-year">1752</span><span class="tl-body" data-i18n="l.y1752">Qianlong, incognito, proclaims it "the only place in the capital" and gives it a plaque in his own hand: 都一处.</span></li>
+          <li class="tl-row reveal"><span class="tl-year">1956</span><span class="tl-body" data-i18n="l.y1956">Under the public-private partnership, the house moves to larger premises just north of Xianyukou and reopens.</span></li>
+          <li class="tl-row reveal"><span class="tl-year">2008</span><span class="tl-body" data-i18n="l.y2008">Duyichu's shaomai craft is inscribed as National Intangible Cultural Heritage.</span></li>
+        </ol>
+        <div class="gtk reveal" style="margin-top:5vh">
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.imperial">Imperial decree · 1752</div><div class="gtk-v">乾隆御赐</div></div>
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.heritage">National heritage · 2008</div><div class="gtk-v">国家级非遗</div></div>
+          <div class="gtk-item"><div class="gtk-l" data-i18n="cb.brand">Time-honored brand</div><div class="gtk-v">中华老字号</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <!-- floor rail -->
-  <nav class="floors" aria-label="Floors">
-    <button type="button" data-t="0.20"><span>一</span> Ground</button>
-    <button type="button" data-t="0.52"><span>二</span> Rooms</button>
-    <button type="button" data-t="0.82"><span>三</span> Kitchen</button>
-  </nav>
+  <footer class="footer clearafter">
+    <div class="col-4 fcol">
+      <div class="big" data-plaque="plaque-foot">都一处</div>
+      <p style="margin-top:10px" data-i18n="h.visit.brand">The one and only place.</p>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col1">Visit</div>
+      <p><span data-i18n="h.visit.addr1">No. 36 Qianmen Street</span>, <span data-i18n="h.visit.addr2">Dongcheng, Beijing</span></p>
+      <p data-i18n="ct.hours">daily 10:00 – 21:00</p>
+      <a href="tel:+861063012841">+86 10 6301 2841</a>
+      <a href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
+    </div>
+    <div class="col-4 fcol">
+      <div class="fhead" data-i18n="h.visit.col2">Index</div>
+      <a href="/menu.html" data-i18n="nav.menu">Menu</a>
+      <a href="/heritage.html" data-i18n="nav.heritage">Heritage</a>
+      <a href="/tour.html" data-i18n="nav.tour">Tour</a>
+      <a href="/visit.html" data-i18n="nav.contact">Visit Us</a>
+      <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
+    </div>
+    <div class="col-12 legal">
+      <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
+    </div>
+  </footer>
 
-  <a href="/" class="xp-home">← 都一处</a>
-  <div class="scroll-hint" id="scroll-hint" aria-hidden="true">scroll to enter ↓</div>
-
-  <!-- tall spacer drives the scroll → camera path -->
-  <div class="scroll-spacer"></div>
-
-  <noscript><div class="xp-fallback"><h1>都一处 — The House</h1><p>A walk through three floors and three centuries. Enable JavaScript to enter.</p></div></noscript>
-
-  <script type="module" src="/src/experience.js"></script>
+  <script type="module">
+    import { initSite } from '/src/site/site.js';
+    initSite();
+  </script>
 </body>
 </html>
