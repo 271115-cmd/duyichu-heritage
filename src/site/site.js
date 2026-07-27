@@ -377,14 +377,17 @@ function setupSeqPhotos() {
 
 function setupPhotos() {
   // placeholders in DOM order: the 8 filmstrip tiles, then houses, then gifts.
-  document.querySelectorAll('.tile .ph, .ph-sm').forEach((el, i) => {
+  // Scope to #strip so the counter-drift .band tiles (also .tile .ph) don't shift the indices
+  // and steal the house/gift photos.
+  document.querySelectorAll('#strip .ph, .ph-sm').forEach((el, i) => {
     const name = PHOTO_FILES[i];
     if (!name) return;
     const fit = el.dataset.fit || 'cover';   // the plaque is a graphic → contain
     const place = (node) => {
       node.style.cssText =
         `position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};z-index:2`;
-      el.parentNode.insertBefore(node, el.nextSibling);
+      el.appendChild(node);   // INSIDE the positioned placeholder → inset:0 fills the slot,
+                              // not the whole section (.house has no position of its own)
     };
 
     if (/\.(mp4|webm)$/i.test(name)) {
@@ -738,6 +741,12 @@ function startFilmstrip() {
 
 export function initSite() {
   document.documentElement.classList.add('js-ready');
+  // real scrollbar width → --sbw, so the 12-col float grid doesn't overflow its padded
+  // container by the scrollbar width (which wraps Heritage/footer columns on Windows/Linux).
+  const setSBW = () => document.documentElement.style.setProperty('--sbw',
+    (window.innerWidth - document.documentElement.clientWidth) + 'px');
+  setSBW();
+  window.addEventListener('resize', setSBW, { passive: true });
   setupLoader();
   setupPlaque();
   setupPhotos();
@@ -752,9 +761,8 @@ export function initSite() {
     { motion: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' },
     (ctx) => {
       if (ctx.conditions.reduced) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); return; }
-      setupLottie();
-      setupCursor();
-      return setupMotion();
+      try { setupLottie(); setupCursor(); return setupMotion(); }
+      catch (e) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); } // never leave content stuck hidden
     }
   );
 }
