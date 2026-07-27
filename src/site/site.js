@@ -162,7 +162,7 @@ function setupPlaque() {
       img.alt = '都一处 — the plaque named by the Qianlong Emperor';
       img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-hero"
       t.replaceChildren(img);
-      if (t.dataset.plaque === 'plaque-hero') setupPlaqueRipple(img);
+      if (t.dataset.plaque === 'plaque-hero') setupPlaqueHero(img);
     });
     probe.onerror = () => tryNext(i + 1);
     probe.src = `/images/plaque.${exts[i]}`;
@@ -170,13 +170,29 @@ function setupPlaque() {
   tryNext(0);
 }
 
-/* ---- the hero plaque: a slow chromatic RIPPLE under the cursor --------
- * A fluid fault-in-water: the pointer drags a smooth radial displacement wave
- * across the gold mark, and the R/G/B channels smear apart ALONG that wave into
- * banded colour that ripples outward — slow and deliberate, then easing flat
- * when the cursor leaves. Raw WebGL (the plaque image is the texture; no
- * three.js → no bundle cost). Fine-pointer + motion-allowed + WebGL only;
- * otherwise the plain <img> is left untouched. */
+/* The hero plaque tries the REAL 3D metal (three.js + HDRI reflection, lazy-
+ * loaded so only the hero pays). ?env=brown|workshop|studio picks the room the
+ * gold reflects (default: brown = molten gold). If three or WebGL can't run, it
+ * falls back to the lightweight 2D ripple, then to the plain <img>. */
+function setupPlaqueHero(img) {
+  const which = new URLSearchParams(location.search).get('env');
+  import('./plaque3d.js')
+    .then(async (m) => {
+      const cfg = m.ENVS[which] || m.ENVS.brown;
+      const ok = await m.initPlaque3D(img, cfg);
+      if (!ok) setupPlaqueRipple(img);
+    })
+    .catch(() => setupPlaqueRipple(img));
+}
+
+/* ---- the hero plaque: a slow LIQUID flow under the cursor -------------
+ * At rest the mark is solid gold. On hover the whole plaque wakes into a slow,
+ * domain-warped current (buttermax.net's dissolve, translated): a large pixel
+ * grid with wide gaps, the inner 都一处 field a hammered silver melting into
+ * light, the outer frame a bold RGB chromatic split — while the cursor cuts a
+ * hotter channel through it, "a cut through water". Raw WebGL (the plaque image
+ * is the texture; no three.js → no bundle cost). Fine-pointer + motion-allowed +
+ * WebGL only; otherwise the plain <img> is left untouched. */
 function setupPlaqueRipple(img) {
   const box = img.parentElement;
   if (!box) return;
@@ -193,36 +209,75 @@ function setupPlaqueRipple(img) {
 
   const VS = 'attribute vec2 aPos; varying vec2 vUv;'
     + 'void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }';
-  const FS = 'precision highp float;'
-    + 'uniform sampler2D uTex; uniform vec2 uMouse,uRes; uniform float uTime,uHover,uAspect; varying vec2 vUv;'
-    + 'float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }'
-    + 'float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);'
-    + '  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x), f.y); }'
-    + 'float fbm(vec2 p){ float s=0.0,a=0.55; for(int k=0;k<3;k++){ s+=a*vn(p); p=p*2.03+7.1; a*=0.5; } return s; }'
-    + 'void main(){'
-    + '  vec2 uv=vUv; vec2 dm=uv-uMouse; dm.x*=uAspect; float dist=length(dm);'
-    + '  float amt=smoothstep(0.85,0.0,dist)*uHover;'                                  // ripple region ONLY (rest = solid)
-    + '  float t=uTime*0.16; vec2 fp=uv*vec2(3.2*uAspect,3.2); vec2 q=vec2(fbm(fp+t),fbm(fp+vec2(3.1,1.7)-t*0.8)); float flow=fbm(fp+2.6*q-t*0.5); float sheen=fbm(fp*1.7+2.6*q+t*1.5);'      // slow, wide ripple
-    + '  vec2 dir=vec2(0.0);'
-    + '  vec2 disp=((q-0.5)*0.07+dm*0.015)*amt; disp.x/=uAspect;'
-    + '  vec4 solid=texture2D(uTex,uv);'                                              // the plaque at rest
-    + '  float cellPx=uRes.x/22.0; vec2 cUv=vec2(cellPx)/uRes;'                       // LARGE pixels (tune the 34)
-    + '  vec2 cId=floor(uv/cUv); vec2 cCen=(cId+0.5)*cUv; vec2 f=fract(uv/cUv);'
-    + '  float e=0.06;'                                                              // block = central ~66% of cell → gap ~50% of pixel
-    + '  float pix=smoothstep(0.167-e,0.167+e,f.x)*(1.0-smoothstep(0.833-e,0.833+e,f.x))'
-    + '           *smoothstep(0.167-e,0.167+e,f.y)*(1.0-smoothstep(0.833-e,0.833+e,f.y));'
-    + '  vec2 cc=(uv-0.5); cc.x*=uAspect;'
-    + '  float ed=length(cc/vec2(0.46*uAspect,0.34));'                               // inner-field ellipse (the characters)
-    + '  float inner=1.0-smoothstep(0.85,1.15,ed);'                                  // 1 = inner field, 0 = outer frame
-    + '  vec4 pc=texture2D(uTex,cCen+disp);'                                         // one gradient pixel = plaque at the cell centre
-    + '  float lum=dot(pc.rgb,vec3(0.299,0.587,0.114));'
-    + '  float rib=mod(cId.x-cId.y,4.0); float weave=step(rib,1.5); float carbon=smoothstep(0.52,0.78,flow);'            // hammered dapple per pixel
-    + '  vec3 liquid=vec3(0.30+0.62*sheen+0.16*lum)*vec3(0.93,0.96,1.07); vec3 fibre=mix(vec3(0.05,0.055,0.075),vec3(0.30,0.32,0.37),weave)*(0.55+0.9*sheen); vec3 silver=mix(liquid,fibre,carbon);'                        // inner: cool hammered silver
-    + '  vec3 chroma=vec3(texture2D(uTex,cCen+disp*1.0).r, texture2D(uTex,cCen+disp*2.6).g, texture2D(uTex,cCen+disp*4.2).b);'  // outer: RGB split
-    + '  vec3 pixRgb=mix(chroma,silver,inner);'
-    + '  float pixA=pc.a*pix;'
-    + '  gl_FragColor=vec4(mix(solid.rgb,pixRgb,amt), mix(solid.a,pixA,amt));'       // solid outside → gapped pixels inside
-    + '}';
+  // The plaque flows like liquid on hover: the WHOLE mark wakes (a slow domain-warped
+  // current), and the cursor cuts a stronger channel through it — "a cut through water".
+  // A large pixel grid with wide gaps; inner field = hammered silver melting into light
+  // (sometimes resolving to a carbon-fibre weave), outer frame = bold RGB chromatic split.
+  const FS = `precision highp float;
+  uniform sampler2D uTex; uniform vec2 uMouse,uRes; uniform float uTime,uHover,uAspect;
+  varying vec2 vUv;
+  float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
+  float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x), f.y); }
+  float fbm(vec2 p){ float s=0.0,a=0.55; for(int k=0;k<4;k++){ s+=a*vn(p); p=p*2.03+7.1; a*=0.5; } return s; }
+  void main(){
+    vec2 uv=vUv;
+    vec4 solid=texture2D(uTex,uv);                                   // the plaque at rest
+
+    // hover wakes the whole plaque (base); the cursor cuts a hotter channel (wake)
+    vec2 dm=uv-uMouse; dm.x*=uAspect; float d=length(dm);
+    float wake=smoothstep(0.5,0.0,d);                                // 1 at the cursor -> 0 by ~half the plaque
+    float amt=uHover*(0.4+0.6*wake);                                 // calm shimmer everywhere, full liquid at the cut
+
+    // slow, non-repeating current: domain-warped fbm + a horizontal band shear (the liquid "scan")
+    float t=uTime*0.14;
+    vec2 fp=uv*vec2(2.6*uAspect,2.6);
+    vec2 q=vec2(fbm(fp+t), fbm(fp+vec2(5.2,1.3)-t*0.8));
+    vec2 r=vec2(fbm(fp+3.0*q+t*0.5), fbm(fp+3.0*q-t*0.6+vec2(8.3,2.8)));
+    float flow=fbm(fp+4.0*r);
+    float sheen=fbm(fp*1.7+3.0*r+t*1.4);
+    float band=fbm(vec2(uv.y*6.0-t*1.1, t*0.5+r.x));                 // rows glide sideways like a current
+    vec2 disp=vec2((band-0.5)*0.11,0.0)+(q-0.5)*0.05+(r-0.5)*0.03; disp.x/=uAspect;
+    disp+=(uv-uMouse)*wake*0.05*uHover;                             // the cursor pushes the current aside (calm eye at the tip)
+    disp*=amt;
+
+    // LARGE pixel grid — square blocks, wide gaps (block ~66% of the cell)
+    float cols=26.0; float cellPx=uRes.x/cols; vec2 cUv=vec2(cellPx)/uRes;
+    vec2 cId=floor(uv/cUv); vec2 cCen=(cId+0.5)*cUv; vec2 f=fract(uv/cUv);
+    float e=0.05;
+    float pix=smoothstep(0.17-e,0.17+e,f.x)*(1.0-smoothstep(0.83-e,0.83+e,f.x))
+             *smoothstep(0.17-e,0.17+e,f.y)*(1.0-smoothstep(0.83-e,0.83+e,f.y));
+
+    // inner field (the 都一处 characters) vs outer frame
+    vec2 cc=(uv-0.5); cc.x*=uAspect;
+    float inner=1.0-smoothstep(0.85,1.15, length(cc/vec2(0.46*uAspect,0.34)));
+
+    vec2 sCen=cCen+disp;                                             // sample the plaque at the flowed cell centre
+    vec4 pc=texture2D(uTex,sCen);
+    float lum=dot(pc.rgb,vec3(0.299,0.587,0.114));
+
+    // OUTER frame — bold RGB chromatic split, mostly horizontal ghosts, neon-lifted by the current
+    vec2 cd=vec2(band-0.5+(q.x-0.5),0.0); cd.x/=uAspect;
+    float cg=0.012+0.03*wake;
+    vec3 chroma=vec3(texture2D(uTex,sCen-cd*cg*1.7).r,
+                     texture2D(uTex,sCen).g,
+                     texture2D(uTex,sCen+cd*cg*1.7).b);
+    chroma*=(0.85+0.6*flow);
+
+    // INNER field — hammered silver melting into light; sometimes resolving to a carbon-fibre weave
+    float carbon=smoothstep(0.5,0.82,flow);
+    float weave=step(mod(cId.x-cId.y,4.0),1.5);
+    vec3 liquid=vec3(0.34+0.72*sheen+0.18*lum)*vec3(0.92,0.96,1.08);
+    vec3 fibre=mix(vec3(0.05,0.055,0.075),vec3(0.32,0.34,0.40),weave)*(0.5+1.0*sheen);
+    vec3 silver=mix(liquid,fibre,carbon);
+    silver+=vec3(1.0,0.96,0.82)*smoothstep(0.72,1.0,sheen)*amt*0.55;  // bloom: blow out highlights to warm light
+
+    vec3 pixRgb=mix(chroma,silver,inner);
+    float gap=mix(1.0,pix,smoothstep(0.05,0.6,amt));                 // gaps only open where the cut runs hot
+    float pixA=pc.a*gap;
+
+    gl_FragColor=vec4(mix(solid.rgb,pixRgb,amt), mix(solid.a,pixA,amt));  // solid at rest -> flowing gapped pixels on hover
+  }`;
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { return null; } return s; };
@@ -292,7 +347,8 @@ function setupPlaqueRipple(img) {
   const t0 = performance.now();
   const draw = (now) => {
     mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07;   // slower, trailing pointer (calmer)
-    hov += (thov - hov) * 0.04;                           // deliberate ease in / out
+    const hr = thov > hov ? 0.06 : 0.025;                 // wake in deliberately, melt away slower
+    hov += (thov - hov) * hr;
     if (ready) {
       gl.uniform2f(uMouse, mx, my);
       gl.uniform1f(uTime, (now - t0) / 1000);
