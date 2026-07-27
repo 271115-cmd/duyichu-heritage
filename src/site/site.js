@@ -720,6 +720,20 @@ function setupMotion() {
   // reveal anything already above the fold on load
   ScrollTrigger.refresh();
 
+  // Deep links (e.g. /visit.html#reserve) arrive via a native hash-jump that the
+  // batch above doesn't register as a scroll-enter, leaving the target section
+  // stuck at autoAlpha:0. Reveal any .reveal that's on screen, and again after the
+  // hash target is scrolled into place.
+  const revealInView = () => document.querySelectorAll('.reveal').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.98 && r.bottom > 0) gsap.set(el, { autoAlpha: 1, y: 0 });
+  });
+  revealInView();
+  if (location.hash.length > 1) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(() => { target.scrollIntoView(); revealInView(); });
+  }
+
   return () => { stopStrip(); stopBands(); gsap.ticker.remove(raf); lenis.destroy(); };
 }
 
