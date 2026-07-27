@@ -115,11 +115,53 @@
       <div class="menu-col">
         <div class="panel reveal">
           <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
-          <h2 class="section-title" style="margin-bottom:1.6vw" data-i18n="v.book.title">Book a table</h2>
-          <a class="blockbtn" href="tel:+861063012841">+86 10 6301 2841</a>
+          <h2 class="section-title" style="margin-bottom:1.2vw" data-i18n="v.book.title">Book a table</h2>
+
+          <!-- Reservation request — works with no Chinese SIM/app: composes an
+               email or copyable details (no server; the restaurant confirms). -->
+          <form id="reservation-form" class="rform" novalidate>
+            <div class="rform-row">
+              <div class="rfield"><label for="r-name" data-i18n="ct.f.name">Name</label><input id="r-name" name="name" type="text" required placeholder="Your name" data-i18n-ph="ct.f.namePh" autocomplete="name"></div>
+              <div class="rfield"><label for="r-phone" data-i18n="ct.f.phone">Phone / Email</label><input id="r-phone" name="phone" type="text" required placeholder="+86 … / you@email.com" autocomplete="tel"></div>
+            </div>
+            <div class="rform-row">
+              <div class="rfield"><label for="r-date" data-i18n="ct.f.date">Date</label><input id="r-date" name="date" type="date" required></div>
+              <div class="rfield"><label for="r-time" data-i18n="ct.f.time">Time</label><input id="r-time" name="time" type="time" required value="18:00"></div>
+            </div>
+            <div class="rform-row">
+              <div class="rfield"><label for="r-guests" data-i18n="ct.f.guests">Guests</label>
+                <select id="r-guests" name="guests" required>
+                  <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                  <option value="8">8</option><option value="10+">10+</option>
+                </select>
+              </div>
+              <div class="rfield"><label for="r-room" data-i18n="ct.f.room">Seating</label>
+                <select id="r-room" name="room">
+                  <option value="Main hall" data-i18n="ct.room.hall">Main hall</option>
+                  <option value="Private room" data-i18n="ct.room.private">Private room</option>
+                  <option value="Window" data-i18n="ct.room.window">Window</option>
+                </select>
+              </div>
+            </div>
+            <div class="rfield"><label for="r-notes" data-i18n="ct.f.notes">Requests</label><textarea id="r-notes" name="notes" placeholder="Allergies, occasion, preferences…" data-i18n-ph="ct.f.notesPh"></textarea></div>
+            <button class="blockbtn" type="submit" data-i18n="ct.submit">Confirm reservation</button>
+          </form>
+
+          <div class="reserve-confirm" id="r-confirm" role="status" aria-live="polite" hidden>
+            <div class="rc-status"><strong data-i18n="v.book.confirmTitle">Request ready</strong> · <span data-i18n="v.book.status">Awaiting confirmation</span></div>
+            <p class="rc-body" data-i18n="v.book.confirmBody">We will confirm within 2 hours. Send the details by email, or copy them to book through your preferred channel.</p>
+            <pre class="rc-details" id="rc-details"></pre>
+            <div class="rc-actions">
+              <a class="blockbtn" id="rc-email" href="#"><span data-i18n="v.book.sendEmail">Send by email</span></a>
+              <button type="button" class="blockbtn blockbtn--plain" id="rc-copy" data-i18n="v.book.copy">Copy details</button>
+            </div>
+          </div>
+
+          <p class="subnote" style="margin-top:1.4vw" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
+          <a class="blockbtn blockbtn--plain" href="tel:+861063012841">+86 10 6301 2841</a>
           <a class="blockbtn blockbtn--plain" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
           <div class="blockbtn blockbtn--plain">WeChat · duyichu1738</div>
-          <p class="subnote" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
         </div>
       </div>
     </section>

@@ -449,6 +449,48 @@ function setupChrome() {
   }
 }
 
+/* ---- reservation request → email/copy confirmation (no backend) -------- */
+function setupReservation() {
+  const form = document.getElementById('reservation-form');
+  if (!form) return;                       // only present on the Visit page
+  const EMAIL = 'reservations@duyichu.com';
+  const confirmBox = document.getElementById('r-confirm');
+  const details = document.getElementById('rc-details');
+  const emailBtn = document.getElementById('rc-email');
+  const copyBtn = document.getElementById('rc-copy');
+  const tr = (k) => { const r = T[k] || {}; const l = document.documentElement.lang || 'en'; return r[l] != null ? r[l] : (r.en != null ? r.en : k); };
+  let lastText = '';
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const f = new FormData(form);
+    const val = (k) => (f.get(k) || '').toString().trim();
+    const name = val('name'), phone = val('phone'), date = val('date'), time = val('time'),
+          guests = val('guests'), room = val('room'), notes = val('notes');
+    // bilingual, so the house reads it whatever the guest's language
+    lastText = [
+      '都一处 — Reservation Request / 预订申请',
+      `Name 姓名: ${name}`, `Phone/Email 联系方式: ${phone}`,
+      `Date 日期: ${date}`, `Time 时间: ${time}`,
+      `Guests 人数: ${guests}`, `Seating 座位: ${room}`,
+      notes ? `Requests 备注: ${notes}` : null,
+    ].filter(Boolean).join('\n');
+    const subject = encodeURIComponent(`Reservation — ${name} · ${guests} · ${date} ${time}`);
+    if (emailBtn) emailBtn.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(lastText)}`;
+    if (details) details.textContent = lastText;
+    form.hidden = true;
+    if (confirmBox) { confirmBox.hidden = false; confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  });
+
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    const restore = copyBtn.textContent;
+    const done = () => { copyBtn.textContent = tr('v.book.copied'); setTimeout(() => { copyBtn.textContent = restore; }, 1800); };
+    if (navigator.clipboard && lastText) navigator.clipboard.writeText(lastText).then(done).catch(done);
+    else done();
+  });
+}
+
 /* ---- lottie steam over the hero food ---------------------------------- */
 function setupLottie() {
   const el = document.getElementById('hero-steam');
@@ -761,6 +803,7 @@ export function initSite() {
   setupMobileNav();
   setupHouses();
   setupChrome();
+  setupReservation();
 
   const mm = gsap.matchMedia();
   mm.add(

@@ -327,6 +327,29 @@ html { scroll-padding-top: 90px; }
   margin-top: 4px; display: block; }
 .reserve-line .v:hover { color: var(--hot); }
 
+/* --- reservation form (Visit → #reserve; sits on the white .panel) --- */
+.rform { display: grid; gap: 1.1rem; margin: 1.4rem 0; text-align: left; }
+.rform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.rfield { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.rfield label { font-family: var(--display); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--black); }
+.rfield input, .rfield select, .rfield textarea {
+  font: inherit; width: 100%; padding: .7rem .8rem; border: 2px solid var(--black);
+  background: #fff; color: var(--black); border-radius: 0; }
+.rfield input:focus-visible, .rfield select:focus-visible, .rfield textarea:focus-visible {
+  outline: 3px solid var(--hot); outline-offset: 1px; }
+.rfield textarea { resize: vertical; min-height: 82px; }
+.rform > .blockbtn { margin-top: .3rem; }
+.field-err { display: block; margin-top: .3rem; font-size: .72rem; font-weight: 700; color: #b00020; }
+.field-err:empty { display: none; }
+/* confirmation — no email client needed (copy or mailto) */
+.reserve-confirm { border: 2px solid var(--black); padding: 1.2rem 1.3rem; margin: 1.2rem 0; text-align: left; }
+.rc-status { font-family: var(--display); font-weight: 700; font-size: .92rem; }
+.rc-body { font-size: .86rem; line-height: 1.55; color: var(--dim); margin: .6rem 0; }
+.rc-details { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; background: rgba(0,0,0,.05); padding: .8rem; margin: .6rem 0; overflow-x: auto; }
+.rc-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+.rc-actions .blockbtn { width: auto; flex: 1 1 auto; }
+@media (max-width: 640px) { .rform-row { grid-template-columns: 1fr; } }
+
 /* =========================================================================
    TIMELINE
    ========================================================================= */
