@@ -24,13 +24,16 @@ const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').repla
 const YEAR = new Date().getFullYear();
 const fillTokens = (s) => (s.indexOf('{') === -1 ? s : s.replace(/\{YEARS\}/g, YEAR - FOUNDED).replace(/\{NOW\}/g, YEAR));
 
-// the five entry pages; `seg` is the path after the language prefix
+// the entry pages; `seg` is the path after the language prefix. `src` (when set)
+// is the file to READ from — it can differ from the output `file` (the home is
+// built from the redesigned experience-v4.html but served at index.html).
 const PAGES = [
-  { file: 'index.html', seg: '', desc: 'meta.home' },
+  { src: 'experience-v4.html', file: 'index.html', seg: '', desc: 'meta.home' },
   { file: 'heritage.html', seg: 'heritage.html', desc: 'meta.heritage' },
   { file: 'menu.html', seg: 'menu.html', desc: 'meta.menu' },
-  { file: 'gifts.html', seg: 'gifts.html', desc: 'meta.gifts' },
-  { file: 'contact.html', seg: 'contact.html', desc: 'meta.contact' },
+  { file: 'visit.html', seg: 'visit.html', desc: 'meta.contact' },
+  { file: 'tour.html', seg: 'tour.html' },
+  { file: 'shop.html', seg: 'shop.html', desc: 'meta.gifts' },
 ];
 const SEGS = PAGES.map((p) => p.seg);
 
@@ -40,7 +43,7 @@ const htmlLangAttr = (lang) => (lang === 'zh' ? 'zh-CN' : lang);
 // rewrite an internal page link to stay inside the chosen language
 function rewriteHref(href, lang) {
   if (lang === 'en') return href;
-  if (href === '/') return '/' + lang + '/';
+  if (href === '/' || href === '/experience-v4.html') return '/' + lang + '/'; // home (both aliases) → in-language root
   for (const seg of SEGS) {
     if (!seg) continue;
     if (href === '/' + seg || href.startsWith('/' + seg + '#') || href.startsWith('/' + seg + '?')) {
@@ -52,9 +55,10 @@ function rewriteHref(href, lang) {
 
 let written = 0;
 for (const page of PAGES) {
-  const srcPath = 'dist/' + page.file;
-  if (!existsSync(srcPath)) { console.warn('[prerender] missing', srcPath); continue; }
-  const original = readFileSync(srcPath, 'utf8');
+  const readPath = 'dist/' + (page.src || page.file); // source to translate from
+  const outPath = 'dist/' + page.file;                // English output path (may differ, e.g. experience-v4 → index.html)
+  if (!existsSync(readPath)) { console.warn('[prerender] missing', readPath); continue; }
+  const original = readFileSync(readPath, 'utf8');
   const m = original.match(/^\s*<!doctype html>/i);
   const doctype = m ? m[0].trim() + '\n' : '<!doctype html>\n';
 
@@ -109,7 +113,7 @@ for (const page of PAGES) {
 
     const out = doctype + root.toString();
     if (lang === 'en') {
-      writeFileSync(srcPath, out);                       // overwrite root page (adds hreflang/canonical)
+      writeFileSync(outPath, out);                       // write/overwrite the English output (adds hreflang/canonical)
     } else {
       mkdirSync('dist/' + lang, { recursive: true });
       writeFileSync('dist/' + lang + '/' + page.file, out);
