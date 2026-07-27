@@ -187,6 +187,21 @@ html { scroll-padding-top: 90px; }
   color: var(--hot); margin-top: 14px; }
 .mosaic-cta { position: absolute; z-index: 6; left: 0; right: 0; bottom: 7vh; text-align: center; }
 .mosaic-cta .btn { margin: 0 5px; pointer-events: auto; vertical-align: top; }
+/* Short heroes (≤ ~820px tall — 1366×768 laptops, landscape tablets): the plaque is
+   dead-centred while the CTA is pinned near the bottom, so on a short viewport the two
+   close in and overlap the tagline. Compress the stack — cap the plaque by height,
+   tighten the eyebrow, let the CTA ride lower — so it always clears. Tall screens
+   (≥820px) keep the approved composition untouched. */
+@media (max-height: 820px) {
+  .mosaic-mark .plaque-hero { width: min(46vw, 600px); }
+  .mosaic-mark .sub { margin-top: 9px; }
+  .mosaic-cta { bottom: 6vh; }
+}
+@media (max-height: 660px) {
+  .mosaic-mark .plaque-hero { width: min(40vw, 420px); }
+  .mosaic-mark .sub { margin-top: 6px; }
+  .mosaic-cta { bottom: 5vh; }
+}
 
 /* =========================================================================
    THE POSTER COMPONENTS
