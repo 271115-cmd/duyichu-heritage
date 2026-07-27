@@ -81,6 +81,8 @@ export const T = {
   'h.cred.tag':   { zh:`实至名归`, ja:`積み重ねた信頼`, ko:`쌓아온 신뢰`, fr:`Mérité, non revendiqué`, de:`Verdient, nicht behauptet`, es:`Merecido, no proclamado`, ru:`Заслужено, не заявлено` },
   'h.cred.title': { zh:`三个世纪的<br><em>声誉</em>`, ja:`三世紀の<br><em>信用</em>`, ko:`세 세기의<br><em>명성</em>`, fr:`Trois siècles<br>de <em>renom</em>`, de:`Drei Jahrhunderte<br><em>Ansehen</em>`, es:`Tres siglos<br>de <em>prestigio</em>`, ru:`Три века<br><em>репутации</em>` },
   'cb.founded':  { zh:`始创`, ja:`創業`, ko:`창업`, fr:`Fondé`, de:`Gegründet`, es:`Fundado`, ru:`Основан` },
+  'cb.steps':    { en:`Steps`, zh:`工序`, ja:`工程`, ko:`공정`, fr:`Étapes`, de:`Schritte`, es:`Pasos`, ru:`Этапы` },
+  'cb.houses':   { en:`Houses · Beijing`, zh:`门店 · 北京`, ja:`店舗 · 北京`, ko:`매장 · 베이징`, fr:`Maisons · Pékin`, de:`Häuser · Peking`, es:`Casas · Pekín`, ru:`Дома · Пекин` },
   'cb.imperial': { zh:`乾隆御赐 · 1752`, ja:`乾隆帝より命名 · 1752`, ko:`건륭제 명명 · 1752`, fr:`Décret impérial · 1752`, de:`Kaiserlicher Erlass · 1752`, es:`Decreto imperial · 1752`, ru:`Императорский указ · 1752` },
   'cb.heritage': { zh:`国家级非物质文化遗产`, ja:`国家級無形文化遺産`, ko:`국가급 무형문화유산`, fr:`Patrimoine national`, de:`Nationales Kulturerbe`, es:`Patrimonio nacional`, ru:`Нац. наследие` },
   'cb.brand':    { zh:`中华老字号`, ja:`中華の老舗`, ko:`중화 노포`, fr:`Marque historique`, de:`Traditionsmarke`, es:`Marca histórica`, ru:`Историческая марка` },
@@ -236,6 +238,7 @@ export const T = {
   'ct.prepared': { en:`Request prepared`, zh:`请求已生成`, ja:`リクエストを作成しました`, ko:`요청이 준비됨`, fr:`Demande préparée`, de:`Anfrage vorbereitet`, es:`Solicitud preparada`, ru:`Запрос готов` },
 
   // ── visit logistics (tourist-friendly: works with no Chinese SIM / WeChat) ──
+  'v.book.title':     { en:`Book a table`, zh:`预订餐位`, ja:`テーブルを予約`, ko:`테이블 예약`, fr:`Réserver une table`, de:`Einen Tisch reservieren`, es:`Reservar una mesa`, ru:`Забронировать столик` },
   'v.book.online':    { zh:`在线预订`, ja:`オンライン予約`, ko:`온라인 예약`, fr:`Réserver en ligne`, de:`Online reservieren`, es:`Reservar en línea`, ru:`Забронировать онлайн` },
   'v.book.onlineSub': { zh:`安全预订 · 支持国际信用卡`, ja:`安全な予約 · 海外カード対応`, ko:`안전한 예약 · 해외 카드 가능`, fr:`Paiement sécurisé · cartes internationales acceptées`, de:`Sichere Buchung · internationale Karten`, es:`Reserva segura · se aceptan tarjetas internacionales`, ru:`Безопасное бронирование · принимаются зарубежные карты` },
   'v.book.or':        { zh:`或在下方申请餐位——我们将在 2 小时内回复`, ja:`または下記からお席をリクエスト — 2時間以内にご返信します`, ko:`또는 아래에서 예약을 요청하세요 — 2시간 이내에 답변드립니다`, fr:`ou demandez une table ci-dessous — réponse sous 2 heures`, de:`oder unten einen Tisch anfragen — Antwort innerhalb von 2 Stunden`, es:`o solicite una mesa abajo — respondemos en 2 horas`, ru:`или оставьте заявку ниже — ответим в течение 2 часов` },

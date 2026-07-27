@@ -70,6 +70,11 @@ function setupLanguage() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   let start = 'en';
   try { start = localStorage.getItem('duyichu_lang') || 'en'; } catch (e) { /* ignore */ }
+  // A prerendered localized page (/zh/, /ja/, …) declares its language on
+  // <html data-prelang>; honour it so first-time visitors landing there aren't
+  // flipped to English by the localStorage/'en' default above.
+  const pre = document.documentElement.dataset.prelang;
+  if (pre && pre !== 'en' && LANGS.some((l) => l.code === pre)) start = pre;
   if (!LANGS.some((l) => l.code === start)) start = 'en';
   applyLang(start);
 }
@@ -436,7 +441,8 @@ function setupChrome() {
     const original = copyBtn.textContent;
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(addr.textContent.trim()).then(() => {
-        copyBtn.textContent = 'Copied ✓';
+        const cl = document.documentElement.lang || 'en';
+        copyBtn.textContent = (T['v.taxi.copied'] && (T['v.taxi.copied'][cl] || T['v.taxi.copied'].en)) || 'Copied ✓';
         setTimeout(() => { copyBtn.textContent = original; }, 1800);
       }).catch(() => {});
     });
