@@ -44,6 +44,11 @@ function applyLang(lang) {
   });
   attr('[data-i18n-aria]', 'i18nAria', 'aria-label');
   attr('[data-i18n-alt]', 'i18nAlt', 'alt');
+  // per-nationality visibility: hide items not relevant to the active language
+  // (e.g. the visa note is hidden for domestic zh). data-hide-lang="zh,ja" → hide for those.
+  document.querySelectorAll('[data-hide-lang]').forEach((el) => {
+    el.hidden = el.dataset.hideLang.split(',').map((s) => s.trim()).includes(lang);
+  });
   document.documentElement.lang = lang;
   try { localStorage.setItem('duyichu_lang', lang); } catch (e) { /* private mode */ }
   const label = document.getElementById('lang-label');
