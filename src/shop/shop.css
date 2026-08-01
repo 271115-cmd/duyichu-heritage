@@ -221,6 +221,27 @@
 .confirm-wechat-id { font-family: var(--sans); font-size: 13px; letter-spacing: .08em;
   color: rgba(0,0,0,.65); margin-top: 8px; }
 
+/* gift options (in the bag) + gift summary (in the confirm view) */
+.cart-gift { margin: 4px 0 16px; }
+.cart-gift-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; letter-spacing: .03em; color: var(--ink); }
+.cart-gift-toggle input { width: 16px; height: 16px; accent-color: var(--hot); cursor: pointer; }
+.cart-gift-fields { margin-top: 12px; display: grid; gap: 12px; }
+.cart-gift-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cart-gift-field { display: flex; flex-direction: column; gap: 4px; }
+.cart-gift-field label { font-family: var(--sans); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(0,0,0,.55); }
+.cart-gift-field input, .cart-gift-field textarea { font-family: var(--sans); font-size: 14px;
+  padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); color: var(--ink); }
+.cart-gift-field input:focus, .cart-gift-field textarea:focus { outline: none; border-color: var(--hot); }
+.cart-gift-field textarea { resize: vertical; min-height: 62px; }
+.confirm-gift { margin-top: 18px; padding: 14px 16px; background: var(--paper-2); border-radius: 10px;
+  font-family: var(--sans); font-size: 13px; line-height: 1.5; }
+.confirm-gift-h { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--hot); margin-bottom: 6px; }
+.confirm-gift-line { color: rgba(0,0,0,.75); }
+.confirm-gift-msg { margin-top: 6px; font-style: italic; color: rgba(0,0,0,.7); }
+@media (max-width: 480px) { .cart-gift-row { grid-template-columns: 1fr; } }
+
 /* ---- one breakpoint, like the rest of the site ------------------------- */
 @media (max-width: 860px) {
   .shop-grid { grid-template-columns: 1fr; }

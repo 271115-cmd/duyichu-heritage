@@ -39,6 +39,15 @@ export const UI = {
   'co.wechat':    { en: 'WeChat · duyichu1738', zh: '微信 · duyichu1738' },
   'co.close':     { en: 'Back to bag',        zh: '返回购物袋' },
 
+  'gift.toggle':  { en: 'This is a gift 🎁',  zh: '作为礼物赠送 🎁' },
+  'gift.to':      { en: 'To',                 zh: '赠予' },
+  'gift.toPh':    { en: "Recipient's name",   zh: '收礼人姓名' },
+  'gift.from':    { en: 'From',               zh: '赠自' },
+  'gift.fromPh':  { en: 'Your name',          zh: '您的姓名' },
+  'gift.msg':     { en: 'Gift message',       zh: '赠言' },
+  'gift.msgPh':   { en: 'A note for the recipient…', zh: '写给收礼人的话…' },
+  'gift.label':   { en: 'Gift',               zh: '礼物' },
+
   'trust.since':  { en: 'Since 1738',         zh: '始于 1738' },
   'trust.ich':    { en: 'National Intangible Cultural Heritage', zh: '国家级非物质文化遗产' },
   'trust.delivery':{ en: 'Beijing cold-chain delivery', zh: '北京冷链配送' },

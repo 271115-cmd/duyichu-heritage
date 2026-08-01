@@ -49,6 +49,8 @@ export const cart = {
     persist();
   },
   subscribe(fn) { subs.add(fn); fn(state); return () => subs.delete(fn); },
+  gift() { return (state.gift = state.gift || { on: false, to: '', from: '', msg: '' }); },
+  saveGift() { persist(); },   // gift fields update state live; call this to persist + re-render
 };
 
 /* ---- the drawer + the header badge ------------------------------------- */
@@ -108,8 +110,9 @@ export function mountCart() {
       const sub = el('div', 'cart-subtotal');
       sub.append(txt('span', '', tr('cart.subtotal')), txt('span', 'cart-sub-val', yuan(cart.subtotal())));
       foot.append(sub, txt('p', 'cart-note', tr('cart.note')));
+      foot.append(giftSection());
       const co = el('button', 'blockbtn-hot'); co.type = 'button'; co.textContent = tr('cart.checkout');
-      co.addEventListener('click', () => { mode = 'confirm'; render(); });
+      co.addEventListener('click', () => { mode = 'confirm'; cart.saveGift(); });
       foot.append(co);
       drawer.append(foot);
     }
@@ -139,6 +142,33 @@ export function mountCart() {
     return row;
   }
 
+  function giftSection() {
+    const g = cart.gift();
+    const wrap = el('div', 'cart-gift');
+    const tog = el('label', 'cart-gift-toggle');
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!g.on;
+    cb.addEventListener('change', () => { g.on = cb.checked; cart.saveGift(); });   // re-render to reveal/hide
+    tog.append(cb, txt('span', 'cart-gift-tog-l', tr('gift.toggle')));
+    wrap.append(tog);
+    if (g.on) {
+      const field = (labelKey, phKey, prop, tag) => {
+        const f = el('div', 'cart-gift-field');
+        f.append(txt('label', '', tr(labelKey)));
+        const inp = el(tag || 'input');
+        if ((tag || 'input') === 'input') inp.type = 'text';
+        inp.placeholder = tr(phKey); inp.value = g[prop] || '';
+        inp.addEventListener('input', () => { g[prop] = inp.value; });   // live to state; persisted on checkout
+        f.append(inp); return f;
+      };
+      const row = el('div', 'cart-gift-row');
+      row.append(field('gift.to', 'gift.toPh', 'to'), field('gift.from', 'gift.fromPh', 'from'));
+      const fields = el('div', 'cart-gift-fields');
+      fields.append(row, field('gift.msg', 'gift.msgPh', 'msg', 'textarea'));
+      wrap.append(fields);
+    }
+    return wrap;
+  }
+
   function renderConfirm() {
     drawer.textContent = '';
     drawer.append(head(tr('co.title'), close));
@@ -154,6 +184,15 @@ export function mountCart() {
     const sub = el('div', 'cart-subtotal cart-subtotal--confirm');
     sub.append(txt('span', '', tr('cart.subtotal')), txt('span', 'cart-sub-val', yuan(cart.subtotal())));
     body.append(sub, txt('p', 'cart-note', tr('co.note')));
+    const g = cart.gift();
+    if (g.on && (g.to || g.from || g.msg)) {
+      const gb = el('div', 'confirm-gift');
+      gb.append(txt('div', 'confirm-gift-h', tr('gift.label') + ' 🎁'));
+      if (g.to)   gb.append(txt('div', 'confirm-gift-line', tr('gift.to') + ': ' + g.to));
+      if (g.from) gb.append(txt('div', 'confirm-gift-line', tr('gift.from') + ': ' + g.from));
+      if (g.msg)  gb.append(txt('div', 'confirm-gift-msg', '“' + g.msg + '”'));
+      body.append(gb);
+    }
     const wq = el('div', 'confirm-wechat');
     const qr = new Image(); qr.src = '/wechat-qr.svg'; qr.alt = ''; qr.className = 'confirm-qr'; qr.onerror = () => qr.remove();
     wq.append(qr, txt('div', 'confirm-wechat-id', tr('co.wechat')));
