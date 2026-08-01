@@ -73,11 +73,16 @@ function setupLanguage() {
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { applyLang(b.dataset.lang); close(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  let start = 'en';
-  try { start = localStorage.getItem('duyichu_lang') || 'en'; } catch (e) { /* ignore */ }
+  let start = '';
+  try { start = localStorage.getItem('duyichu_lang') || ''; } catch (e) { /* ignore */ }
+  // No stored choice → follow the browser's language, so a Chinese (or Japanese,
+  // French …) visitor lands in their own language instead of English.
+  if (!start) {
+    const navs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (const l of navs) { const code = String(l).toLowerCase().split('-')[0]; if (LANGS.some((x) => x.code === code)) { start = code; break; } }
+  }
   // A prerendered localized page (/zh/, /ja/, …) declares its language on
-  // <html data-prelang>; honour it so first-time visitors landing there aren't
-  // flipped to English by the localStorage/'en' default above.
+  // <html data-prelang>; honour it so a visitor landing there sees that language.
   const pre = document.documentElement.dataset.prelang;
   if (pre && pre !== 'en' && LANGS.some((l) => l.code === pre)) start = pre;
   if (!LANGS.some((l) => l.code === start)) start = 'en';

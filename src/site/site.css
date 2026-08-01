@@ -48,8 +48,8 @@
   /* display = condensed/compressed bold (the reference's faces are
      commercially licensed; this stack matches their character) */
   --display: 'Haettenschweiler', 'Arial Narrow', 'Helvetica Neue', Impact, sans-serif;
-  --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;
-  --song: 'Songti SC', 'STSong', 'Songti TC', serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --song: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', 'Songti TC', serif;
 }
 
 * { box-sizing: border-box; }
