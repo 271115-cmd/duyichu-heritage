@@ -38,3 +38,5 @@ _swatch-*.html
 walk-verify.html
 refs/
 .env*
+.ossvenv/
+.oss-duyichu.env
