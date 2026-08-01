@@ -318,6 +318,18 @@ html { scroll-padding-top: 90px; }
 
 .gtk { display: flex; flex-wrap: wrap; gap: 26px; }
 .gtk-item { flex: 1 1 210px; }
+
+/* faq accordion (Visit #faq — sits on the dark .inv section) */
+.faq-list { max-width: 820px; margin-top: 3vh; }
+.faq-item { border-top: 1px solid rgba(255,255,255,.15); }
+.faq-item:last-child { border-bottom: 1px solid rgba(255,255,255,.15); }
+.faq-item summary { list-style: none; cursor: pointer; position: relative; padding: 20px 42px 20px 0;
+  font-family: var(--display); font-size: clamp(15px, 1.5vw, 19px); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; position: absolute; right: 6px; top: 18px; font-size: 22px;
+  line-height: 1; color: var(--hot); }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { color: rgba(255,255,255,.72); line-height: 1.7; font-size: 14px; margin: 0 0 22px; max-width: 66ch; }
 .gtk-l { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); }
 .gtk-v { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 7px; }
 .gtk-src { display: inline-block; margin-top: 8px; color: var(--hot); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
