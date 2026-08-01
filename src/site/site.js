@@ -142,8 +142,8 @@ const PHOTO_FILES = [
   // Base names only — the extension doesn't matter (see EXTS). Slots 3 and 7
   // are video. Anything missing simply keeps its labelled placeholder.
   // 1–8 · the home filmstrip
-  'mosaic-steamer', 'mosaic-room', 'mosaic-steam.mp4', 'mosaic-folding',
-  'mosaic-closeup', 'plaque', 'mosaic-hands.mp4', 'mosaic-craft',
+  'mosaic-steamer', 'mosaic-room', 'mosaic-steam', 'mosaic-folding',
+  'mosaic-closeup', 'plaque', 'mosaic-hands', 'mosaic-craft',
   // 9–11 · the three houses
   'house-qianmen', 'house-yongdingmen', 'house-fangzhuang',
   // 12–15 · the gifts

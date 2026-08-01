@@ -21,3 +21,9 @@ while any remain public, keep the attribution below (CC-BY / CC-BY-SA require it
     https://commons.wikimedia.org/wiki/File%3A%E6%B0%B8%E5%AE%9A%E9%97%A8_-_Yongding_Gate_-_2012.05_-_panoramio.jpg
 - images/house-fangzhuang — "BJ 北京 Tour Beijing 嵗吉府餐廳 restaurant Chinese interior Ceiling Lamp Lantern Aug-2010.JPG" · Borra Jiangs · CC BY-SA 3.0  (Beijing restaurant interior)
     https://commons.wikimedia.org/wiki/File%3ABJ_%E5%8C%97%E4%BA%AC_Tour_Beijing_%E5%B5%97%E5%90%89%E5%BA%9C%E9%A4%90%E5%BB%B3_restaurant_Chinese_interior_Ceiling_Lamp_Lantern_Aug-2010.JPG
+
+# home-hero filmstrip tiles (were video placeholders)
+- images/mosaic-steam — "Dim Sum Steam Baskets by tracyhunter in HK.jpg" · tracyhunter · CC BY 2.0
+    https://commons.wikimedia.org/wiki/File:Dim_Sum_Steam_Baskets_by_tracyhunter_in_HK.jpg
+- images/mosaic-hands — "Mama Yali's Dumpling Kitchen - December 2023 - Sarah Stierch 02.jpg" · Sarah Stierch · CC BY 4.0
+    https://commons.wikimedia.org/wiki/File:Mama_Yali%27s_Dumpling_Kitchen_-_December_2023_-_Sarah_Stierch_02.jpg
