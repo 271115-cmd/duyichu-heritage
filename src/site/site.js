@@ -733,11 +733,22 @@ function setupMotion() {
     const r = el.getBoundingClientRect();
     if (r.top < window.innerHeight * 0.98 && r.bottom > 0) gsap.set(el, { autoAlpha: 1, y: 0 });
   });
+  // A deep-linked section (#faq, #reserve …) is always shown in full — the smooth
+  // scroll to it can outrun the in-view check above, so reveal its own .reveal
+  // descendants outright, on load and on every hashchange.
+  const revealSection = (id) => {
+    const t = id && document.getElementById(id);
+    if (!t) return;
+    if (t.classList.contains('reveal')) gsap.set(t, { autoAlpha: 1, y: 0 });
+    t.querySelectorAll('.reveal').forEach((el) => gsap.set(el, { autoAlpha: 1, y: 0 }));
+  };
   revealInView();
   if (location.hash.length > 1) {
+    revealSection(location.hash.slice(1));
     const target = document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(() => { target.scrollIntoView(); revealInView(); });
   }
+  window.addEventListener('hashchange', () => revealSection(location.hash.slice(1)));
 
   return () => { stopStrip(); stopBands(); gsap.ticker.remove(raf); lenis.destroy(); };
 }
