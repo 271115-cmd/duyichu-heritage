@@ -390,7 +390,7 @@ function setupPhotos() {
   // Scope to #strip so the counter-drift .band tiles (also .tile .ph) don't shift the indices
   // and steal the house/gift photos.
   document.querySelectorAll('#strip .ph, .ph-sm').forEach((el, i) => {
-    const name = PHOTO_FILES[i];
+    const name = el.dataset.photo || PHOTO_FILES[i];   // explicit data-photo wins (robust off-home, e.g. Visit)
     if (!name) return;
     const fit = el.dataset.fit || 'cover';   // the plaque is a graphic → contain
     const place = (node) => {
