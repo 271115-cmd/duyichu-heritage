@@ -1,0 +1,22 @@
+# Security headers for every response (Cloudflare Pages honours this file).
+# Kept to the safe, non-breaking set. A Content-Security-Policy is intentionally
+# NOT set here yet: the site uses inline module scripts, inline styles, WebGL, wasm
+# (draco) and workers, so a CSP must be rolled out in report-only mode and tuned
+# first or it will break the 3D / motion. See the security notes.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Hashed build assets never change under their name — cache them hard so repeat
+# visits and traffic spikes are served from cache (browser + Cloudflare edge).
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The account API: never cache, never index.
+/api/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex

@@ -21,7 +21,8 @@ This is a fresh copy of the deployed original, taken forward in two ways:
 
 Vanilla **Vite** + **three.js**, no framework. Multilingual (8 languages) via a build-time prerender
 (`scripts/prerender-i18n.mjs`) that emits per-language pages plus canonical/hreflang and a sitemap.
-Deployed as a **static Cloudflare Worker** (`wrangler.jsonc` → `./dist`).
+Deployed to **Cloudflare Pages** (project `duyichu-v3`, `wrangler.jsonc` → `./dist`) with **Pages Functions**
+(`functions/api/auth/*`, the account backend) and a **D1** database (`db/`). See `HANDOFF.md` for the deploy recipe.
 
 ```bash
 npm install
@@ -29,7 +30,7 @@ npm run dev      # local dev server
 npm run build    # production build → dist/
 ```
 
-### Build variables (set in the Cloudflare Worker → Settings → Build)
+### Build variables
 
 | Variable | Purpose |
 |---|---|
@@ -41,4 +42,4 @@ npm run build    # production build → dist/
 
 ## Pages
 
-`/` home · `/heritage` the 1738 story · `/menu` · `/gifts` · `/contact` visit & map · `/scene` the 3D tour
+`/` home · `/heritage` · `/shaomai` · `/process` · `/master` · `/menu` · `/visit` · `/reserve` · `/shop` · `/tour` · `/archives` · `/account` · legal pages · 8 languages under `/<lang>/`

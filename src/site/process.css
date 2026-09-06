@@ -1,0 +1,196 @@
+/* ============================================================================
+   process.css — 《手工》 The Process
+   The making of one shaomai as a cinematic descent: six full-bleed "moves,"
+   each a photographed beat with a chapter number, the Chinese term, and the
+   technique traced to its origin. Dark lacquer ground, one warm gold + one
+   vermilion accent, generous negative space — the film to the Craft study's
+   paper. Loads on top of site.css; adds only .pr-* rules, overrides nothing.
+   ============================================================================ */
+
+:root{
+  --pr-gold:  #d9b36a;                 /* the chapter-number gilt */
+  --pr-ground:#0b0906;                 /* deep warm lacquer */
+}
+
+.pr-page{ background:var(--pr-ground); }
+.pr-main{ background:var(--pr-ground); color:var(--fg-inv); position:relative; }
+.pr-page ::selection{ background:var(--hot); color:#fff; }
+
+/* ── the descent rail: a hairline down the left edge that fills as you scroll ── */
+.pr-rail{ position:fixed; left:0; top:0; bottom:0; width:2px; z-index:120;
+  background:rgba(255,255,255,.08); pointer-events:none; }
+.pr-rail-fill{ display:block; position:absolute; inset:0; transform-origin:top;
+  transform:scaleY(0); background:linear-gradient(var(--pr-gold), var(--hot)); transition:transform .15s linear; }
+
+/* ══════════ OVERTURE ══════════ */
+.pr-hero{ position:relative; min-height:100svh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; overflow:hidden;
+  padding:12vh clamp(20px,6vw,40px) 14vh;
+  background:radial-gradient(130% 90% at 50% 30%, #221812 0%, #120c08 52%, var(--pr-ground) 100%); }
+/* the hand-held hero photo, full-bleed behind the title */
+.pr-hero-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  object-position:50% 38%; z-index:0; }
+.pr-hero-scrim{ position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(rgba(11,9,6,.20), rgba(11,9,6,.20)),
+    radial-gradient(78% 52% at 50% 44%, rgba(11,9,6,.52) 0%, rgba(11,9,6,.78) 62%, var(--pr-ground) 100%),
+    linear-gradient(0deg, var(--pr-ground) 1%, transparent 30%); }
+.pr-hero-steam{ position:absolute; inset:0; pointer-events:none; opacity:.5; z-index:0;
+  background:radial-gradient(50% 40% at 50% 82%, rgba(255,178,88,.14), transparent 70%); mix-blend-mode:screen; }
+.pr-hero-inner{ position:relative; z-index:1; width:min(60rem,92vw); }
+.pr-eyebrow{ font-family:var(--sans); font-size:12px; letter-spacing:.34em; text-transform:uppercase;
+  color:#ff8a4d; margin:0 0 3.4vh; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 1px 16px rgba(0,0,0,.9); }
+.pr-mark{ margin:0; line-height:.92; }
+.pr-mark-cn{ display:block; font-family:var(--song); font-weight:600; letter-spacing:.08em;
+  font-size:clamp(4.6rem,17vw,13rem); color:#f4ead5;
+  text-shadow:0 2px 60px rgba(0,0,0,.6), 0 1px 18px rgba(0,0,0,.7); }
+.pr-mark-en{ display:block; font-family:var(--sans); font-weight:400; letter-spacing:.44em; text-transform:uppercase;
+  font-size:clamp(13px,1.7vw,20px); color:var(--dim-inv); margin-top:3vh; }
+.pr-lede{ font-family:var(--sans); font-size:clamp(15px,1.35vw,18px); line-height:1.75; color:var(--dim-inv);
+  max-width:52ch; margin:6vh auto 0; }
+.pr-lede b{ color:#f4ead5; font-weight:500; }
+.pr-cue{ position:absolute; left:0; right:0; bottom:4.4vh; z-index:1; text-align:center; pointer-events:none; }
+.pr-cue span{ display:block; font-family:var(--sans); font-size:11px; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--faint-inv); margin-bottom:1.2vh; }
+.pr-cue i{ display:inline-block; width:1px; height:44px; background:linear-gradient(var(--pr-gold), transparent);
+  animation:pr-drip 2.4s ease-in-out infinite; }
+@keyframes pr-drip{ 0%,100%{ transform:scaleY(.5); opacity:.4; transform-origin:top; } 50%{ transform:scaleY(1); opacity:1; transform-origin:top; } }
+
+/* ══════════ A MOVE — a full-bleed photographed beat ══════════ */
+.pr-beat{ position:relative; min-height:100svh; overflow:hidden; display:flex; }
+.pr-beat-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;
+  transform:scale(1.06); }                 /* a hair of overscan; parallax-safe */
+.pr-img-pixel{ image-rendering:pixelated; image-rendering:crisp-edges; }
+.pr-beat-scrim{ position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg, rgba(8,6,4,.92) 0%, rgba(8,6,4,.66) 32%, rgba(8,6,4,.12) 62%, transparent 82%); }
+/* the dark side of the scrim follows the TEXT side (pr-right → dark on the right).
+   NB: keyed off the text-align class, not :nth-child — the hero is child 1, so an
+   nth-child parity here lands every beat's dark gradient on the wrong side. */
+.pr-beat:has(.pr-right) .pr-beat-scrim{
+  background:linear-gradient(270deg, rgba(8,6,4,.92) 0%, rgba(8,6,4,.66) 32%, rgba(8,6,4,.12) 62%, transparent 82%); }
+.pr-beat-scrim::after{ content:""; position:absolute; inset:0;
+  background:linear-gradient(0deg, rgba(8,6,4,.5), transparent 34%); }
+
+.pr-beat-text{ position:relative; z-index:2; align-self:center; width:min(46ch,86vw);
+  padding:clamp(60px,9vh,110px) clamp(24px,7vw,90px); }
+.pr-left{ margin-right:auto; text-align:left; }
+.pr-right{ margin-left:auto; text-align:right; }
+.pr-center{ margin:0 auto; text-align:center; width:min(66rem,92vw); }
+
+.pr-no{ display:block; font-family:var(--display); font-size:clamp(3rem,7vw,6.4rem); line-height:.9;
+  color:transparent; -webkit-text-stroke:1px rgba(217,179,106,.72); letter-spacing:.02em; margin-bottom:1.4vh;
+  filter:drop-shadow(0 2px 12px rgba(0,0,0,.55)); }   /* shadow via filter — text-shadow won't cast off a transparent fill */
+.pr-cn{ font-family:var(--song); font-weight:600; letter-spacing:.05em; margin:0;
+  font-size:clamp(2.8rem,6.4vw,5rem); color:#f4ead5; line-height:1; text-shadow:0 2px 40px rgba(0,0,0,.6); }
+.pr-en{ font-family:var(--sans); font-size:clamp(12px,1.25vw,15px); letter-spacing:.32em; text-transform:uppercase;
+  color:var(--hot); margin:1.8vh 0 0; }
+.pr-tech{ font-family:var(--sans); font-size:clamp(15px,1.35vw,18px); line-height:1.72; color:#e9e2d5;
+  margin:3.2vh 0 0; }
+.pr-tech b{ color:#fff; font-weight:600; }
+.pr-origin{ font-family:var(--sans); font-size:clamp(12.5px,1.1vw,14px); line-height:1.75; color:var(--dim-inv);
+  margin:2.6vh 0 0; border-left:2px solid var(--hot); padding-left:1.1rem; max-width:44ch; }
+.pr-right .pr-origin{ border-left:0; border-right:2px solid var(--hot); padding-left:0; padding-right:1.1rem; margin-left:auto; }
+.pr-origin b{ color:#f4ead5; font-weight:500; }
+.pr-o-lbl{ display:block; font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--hot); margin-bottom:.7em; }
+
+/* ── move 05 · the fillings: a specimen row on lacquer, not a photo ── */
+.pr-beat--fillings{ background:radial-gradient(120% 90% at 50% 40%, #1b130c 0%, #100b07 60%, var(--pr-ground) 100%); }
+.pr-beat-scrim--flat{ background:none; }
+.pr-fillings{ list-style:none; margin:5vh auto 0; padding:0; display:grid; grid-template-columns:repeat(6,1fr);
+  gap:clamp(10px,2vw,28px); width:min(72rem,94vw); }
+.pr-fillings li{ display:flex; flex-direction:column; align-items:center; gap:.8vh; }
+.pr-fillings img{ width:100%; max-width:130px; aspect-ratio:1/1; object-fit:contain; image-rendering:pixelated;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.5)); }
+.pr-fillings .fn{ font-family:var(--song); font-size:clamp(15px,1.4vw,19px); color:#f2c98a; letter-spacing:.04em; margin-top:.6vh; }
+.pr-fillings .fe{ font-family:var(--sans); font-size:11px; letter-spacing:.06em; color:var(--dim-inv); text-align:center; }
+.pr-origin--center{ margin:6vh auto 0; text-align:left; border-left:2px solid var(--hot); }
+@media(max-width:760px){ .pr-fillings{ grid-template-columns:repeat(3,1fr); row-gap:4vh; } }
+@media(max-width:420px){ .pr-fillings{ grid-template-columns:repeat(2,1fr); } }
+
+/* ══════════ CODA ══════════ */
+.pr-coda{ position:relative; min-height:88svh; display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:16vh clamp(20px,6vw,40px);
+  border-top:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(120% 100% at 50% 60%, #1a120b 0%, var(--pr-ground) 70%); }
+.pr-coda-inner{ width:min(56rem,92vw); }
+.pr-coda-count{ font-family:var(--sans); font-size:clamp(13px,1.2vw,15px); letter-spacing:.14em; text-transform:uppercase;
+  color:var(--dim-inv); margin:0 0 2.4vh; }
+.pr-coda-count .hot{ font-family:var(--display); font-size:1.9em; color:var(--hot); vertical-align:-.08em; margin:0 .12em; }
+.pr-coda-title{ font-family:var(--display); font-size:clamp(2.2rem,5.2vw,4.4rem); line-height:1; text-transform:uppercase;
+  color:#f4ead5; margin:0 0 3.4vh; letter-spacing:.01em; }
+.pr-coda-body{ font-family:var(--sans); font-size:clamp(14px,1.3vw,17px); line-height:1.7; color:var(--dim-inv);
+  max-width:48ch; margin:0 auto 5vh; }
+.pr-coda-row{ display:flex; gap:1.2rem 2.4rem; justify-content:center; align-items:center; flex-wrap:wrap; }
+.pr-coda-row .btn{ color:#f4ead5; }
+
+/* ── narrow screens: text panels sit over a fuller scrim, centred rhythm ── */
+@media(max-width:760px){
+  .pr-beat-scrim,
+  .pr-beat:has(.pr-right) .pr-beat-scrim{
+    background:linear-gradient(0deg, rgba(8,6,4,.94) 4%, rgba(8,6,4,.6) 44%, rgba(8,6,4,.24) 100%); }
+  .pr-beat{ align-items:flex-end; }
+  .pr-left,.pr-right{ margin:0; text-align:left; width:100%; }
+  .pr-right .pr-origin{ border-right:0; border-left:2px solid var(--hot); padding-right:0; padding-left:1.1rem; margin-left:0; }
+  .pr-beat-text{ padding-bottom:12vh; }
+}
+@media(prefers-reduced-motion:reduce){ .pr-cue i{ animation:none; } .pr-beat-img{ transform:none; } }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   THE MAKING — a scroll-driven horizontal CONVEYOR of the eight moves.
+   JS (setupProcessConveyor) pins the section and scrubs the belt sideways as you
+   scroll down. No-JS / reduced-motion falls back to a native horizontal swipe.
+   ════════════════════════════════════════════════════════════════════════════ */
+.pr-conveyor{ position:relative; height:100vh; height:100svh; background:var(--pr-ground);
+  overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.pr-conveyor::-webkit-scrollbar{ display:none; }
+body.js-conv .pr-conveyor{ overflow:hidden; }                 /* GSAP owns the motion */
+@media(prefers-reduced-motion:reduce){ body.js-conv .pr-conveyor{ overflow-x:auto; } }
+
+.pr-belt{ display:flex; align-items:center; height:100vh; height:100svh; width:max-content;
+  gap:clamp(20px,3.4vw,58px); padding:0 clamp(22px,9vw,150px); will-change:transform; }
+
+.pr-panel{ position:relative; flex:0 0 auto; height:100vh; height:100svh;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+
+/* ── a photographed move ── */
+.pr-frame{ position:relative; height:min(52vh,440px); aspect-ratio:16/9; overflow:hidden; background:#0b0906;
+  box-shadow:0 34px 90px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+.pr-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pr-cap{ display:flex; align-items:baseline; gap:.9rem; flex-wrap:wrap; padding:2.2vh 2px 0; max-width:100%; }
+.pr-step{ font-family:var(--display); font-size:clamp(1.4rem,2.4vw,2rem); line-height:1; color:transparent;
+  -webkit-text-stroke:1px rgba(217,179,106,.72); filter:drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+.pr-cap-cn{ font-family:var(--song); font-weight:600; font-size:clamp(1.5rem,2.6vw,2.1rem); color:#f6ecd6; letter-spacing:.04em; }
+.pr-cap-en{ flex-basis:100%; font-family:var(--sans); font-size:clamp(11px,1vw,13px); letter-spacing:.22em;
+  text-transform:uppercase; color:#ff7a45; margin-top:.35rem; }
+
+/* ── intro & outro text panels bookend the belt ── */
+.pr-panel--intro,.pr-panel--out{ justify-content:center; width:min(440px,80vw); }
+.pr-panel--intro .pr-eyebrow{ margin-bottom:1.6vh; }
+.pr-intro-t{ font-family:var(--display); font-weight:700; text-transform:uppercase; line-height:.98;
+  font-size:clamp(2.6rem,5vw,4.4rem); color:#f4ead5; margin:0; }
+.pr-intro-s{ font-family:var(--sans); font-size:clamp(14px,1.25vw,17px); line-height:1.72; color:var(--dim-inv);
+  max-width:34ch; margin:2.8vh 0 0; }
+.pr-out-cn{ font-family:var(--song); font-weight:600; font-size:clamp(2rem,4vw,3.2rem); color:#f4ead5;
+  line-height:1.3; letter-spacing:.08em; margin:0; }
+.pr-out-en{ font-family:var(--sans); font-size:clamp(14px,1.2vw,16px); line-height:1.72; color:var(--dim-inv);
+  max-width:36ch; margin:3vh 0 0; }
+
+/* ── horizontal progress track along the bottom ── */
+.pr-track{ position:absolute; left:0; right:0; bottom:0; height:3px; z-index:6;
+  background:rgba(255,255,255,.09); pointer-events:none; }
+.pr-track-fill{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--pr-gold),var(--hot)); }
+
+@media(max-width:760px){
+  .pr-frame{ height:min(44vh,380px); }
+  .pr-panel--intro,.pr-panel--out{ width:82vw; }
+}
+
+/* ── the master, closing the coda: the making ends with the maker ── */
+.pr-master{ margin:0 auto clamp(4vh,6vh,60px); max-width:min(720px,90vw); }
+.pr-master-frame{ overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.06); }
+.pr-master-frame img{ width:100%; height:auto; display:block; }
+.pr-master-cap{ margin-top:1.5rem; text-align:center; }
+.pr-master-name{ display:block; font-family:var(--song); font-weight:600; font-size:clamp(1.2rem,2vw,1.6rem);
+  color:#f4ead5; letter-spacing:.05em; }
+.pr-master-role{ display:block; font-family:var(--sans); font-size:clamp(12px,1.05vw,14px); line-height:1.62;
+  color:var(--dim-inv); margin:.6rem auto 0; max-width:46ch; }

@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Once you have a production domain, set it here so crawlers find the sitemap:
-# Sitemap: https://your-domain.example/sitemap.xml
+# Update to the custom production domain once one is bound (备案 / ICP).
+Sitemap: https://duyichu-v3.pages.dev/sitemap.xml

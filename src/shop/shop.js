@@ -7,19 +7,43 @@ import { PRODUCTS, CATEGORIES, t, yuan } from './catalog.js';
 import { tr } from './shop-i18n.js';
 import { fillMedia } from './media.js';
 import { mountCart } from './cart.js';
+import { mountSaved, heartFor } from './saved.js';
 
 export function initShop() {
   mountCart();
+  mountSaved();
   const grid = document.getElementById('shop-grid');
   if (!grid) return;
   const filterBar = document.getElementById('shop-filter');
+  const sortSel = document.getElementById('shop-sort-sel');
+  const sortLbl = document.getElementById('shop-sort-label');
   let active = 'all';
+  let sortBy = 'suggested';
+
+  const SORTS = [
+    { id: 'suggested', key: 'sort.suggested' },
+    { id: 'price-asc', key: 'sort.priceAsc' },
+    { id: 'price-desc', key: 'sort.priceDesc' },
+  ];
 
   const chrome = () => {
     set('shop-eyebrow', tr('plp.eyebrow'));
     set('shop-title', tr('plp.title'));
     set('shop-intro', tr('plp.intro'));
   };
+
+  const renderSort = () => {
+    if (sortLbl) sortLbl.textContent = tr('sort.by');
+    if (!sortSel) return;
+    sortSel.textContent = '';
+    SORTS.forEach((s) => {
+      const o = document.createElement('option');
+      o.value = s.id; o.textContent = tr(s.key);
+      if (s.id === sortBy) o.selected = true;
+      sortSel.append(o);
+    });
+  };
+  if (sortSel) sortSel.addEventListener('change', () => { sortBy = sortSel.value; renderGrid(); });
 
   const renderFilter = () => {
     if (!filterBar) return;
@@ -36,7 +60,9 @@ export function initShop() {
 
   const renderGrid = () => {
     grid.textContent = '';
-    const list = PRODUCTS.filter((p) => active === 'all' || p.category === active);
+    let list = PRODUCTS.filter((p) => active === 'all' || p.category === active);
+    if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
     list.forEach((p, i) => grid.append(tile(p, i)));
     revealIn(grid.querySelectorAll('.reveal-up'));
   };
@@ -50,10 +76,10 @@ export function initShop() {
 
     const media = document.createElement('div');
     media.className = 'gtile-media';
-    fillMedia(media, p.img, p.mark);
+    fillMedia(media, p.img, p.mark, t(p.name));
     const view = document.createElement('span');
     view.className = 'gtile-view'; view.textContent = tr('ui.view');
-    media.append(view);
+    media.append(view, heartFor(p.slug, 'gtile-heart'));
 
     const body = document.createElement('div');
     body.className = 'gtile-body';
@@ -66,10 +92,10 @@ export function initShop() {
     return a;
   };
 
-  chrome(); renderFilter(); renderGrid();
+  chrome(); renderFilter(); renderSort(); renderGrid();
 
   // the shared language switch sets <html lang>; re-render the shop copy on change
-  new MutationObserver(() => { chrome(); renderFilter(); renderGrid(); })
+  new MutationObserver(() => { chrome(); renderFilter(); renderSort(); renderGrid(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 }
 

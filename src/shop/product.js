@@ -7,9 +7,11 @@ import { PRODUCTS, CATEGORIES, productBySlug, t, yuan } from './catalog.js';
 import { tr } from './shop-i18n.js';
 import { fillMedia } from './media.js';
 import { cart, mountCart, openCart } from './cart.js';
+import { mountSaved, heartFor } from './saved.js';
 
 export function initProduct() {
   mountCart();
+  mountSaved();
   const root = document.getElementById('pdp');
   if (!root) return;
 
@@ -37,18 +39,25 @@ export function initProduct() {
 
     const wrap = el('div', 'pdp-wrap');
 
+    /* left — the tall image column: every gallery image stacked (miumiu) */
     const gallery = el('div', 'pdp-gallery');
-    const media = el('div', 'pdp-media'); fillMedia(media, p.img, p.mark);
-    gallery.append(media);
+    const shots = (p.gallery && p.gallery.length) ? p.gallery : [p.img];
+    shots.forEach((base, i) => {
+      const media = el('div', 'pdp-media'); fillMedia(media, base, p.mark, t(p.name));
+      if (i === 0) media.append(heartFor(p.slug, 'pdp-heart'));
+      gallery.append(media);
+    });
 
+    /* right — the quiet info column, centred against the image */
     const info = el('div', 'pdp-info');
-    info.append(txt('div', 'pdp-eyebrow', catLabel(p.category)));
     info.append(txt('h1', 'pdp-name', t(p.name)));
     info.append(txt('div', 'pdp-price', yuan(price())));
-    info.append(txt('p', 'pdp-desc', t(p.desc)));
+    info.append(el('div', 'pdp-hr'));
 
+    // option cards (only when there's a real choice) — miumiu size-picker register
     if (p.variants && p.variants.length > 1) {
-      info.append(txt('div', 'pdp-label', tr('pdp.option')));
+      const g = el('div', 'pdp-group');
+      g.append(txt('div', 'pdp-label', tr('pdp.option')));
       const row = el('div', 'pdp-variants');
       p.variants.forEach((v) => {
         const b = el('button', 'vbtn' + (v.id === variantId ? ' vbtn--on' : ''));
@@ -56,17 +65,20 @@ export function initProduct() {
         b.addEventListener('click', () => { variantId = v.id; render(); });
         row.append(b);
       });
-      info.append(row);
+      g.append(row); info.append(g);
     }
 
-    info.append(txt('div', 'pdp-label', tr('pdp.qty')));
-    const qrow = el('div', 'qty qty--lg');
+    // quantity — a square stepper in the same register
+    const gq = el('div', 'pdp-group');
+    gq.append(txt('div', 'pdp-label', tr('pdp.qty')));
+    const qrow = el('div', 'pdp-qty');
     qrow.append(qbtn('−', () => { qty = Math.max(1, qty - 1); render(); }),
                 txt('span', 'qty-n', String(qty)),
                 qbtn('+', () => { qty += 1; render(); }));
-    info.append(qrow);
+    gq.append(qrow); info.append(gq);
 
-    const add = el('button', 'blockbtn-hot pdp-add'); add.type = 'button'; add.textContent = tr('pdp.add');
+    // add to bag — the full-width dark button
+    const add = el('button', 'pdp-add'); add.type = 'button'; add.textContent = tr('pdp.add');
     add.addEventListener('click', () => {
       cart.add(p.id, variantId, qty);
       add.textContent = tr('pdp.added');
@@ -75,15 +87,19 @@ export function initProduct() {
     });
     info.append(add);
 
-    const det = el('details', 'pdp-details');
-    const sum = document.createElement('summary'); sum.textContent = tr('pdp.details');
-    det.append(sum, txt('p', 'pdp-details-body', t(p.details)));
-    info.append(det);
+    // three quiet links: Find in store · Product details (accordion) · Shipping & Returns
+    const links = el('div', 'pdp-links');
+    links.append(link('/visit.html', 'pdp-link', tr('pdp.findStore')));
 
-    const trust = el('div', 'pdp-trust');
-    [tr('trust.since'), tr('trust.ich'), tr('trust.delivery')]
-      .forEach((s) => trust.append(txt('span', 'pdp-trust-item', s)));
-    info.append(trust);
+    const det = el('details', 'pdp-acc');
+    const sum = document.createElement('summary'); sum.textContent = tr('pdp.details');
+    const body = el('div', 'pdp-acc-body');
+    body.append(txt('p', null, t(p.desc)), txt('p', null, t(p.details)));
+    det.append(sum, body);
+    links.append(det);
+
+    links.append(link('/faq.html', 'pdp-link', tr('pdp.shipping')));
+    info.append(links);
 
     wrap.append(gallery, info);
     root.append(wrap);
@@ -97,7 +113,7 @@ export function initProduct() {
     const row = el('div', 'pdp-related-row');
     others.forEach((o) => {
       const a = link(`/product.html?slug=${encodeURIComponent(o.slug)}`, 'rtile');
-      const m = el('div', 'rtile-media'); fillMedia(m, o.img, o.mark);
+      const m = el('div', 'rtile-media'); fillMedia(m, o.img, o.mark, t(o.name));
       a.append(m, txt('div', 'rtile-name', t(o.name)), txt('div', 'rtile-price', yuan(o.price)));
       row.append(a);
     });

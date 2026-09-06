@@ -1,130 +1,186 @@
 /* ============================================================================
- * shop/catalog.js — the gift-shop product catalogue (no CMS, no backend).
+ * shop/catalog.js — the 都一处 shop, built from the house's OWN menu.
  *
- * One flat array of products. The PLP (shop.js) and PDP (product.js) render
- * straight from this. Content is bilingual for now (en · zh — the two core
- * audiences); the site chrome stays fully 8-language via the shared i18n table.
- * When real photography + copy arrive, drop images into /public/shop/<slug>.*
- * (they auto-replace the woven 汉字 placeholder) and extend each `name/blurb/
- * desc` with the other six languages.
+ * One flat array of products drawn from the official Duyichu menu (names +
+ * prices verified from the printed menu; the menu's own machine-English is NOT
+ * used — English here is written properly). The signature shaomai lead, then
+ * the Beijing snacks and the must-order dishes. Content is bilingual (en · zh).
  *
- * `price` is whole RMB (¥). `variants[]` are the buyable options (box size,
- * flavour…); the first is the default. `mark` is the single 汉字 shown on the
- * placeholder tile until a photo exists. `img` base name = the slug.
+ * `price` is whole RMB (¥) as printed on the menu (shaomai by the 屉/steamer,
+ * snacks & dishes by the 例/plate — the serving is noted in each description).
+ * `img` base name = the slug; `gallery[]` are the PDP images (main + detail).
+ * `mark` is the single 汉字 shown on the placeholder until a photo decodes.
+ * Photos are cropped from the house menu into /public/shop/<slug>.webp.
  * ==========================================================================*/
 
-/* The four shelves of the vitrine. `id` is stable; labels render by language. */
+/* the shelves of the shop — labels render by language */
 export const CATEGORIES = [
-  { id: 'all',     label: { en: 'All',         zh: '全部' } },
-  { id: 'boxes',   label: { en: 'Gift Boxes',  zh: '礼盒' } },
-  { id: 'frozen',  label: { en: 'Frozen',      zh: '速冻' } },
-  { id: 'keepsakes', label: { en: 'Keepsakes', zh: '文创' } },
-  { id: 'tea',     label: { en: 'Tea',         zh: '茶' } },
+  { id: 'all',     label: { en: 'All',       zh: '全部' } },
+  { id: 'shaomai', label: { en: 'Shaomai',   zh: '烧麦' } },
+  { id: 'snacks',  label: { en: 'Snacks',    zh: '小吃' } },
+  { id: 'dishes',  label: { en: 'Dishes',    zh: '招牌菜' } },
 ];
 
+const gal = (slug) => [slug, slug + '-2'];
+
 export const PRODUCTS = [
+  /* ---- 烧麦 SHAOMAI — the signature, twenty-four folds by hand ---- */
   {
-    id: 'imperial-gift-box', slug: 'imperial-gift-box', category: 'boxes',
-    price: 288, mark: '礼', img: 'imperial-gift-box', featured: true,
-    name:  { en: 'Imperial Gift Box',  zh: '御礼盒' },
-    blurb: { en: 'Hand-folded shaomai, festival packaging.',
-             zh: '手工烧麦，节令礼装。' },
-    desc:  { en: 'The house gift, dressed for the season — hand-folded shaomai in lacquer-red packaging carrying the 匾额 named by the Qianlong Emperor. Made for the Mid-Autumn and Spring Festivals, or any table that deserves the good name.',
-             zh: '都一处的招牌礼盒，为节令而制——手工烧麦，配以乾隆御赐匾额的朱漆礼装。中秋、春节皆宜，亦是待客上礼。' },
-    details: { en: 'Contains hand-folded shaomai (see box size). Keep refrigerated; best within 3 days. Allergens: wheat; fillings vary.',
-               zh: '内含手工烧麦（份量见规格）。冷藏保存，三日内食用为佳。致敏原：小麦；馅料各异。' },
-    variants: [
-      { id: 'b8',  label: { en: '8 pieces',  zh: '8 只' },  price: 288 },
-      { id: 'b16', label: { en: '16 pieces', zh: '16 只' }, price: 488 },
-      { id: 'b24', label: { en: '24 pieces', zh: '24 只' }, price: 688 },
-    ],
+    id: 'shaomai-pork', slug: 'shaomai-pork', category: 'shaomai', price: 48, mark: '麦',
+    img: 'shaomai-pork', gallery: gal('shaomai-pork'), featured: true,
+    name:  { en: 'Pork & Scallion Shaomai', zh: '传统猪肉大葱烧麦' },
+    blurb: { en: 'The house classic — pork and Beijing scallion.', zh: '老店本味——猪肉配京葱。' },
+    desc:  { en: 'The shaomai the house has folded since 1738 — pork and fragrant Beijing scallion in a wheat wrapper pleated twenty-four times, one fold for each solar term, steamed until the crown opens like a flower.',
+             zh: '自 1738 年起便包制的本味烧麦——猪肉与京葱入馅，烫面皮打二十四褶，一褶一节气，上锅蒸至顶开如花。' },
+    details: { en: 'Steamed to order, by the 屉 (steamer). Allergens: wheat, pork.', zh: '现包现蒸，以屉计。致敏原：小麦、猪肉。' },
   },
   {
-    id: 'mid-autumn-box', slug: 'mid-autumn-box', category: 'boxes',
-    price: 368, mark: '月', img: 'mid-autumn-box', featured: true,
-    name:  { en: 'Mid-Autumn Box',  zh: '中秋礼盒' },
-    blurb: { en: 'A seasonal box for the harvest moon.',
-             zh: '为团圆月而备的节令礼盒。' },
-    desc:  { en: 'A limited box for the Mid-Autumn Festival — the season of reunion. Shaomai and sweet osmanthus notes, boxed to be carried to the family table under the harvest moon.',
-             zh: '中秋限定礼盒——团圆之季。烧麦佐以桂花清甜，礼装以奉团圆之席，共赏月圆。' },
-    details: { en: 'Seasonal — available around the Mid-Autumn Festival. Keep refrigerated. Allergens: wheat.',
-               zh: '节令限定——中秋前后供应。冷藏保存。致敏原：小麦。' },
-    variants: [ { id: 'std', label: { en: 'Standard box', zh: '标准装' }, price: 368 } ],
+    id: 'shaomai-vegetable', slug: 'shaomai-vegetable', category: 'shaomai', price: 48, mark: '素',
+    img: 'shaomai-vegetable', gallery: gal('shaomai-vegetable'),
+    name:  { en: 'Vegetable Shaomai', zh: '素馅烧麦' },
+    blurb: { en: 'A garden filling, the same twenty-four folds.', zh: '素馅入馅，褶褶如常。' },
+    desc:  { en: 'A vegetarian filling of seasonal greens in the hand-pleated wrapper — light, clean, and made the same way as every shaomai on the board.',
+             zh: '时令蔬馅，包入手打褶皮——清素爽口，与诸味烧麦同法而制。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat.', zh: '现包现蒸，以屉计。致敏原：小麦。' },
   },
   {
-    id: 'frozen-shaomai-classic', slug: 'frozen-shaomai-classic', category: 'frozen',
-    price: 98, mark: '冻', img: 'frozen-shaomai-classic', featured: true,
-    name:  { en: 'Frozen Shaomai · Classic Pork',  zh: '速冻烧麦 · 猪肉' },
-    blurb: { en: 'All 24 folds intact — steam at home in 8 minutes.',
-             zh: '二十四褶完整——在家蒸制，八分钟即成。' },
-    desc:  { en: 'The classic pork shaomai, flash-frozen the moment it is folded so all twenty-four pleats survive the journey. Steam from frozen for eight minutes and the house arrives at your table.',
-             zh: '经典猪肉烧麦，包制即刻速冻，二十四褶完整如初。无需解冻，上锅蒸八分钟，老店的味道即到桌上。' },
-    details: { en: 'Keep frozen (-18°C). Steam from frozen 8 min. Allergens: wheat, pork.',
-               zh: '冷冻保存（-18°C）。无需解冻，蒸 8 分钟。致敏原：小麦、猪肉。' },
-    variants: [
-      { id: 'p12', label: { en: '12 pieces', zh: '12 只' }, price: 98 },
-      { id: 'p24', label: { en: '24 pieces', zh: '24 只' }, price: 178 },
-    ],
+    id: 'shaomai-lamb', slug: 'shaomai-lamb', category: 'shaomai', price: 52, mark: '羊',
+    img: 'shaomai-lamb', gallery: gal('shaomai-lamb'),
+    name:  { en: 'Lamb & Scallion Shaomai', zh: '羊肉大葱烧麦' },
+    blurb: { en: 'Lamb and scallion — warming, old-Beijing.', zh: '羊肉京葱，暖香老北京。' },
+    desc:  { en: 'Tender lamb and Beijing scallion folded into the wheat crown — a warming northern filling for the cold months.',
+             zh: '鲜嫩羊肉与京葱入馅，包成麦冠——北地暖味，最宜寒时。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat.', zh: '现包现蒸，以屉计。致敏原：小麦。' },
   },
   {
-    id: 'frozen-shaomai-assorted', slug: 'frozen-shaomai-assorted', category: 'frozen',
-    price: 128, mark: '什', img: 'frozen-shaomai-assorted',
-    name:  { en: 'Frozen Shaomai · Assorted',  zh: '速冻烧麦 · 什锦' },
-    blurb: { en: 'Shrimp, crab roe, three delicacies & pork.',
-             zh: '鲜虾、蟹黄、三鲜、猪肉四味。' },
-    desc:  { en: 'Four house fillings in one box — fresh shrimp, crab roe, three delicacies, and classic pork — flash-frozen with every fold kept. A tasting of the whole menu, at home.',
-             zh: '一盒四味——鲜虾、蟹黄、三鲜、猪肉，包制即冻，褶褶完整。在家便可尝遍老店诸味。' },
-    details: { en: 'Keep frozen (-18°C). Steam from frozen 8 min. Allergens: wheat, shellfish, pork.',
-               zh: '冷冻保存（-18°C）。无需解冻，蒸 8 分钟。致敏原：小麦、贝类、猪肉。' },
-    variants: [ { id: 'a16', label: { en: '16 pieces', zh: '16 只' }, price: 128 } ],
+    id: 'shaomai-assorted', slug: 'shaomai-assorted', category: 'shaomai', price: 55, mark: '什',
+    img: 'shaomai-assorted', gallery: gal('shaomai-assorted'),
+    name:  { en: 'Assorted Shaomai', zh: '什锦烧麦' },
+    blurb: { en: 'Two each of three-delicacy, pork, lamb & vegetable.', zh: '三鲜、猪肉、羊肉、素馅各两只。' },
+    desc:  { en: 'One steamer, four fillings — three-delicacy, pork, lamb, and vegetable, two of each — for the table that cannot choose.',
+             zh: '一屉四味——三鲜、猪肉、羊肉、素馅各两只，为难以取舍的一桌而备。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat, pork, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、猪肉、贝类。' },
   },
   {
-    id: 'plaque-replica', slug: 'plaque-replica', category: 'keepsakes',
-    price: 520, mark: '匾', img: 'plaque-replica', featured: true,
-    name:  { en: 'Plaque Replica',  zh: '匾额复刻' },
-    blurb: { en: 'The name decreed by Qianlong, in carved lacquered wood.',
-             zh: '乾隆御赐店名，朱漆木雕复刻。' },
-    desc:  { en: 'A faithful replica of the 匾额 — the name "都一处" given by the Qianlong Emperor on a New Year\'s Eve in 1752 — carved and lacquered in wood, gilded by hand, to hang in your own hall.',
-             zh: '匾额复刻——乾隆帝于 1752 年除夕御赐店名「都一处」，以木雕朱漆、手工描金忠实还原，可悬于厅堂。' },
-    details: { en: 'Carved lacquered wood, hand-gilded. Approx. 42 × 18 cm. Made to order; allow 2–3 weeks.',
-               zh: '木雕朱漆，手工描金。约 42 × 18 厘米。定制之物，需 2–3 周。' },
-    variants: [ { id: 'std', label: { en: 'Wall plaque', zh: '挂匾' }, price: 520 } ],
+    id: 'shaomai-sanxian', slug: 'shaomai-sanxian', category: 'shaomai', price: 58, mark: '鲜',
+    img: 'shaomai-sanxian', gallery: gal('shaomai-sanxian'),
+    name:  { en: 'Three-Delicacy Shaomai', zh: '传统三鲜烧麦' },
+    blurb: { en: 'The classic three-delicacy filling.', zh: '经典三鲜馅。' },
+    desc:  { en: 'The traditional 三鲜 filling — a balance of meat, shrimp, and the season’s freshness in the twenty-four-fold wrapper.',
+             zh: '传统三鲜馅——肉、虾与时鲜相和，裹于二十四褶皮中。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat, shellfish, pork.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类、猪肉。' },
   },
   {
-    id: 'bamboo-steamer', slug: 'bamboo-steamer', category: 'keepsakes',
-    price: 168, mark: '蒸', img: 'bamboo-steamer',
-    name:  { en: 'Bamboo Steamer Set',  zh: '竹蒸笼套装' },
-    blurb: { en: 'Two-tier steamer for the shaomai at home.',
-             zh: '双层竹蒸笼，在家蒸制烧麦。' },
-    desc:  { en: 'A two-tier woven bamboo steamer, the vessel the craft has used for three centuries. Pairs with the frozen shaomai — the rising steam is half of the pleasure.',
-             zh: '双层手编竹蒸笼，三百年来烧麦所用之器。与速冻烧麦相配——那一缕升腾的热气，本身便是滋味的一半。' },
-    details: { en: 'Woven bamboo, two tiers + lid. 20 cm diameter. Rinse and air-dry; do not soak.',
-               zh: '手编竹制，双层加盖。直径 20 厘米。冲洗后风干，勿浸泡。' },
-    variants: [ { id: 'std', label: { en: '20 cm · 2 tiers', zh: '20 厘米 · 双层' }, price: 168 } ],
+    id: 'shaomai-shrimp', slug: 'shaomai-shrimp', category: 'shaomai', price: 58, mark: '虾',
+    img: 'shaomai-shrimp', gallery: gal('shaomai-shrimp'),
+    name:  { en: 'Shrimp & Chive Shaomai', zh: '韭菜鲜虾烧麦' },
+    blurb: { en: 'Whole shrimp and fresh chive.', zh: '整只鲜虾，青韭同包。' },
+    desc:  { en: 'Fresh chive and whole shrimp in the hand-pleated crown — a lighter, greener filling with a clean snap.',
+             zh: '青韭与整只鲜虾入馅，包成手打麦冠——清鲜爽脆。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类。' },
   },
   {
-    id: 'house-tea', slug: 'house-tea', category: 'tea',
-    price: 88, mark: '茶', img: 'house-tea',
-    name:  { en: 'House Tea',  zh: '都一处茶' },
-    blurb: { en: 'The house blend, to pour beside the steam.',
-             zh: '本店茶方，佐蒸气而饮。' },
-    desc:  { en: 'The house blend served in the dining room since the old days — a warm, rounded tea meant to sit beside a steamer of shaomai. Loose leaf, in a resealable tin.',
-             zh: '堂中旧时所奉的本店茶方——温润回甘，正宜佐一笼烧麦。散茶，配可封茶罐。' },
-    details: { en: 'Loose-leaf tea, 100 g resealable tin. Store cool and dry.',
-               zh: '散茶，100 克可封罐装。阴凉干燥处保存。' },
-    variants: [ { id: 'tin', label: { en: '100 g tin', zh: '100 克罐装' }, price: 88 } ],
+    id: 'shaomai-seafood', slug: 'shaomai-seafood', category: 'shaomai', price: 88, mark: '海', featured: true,
+    img: 'shaomai-seafood', gallery: gal('shaomai-seafood'),
+    name:  { en: 'Rainbow Seafood Shaomai', zh: '彩炫海鲜烧麦' },
+    blurb: { en: 'The signature — seafood in wrappers tinted by the season.', zh: '招牌——海鲜入馅，皮色随季而彩。' },
+    desc:  { en: 'The house signboard shaomai — a seafood filling in wrappers naturally tinted green, gold, and violet, folded into a basket that arrives like a bouquet.',
+             zh: '招牌烧麦——海鲜为馅，皮以天然之色染作青、金、紫，满屉如花束奉上。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类。' },
   },
   {
-    id: 'osmanthus-tea', slug: 'osmanthus-tea', category: 'tea',
-    price: 98, mark: '桂', img: 'osmanthus-tea',
-    name:  { en: 'Osmanthus Tea',  zh: '桂花茶' },
-    blurb: { en: 'Sweet osmanthus, for the autumn table.',
-             zh: '桂花清甜，宜秋日之席。' },
-    desc:  { en: 'Fragrant osmanthus blossoms blended for the autumn season — the scent of the harvest-moon table, to pour warm beside sweet shaomai.',
-             zh: '秋日所调的桂花香茗——正是团圆之席的气息，温热而饮，佐甜口烧麦相宜。' },
-    details: { en: 'Osmanthus blend, 80 g resealable tin. Store cool and dry.',
-               zh: '桂花调方，80 克可封罐装。阴凉干燥处保存。' },
-    variants: [ { id: 'tin', label: { en: '80 g tin', zh: '80 克罐装' }, price: 98 } ],
+    id: 'shaomai-crab', slug: 'shaomai-crab', category: 'shaomai', price: 128, mark: '蟹', featured: true,
+    img: 'shaomai-crab', gallery: gal('shaomai-crab'),
+    name:  { en: 'Crab Roe Shaomai', zh: '蟹黄烧麦' },
+    blurb: { en: 'Golden crab roe — the top of the board.', zh: '蟹黄鎏金——席上之冠。' },
+    desc:  { en: 'The richest shaomai on the board — golden crab roe crowning each hand-folded parcel, steamed until glossy.',
+             zh: '席上最丰之味——蟹黄鎏金，点于每一只手包烧麦之顶，蒸至油亮。' },
+    details: { en: 'Steamed to order, by the 屉. Allergens: wheat, shellfish, crab.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类、蟹。' },
+  },
+
+  /* ---- 京味小吃 SNACKS & SWEETS ---- */
+  {
+    id: 'fried-triangle', slug: 'fried-triangle', category: 'snacks', price: 12, mark: '角', featured: true,
+    img: 'fried-triangle', gallery: gal('fried-triangle'),
+    name:  { en: 'Fried Triangle', zh: '炸三角' },
+    blurb: { en: 'The lost-and-found classic — crisp, then a rush of broth.', zh: '失而复得的老味——酥皮咬开，汤汁盈口。' },
+    desc:  { en: 'A revived old-Beijing classic — a crisp fried triangle that gives way to a curtain of hot broth and filling when you bite through. Sold by the piece.',
+             zh: '复得的地道京味——炸至金酥的三角，咬开之后是一帘汤汁与馅料。以个计。' },
+    details: { en: 'Fried to order, by the piece (个). Allergens: wheat, pork.', zh: '现炸供应，以个计。致敏原：小麦、猪肉。' },
+  },
+  {
+    id: 'aiwowo', slug: 'aiwowo', category: 'snacks', price: 28, mark: '艾',
+    img: 'aiwowo', gallery: gal('aiwowo'),
+    name:  { en: 'Aiwowo Rice Cakes', zh: '艾窝窝' },
+    blurb: { en: 'Steamed glutinous rice, sweet-stuffed.', zh: '江米蒸制，甜馅其中。' },
+    desc:  { en: 'A classic Beijing sweet — soft steamed glutinous-rice rounds with a sweet filling, each dressed with a dot of hawthorn.',
+             zh: '老北京甜食——江米蒸成软糯小团，内裹甜馅，点以山楂。' },
+    details: { en: 'Served as a plate (例). Made with glutinous rice.', zh: '一例装。糯米制。' },
+  },
+  {
+    id: 'ludagun', slug: 'ludagun', category: 'snacks', price: 28, mark: '驴',
+    img: 'ludagun', gallery: gal('ludagun'),
+    name:  { en: 'Lüdagun Rolls', zh: '驴打滚' },
+    blurb: { en: 'Rolled glutinous rice with red-bean.', zh: '江米卷豆沙，滚黄豆面。' },
+    desc:  { en: '“Rolling donkey” — glutinous rice rolled around sweet red-bean paste and dusted in toasted soybean flour, a Beijing teahouse staple.',
+             zh: '“驴打滚”——江米裹豆沙，滚上炒黄豆面，京城茶点旧物。' },
+    details: { en: 'Served as a plate (例). Allergens: soy, glutinous rice.', zh: '一例装。致敏原：大豆、糯米。' },
+  },
+  {
+    id: 'butter-cake', slug: 'butter-cake', category: 'snacks', price: 32, mark: '糕',
+    img: 'butter-cake', gallery: gal('butter-cake'),
+    name:  { en: 'Fried Butter Cake', zh: '奶油炸糕' },
+    blurb: { en: 'Crisp outside, soft and warm within.', zh: '外酥内软，热气腾腾。' },
+    desc:  { en: 'Golden fried cakes — crisp at the edge, soft and light inside, dusted with sugar and eaten warm.',
+             zh: '金黄炸糕——边缘酥脆，内里松软，撒糖趁热而食。' },
+    details: { en: 'Served as a plate (例). Allergens: wheat, egg, dairy.', zh: '一例装。致敏原：小麦、蛋、乳。' },
+  },
+  {
+    id: 'beijing-cheese', slug: 'beijing-cheese', category: 'snacks', price: 10, mark: '酪',
+    img: 'beijing-cheese', gallery: gal('beijing-cheese'),
+    name:  { en: 'Beijing Milk Cheese', zh: '京味奶酪' },
+    blurb: { en: 'Set milk-cheese, cool and delicate.', zh: '凝乳成酪，清凉细腻。' },
+    desc:  { en: 'Old-Beijing set milk-cheese — a cool, softly-set sweet of fermented milk, served by the cup.',
+             zh: '老北京奶酪——乳酿轻凝，清凉甜润，以碗计。' },
+    details: { en: 'Served chilled, by the cup (个). Allergens: dairy.', zh: '冷食，以碗计。致敏原：乳。' },
+  },
+
+  /* ---- 招牌菜 SIGNATURE DISHES ---- */
+  {
+    id: 'qianlong-cabbage', slug: 'qianlong-cabbage', category: 'dishes', price: 32, mark: '白', featured: true,
+    img: 'qianlong-cabbage', gallery: gal('qianlong-cabbage'),
+    name:  { en: 'Qianlong Cabbage', zh: '乾隆白菜' },
+    blurb: { en: 'A must-order cold dish — cabbage heart in sesame.', zh: '必点凉菜——白菜心拌麻酱。' },
+    desc:  { en: 'A cool starter said to have pleased the Qianlong Emperor — crisp cabbage heart dressed in a sweet-savoury sesame sauce and sesame seed.',
+             zh: '相传得乾隆帝喜爱的凉碟——脆嫩白菜心，拌以甜咸麻酱，撒白芝麻。' },
+    details: { en: 'Served cold, as a plate (例). Allergens: sesame.', zh: '凉食一例。致敏原：芝麻。' },
+  },
+  {
+    id: 'malian-pork', slug: 'malian-pork', category: 'dishes', price: 48, mark: '马',
+    img: 'malian-pork', gallery: gal('malian-pork'),
+    name:  { en: 'Malian Braised Pork', zh: '马莲肉' },
+    blurb: { en: 'A must-order — pork belly, tied and braised the old way.', zh: '必点——五花捆扎，古法酱制。' },
+    desc:  { en: 'An old-Beijing preparation — pork belly bound with 马莲 grass, braised and pressed, then sliced thin and served cool.',
+             zh: '老北京做法——五花以马莲草捆扎，酱制压实，切薄片凉食。' },
+    details: { en: 'Served cold, sliced (例). Allergens: pork, soy.', zh: '凉切一例。致敏原：猪肉、大豆。' },
+  },
+  {
+    id: 'braised-sea-cucumber', slug: 'braised-sea-cucumber', category: 'dishes', price: 108, mark: '参',
+    img: 'braised-sea-cucumber', gallery: gal('braised-sea-cucumber'),
+    name:  { en: 'Braised Sea Cucumber', zh: '葱烧海参' },
+    blurb: { en: 'Sea cucumber braised with scallion.', zh: '葱段烧海参。' },
+    desc:  { en: 'A banquet classic — whole sea cucumber braised slowly with scallion until dark, glossy, and tender.',
+             zh: '宴席名馔——整只海参与葱段慢烧，至色浓油亮、软糯入味。' },
+    details: { en: 'Served hot, as a plate (例). Allergens: seafood, soy.', zh: '热食一例。致敏原：海鲜、大豆。' },
+  },
+  {
+    id: 'braised-tendon', slug: 'braised-tendon', category: 'dishes', price: 88, mark: '筋',
+    img: 'braised-tendon', gallery: gal('braised-tendon'),
+    name:  { en: 'Scallion-Braised Tendon', zh: '葱烧蹄筋' },
+    blurb: { en: 'Tendon braised soft with scallion.', zh: '葱烧蹄筋，软糯入味。' },
+    desc:  { en: 'Tendon braised with scallion until springy and richly glazed — a warm, gelatinous banquet dish.',
+             zh: '蹄筋与葱同烧，至弹糯挂汁——温润胶香的席上热菜。' },
+    details: { en: 'Served hot, as a plate (例). Allergens: soy.', zh: '热食一例。致敏原：大豆。' },
   },
 ];
 
@@ -134,10 +190,11 @@ export const productBySlug = (slug) => PRODUCTS.find((p) => p.slug === slug) || 
 /* pick the string for the active language, falling back to English. `document.
    documentElement.lang` is set by the shared i18n applyLang(), so the shop
    re-renders in-language when the switcher changes it (see shop.js observer). */
-export const lang = () => {
-  const l = (document.documentElement.lang || 'en').slice(0, 2);
-  return l === 'zh' ? 'zh' : 'en';    // catalogue copy is en·zh for now
-};
+// The active 2-letter UI language (en·zh·ja·ko·fr·de·es·ru; zh-CN → 'zh').
+// Both consumers fall back to English when a field lacks the code:
+//   · tr()  — shop UI chrome, now fully 8-language (see shop-i18n.js)
+//   · t()   — product copy, authored en·zh, so non-zh gracefully shows English
+export const lang = () => (document.documentElement.lang || 'en').slice(0, 2);
 export const t = (field) => (field && (field[lang()] ?? field.en)) || '';
 
 /* ¥ price formatting — whole yuan, grouped */

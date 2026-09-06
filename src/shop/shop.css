@@ -8,25 +8,40 @@
 
 .shop-page {
   --paper: #fff;
-  --ink: #0a0a0a;
-  --paper-2: #f6f2ea;          /* warm off-white — placeholder & section grounds */
-  --line: rgba(0,0,0,.10);     /* near-invisible hairline */
+  --ink: #191b1c;                 /* near-black */
+  --paper-2: #f6f2ea;             /* warm off-white — the product ground (light) */
+  --media: #e7e3da;               /* miumiu image ground — warm grey-beige */
+  --line: rgba(0,0,0,.10);        /* near-invisible hairline */
+  /* Work Sans — Miu Miu's face — scoped to the shop via a local --sans override */
+  --sans: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --shop-pad: clamp(64px, 10vh, 152px);
-  --shop-gutter: clamp(20px, 5vw, 88px);
+  --shop-gutter: clamp(18px, 4vw, 60px);
   background: var(--paper);
   color: var(--ink);
 }
-/* the header is a black bar here — keep its links light (the shop's ink text
-   color must NOT bleed onto them, or the nav goes black-on-black = invisible) */
-.shop-page .header a { color: rgba(255,255,255,.86); }
-.shop-page .header a:hover { color: var(--hot); }
-
-/* the header sits on white here → a slim solid bar so the white chrome reads */
+/* header — a WHITE bar, to match miumiu.com (ink chrome on white, hairline base) */
 .shop-page .header {
   position: sticky; top: 0; z-index: 200;
-  background: var(--black);
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: #fff;
+  border-bottom: 1px solid #e9e9e9;
+  box-shadow: none;                          /* no drop shadow on the bar */
 }
+.shop-page .header a,
+.shop-page .header button,
+.shop-page .header .nav-toggle__label { color: #191b1c; }
+.shop-page .header a:hover,
+.shop-page .header button:hover { color: var(--hot); }
+/* colour ONLY the three burger lines — not their container box or the "Menu" label */
+.shop-page .header .nav-toggle__bars span { background: #191b1c; }
+.shop-page .header .nav-toggle__bars,
+.shop-page .header .nav-toggle__label { background: transparent; }
+.shop-page .header svg { color: #191b1c; }                    /* icon strokes (currentColor) */
+.shop-page .header .btn-hot { color: var(--hot); }            /* Reserve keeps the one gold accent */
+/* NO drop / box / text shadows anywhere on the white bar — flat, like miumiu (Kevin).
+   The dark-header styling puts a drop-shadow on .nav-toggle and text-shadows on the
+   labels/plaque; scrub them all on the shop's white header. */
+.shop-page .header,
+.shop-page .header * { filter: none !important; text-shadow: none !important; box-shadow: none !important; }
 
 /* ---- cart button + live badge (in the header) -------------------------- */
 .cart-btn {
@@ -44,131 +59,187 @@
 
 /* ===== PLP — the vitrine ================================================= */
 .shop-hero {
-  padding: clamp(48px, 12vh, 168px) var(--shop-gutter) clamp(32px, 6vh, 72px);
-  max-width: 1000px;
+  padding: clamp(40px, 9vh, 120px) var(--shop-gutter) clamp(22px, 4vh, 40px);
+  max-width: 760px;
 }
-.shop-eyebrow { font-family: var(--sans); font-size: 12px; letter-spacing: .28em;
-  text-transform: uppercase; color: var(--hot); margin: 0 0 18px; }
-.shop-title { font-family: var(--song); font-weight: 400;
-  font-size: clamp(2.4rem, 6.4vw, 5.4rem); line-height: 1.02; letter-spacing: .01em; margin: 0; }
-.shop-intro { max-width: 52ch; margin: 22px 0 0; color: rgba(0,0,0,.6);
-  font-family: var(--sans); font-size: clamp(15px, 1.3vw, 19px); line-height: 1.6; }
+.shop-eyebrow { font-family: var(--sans); font-size: 12px; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(0,0,0,.5); font-weight: 400; margin: 0 0 14px; }
+.shop-title { font-family: var(--sans); font-weight: 400;
+  font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.1; letter-spacing: 0; margin: 0; }
+.shop-intro { max-width: 58ch; margin: 16px 0 0; color: rgba(0,0,0,.55);
+  font-family: var(--sans); font-size: clamp(14px, 1.05vw, 16px); line-height: 1.65; }
 
-.shop-filter { display: flex; flex-wrap: wrap; gap: 10px;
-  padding: 0 var(--shop-gutter) clamp(28px, 5vh, 56px); }
-.chip { background: transparent; border: 1px solid var(--line); border-radius: 999px;
-  padding: 9px 18px; cursor: pointer; font-family: var(--sans); font-size: 13px;
-  letter-spacing: .04em; color: rgba(0,0,0,.55); transition: all .3s var(--ease, ease); }
-.chip:hover { color: var(--ink); border-color: rgba(0,0,0,.3); }
-.chip--on { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* miumiu listing toolbar: category tabs (left) + a SORT control (right), on a hairline */
+.shop-toolbar { display: flex; align-items: center; justify-content: space-between;
+  gap: 14px 28px; flex-wrap: wrap; padding: 12px var(--shop-gutter);
+  border-top: 1px solid #e9e9e9; border-bottom: 1px solid #e9e9e9; }
+.shop-filter { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; }
+.chip { background: transparent; border: 0; border-bottom: 1px solid transparent; border-radius: 0;
+  padding: 2px 0 3px; cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 400;
+  letter-spacing: normal; color: rgba(0,0,0,.46); transition: color .3s ease, border-color .3s ease; }
+.chip:hover { color: var(--ink); }
+.chip--on { color: var(--ink); border-bottom-color: var(--ink); }
+/* sort — echoes miumiu's "SORT BY" (11px uppercase, quiet caret) */
+.shop-sort { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.shop-sort-label { font-family: var(--sans); font-size: 11px; letter-spacing: .04em;
+  text-transform: uppercase; color: rgba(0,0,0,.5); }
+.shop-sort-sel { font-family: var(--sans); font-size: 11px; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink); background: transparent; border: 0; cursor: pointer;
+  padding: 4px 18px 4px 2px; -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23191b1c' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 2px center; }
+.shop-sort-sel:focus { outline: none; color: var(--hot); }
 
+/* miumiu: a full-bleed 4-up grid, tiles butted together with a 1px gutter */
 .shop-grid {
-  display: grid; grid-template-columns: repeat(2, 1fr);
-  gap: clamp(30px, 4vw, 80px) clamp(24px, 3.5vw, 64px);
-  padding: 0 var(--shop-gutter) var(--shop-pad);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; padding: 0 0 var(--shop-pad); background: #fff;
 }
 
 /* a product = an object floating on paper (not a bordered card) */
 .gtile { display: block; text-decoration: none; }
 .gtile-media {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-2);
-  border: 1px solid var(--line);
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--media);
 }
-.gtile--big { grid-column: 1 / -1; }
-.gtile--big .gtile-media { aspect-ratio: 16 / 8; }
+/* featured products sit in the SAME uniform grid — no full-width banner (miumiu) */
+.gtile--big { grid-column: auto; }
+.gtile--big .gtile-media { aspect-ratio: 4 / 5; }
+
+/* ── wishlist (♡ Saved): heart toggles on tiles/PDP + the saved-drawer rows ── */
+.save-heart {
+  position: absolute; top: 10px; right: 10px; z-index: 3; width: 34px; height: 34px;
+  border: 0; border-radius: 999px; padding: 0; cursor: pointer; display: grid; place-items: center;
+  background: rgba(255,255,255,.82); color: var(--ink);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-shadow: 0 1px 6px rgba(0,0,0,.12);
+  transition: transform .25s cubic-bezier(.16,1,.3,1), color .25s, background .25s;
+}
+.save-heart svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; transition: fill .2s ease; }
+.save-heart:hover { transform: scale(1.09); background: #fff; }
+.save-heart.is-on { color: var(--hot); }
+.save-heart.is-on svg { fill: var(--hot); stroke: var(--hot); }
+.pdp-heart { top: 14px; right: 14px; width: 40px; height: 40px; }
+/* the saved drawer reuses the .cart-drawer / .cart-line shell; only the row bits differ */
+.saved-line-name { text-decoration: none; color: inherit; }
+.saved-line-name:hover { color: var(--hot); }
+.saved-add {
+  align-self: flex-start; margin-top: 8px; background: none; border: 1px solid var(--ink);
+  color: var(--ink); font-family: var(--sans); font-size: 12px; letter-spacing: .02em;
+  padding: 7px 13px; cursor: pointer; transition: background .25s ease, color .25s ease;
+}
+.saved-add:hover { background: var(--ink); color: #fff; }
 .ph-mark { position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--song); font-size: clamp(3rem, 8vw, 7rem);
   color: rgba(10,10,10,.14); user-select: none; }
 .media-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .gtile-media, .media-img, .ph-mark { transition: transform .8s cubic-bezier(.16,1,.3,1); }
 .gtile:hover .media-img, .gtile:hover .ph-mark { transform: scale(1.045); }
-.gtile-view {
-  position: absolute; left: 14px; bottom: 14px; z-index: 2;
-  background: rgba(255,255,255,.94); color: var(--ink); font-family: var(--sans);
-  font-size: 11px; letter-spacing: .16em; text-transform: uppercase; padding: 8px 14px;
-  opacity: 0; transform: translateY(6px); transition: all .4s cubic-bezier(.16,1,.3,1); }
-.gtile:hover .gtile-view { opacity: 1; transform: none; }
-.gtile-body { padding: 18px 2px 0; }
-.gtile-name { font-family: var(--song); font-weight: 400; font-size: clamp(18px, 1.6vw, 24px);
-  line-height: 1.2; margin: 0; }
-.gtile-blurb { font-family: var(--sans); font-size: 14px; line-height: 1.5;
-  color: rgba(0,0,0,.55); margin: 7px 0 0; max-width: 40ch; }
-.gtile-price { font-family: var(--sans); font-size: 15px; margin-top: 10px; letter-spacing: .02em; }
+.gtile-view { display: none; }                 /* miumiu tiles carry no overlay pill */
+.gtile-body { padding: 14px 16px 40px; }       /* name/price inset 16px under the image (miumiu) */
+.gtile-name { font-family: var(--sans); font-weight: 400; font-size: 12px;
+  line-height: 1.35; margin: 0; color: var(--ink); }
+.gtile-blurb { display: none; }                /* miumiu: name + price only */
+.gtile-price { font-family: var(--sans); font-size: 12px; font-weight: 500; margin-top: 8px;
+  letter-spacing: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* reveal on scroll */
 .reveal-up { opacity: 0; transform: translateY(26px); transition: opacity .9s, transform .9s; transition-timing-function: cubic-bezier(.16,1,.3,1); }
 .reveal-up.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal-up { opacity: 1; transform: none; transition: none; } }
 
-/* ===== PDP — the object ================================================= */
-.pdp { padding: 0 var(--shop-gutter) var(--shop-pad); }
-.pdp-back, .link-hot { display: inline-block; font-family: var(--sans); font-size: 13px;
-  letter-spacing: .08em; color: rgba(0,0,0,.55); padding: clamp(24px,5vh,48px) 0 8px; }
+/* ===== PDP — the object (measured to miumiu.com: 50/50, centred info) ===== */
+.pdp { padding: 0 0 var(--shop-pad); }
+.pdp-back, .link-hot { display: inline-block; font-family: var(--sans); font-size: 12px;
+  letter-spacing: .01em; color: rgba(0,0,0,.5);
+  padding: clamp(18px,3.4vh,30px) 0 clamp(12px,2vh,18px); margin: 0 var(--shop-gutter); }
 .pdp-back:hover, .link-hot:hover { color: var(--hot); }
 .link-hot { color: var(--hot); }
-.pdp-wrap { display: grid; grid-template-columns: 1.15fr .85fr;
-  gap: clamp(32px, 5vw, 96px); align-items: start; margin-top: 12px; }
-.pdp-gallery { position: relative; }
-.pdp-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  background: var(--paper-2); border: 1px solid var(--line); }
-.pdp-info { position: sticky; top: 112px; padding-top: 8px; }
-.pdp-eyebrow { font-family: var(--sans); font-size: 12px; letter-spacing: .24em;
-  text-transform: uppercase; color: var(--hot); }
-.pdp-name { font-family: var(--song); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3.2rem);
-  line-height: 1.05; margin: 14px 0 0; }
-.pdp-price { font-family: var(--sans); font-size: 22px; margin-top: 16px; }
-.pdp-desc { font-family: var(--sans); font-size: 16px; line-height: 1.7;
-  color: rgba(0,0,0,.7); max-width: 46ch; margin: 22px 0 0; }
-.pdp-label { font-family: var(--sans); font-size: 11px; letter-spacing: .2em;
-  text-transform: uppercase; color: rgba(0,0,0,.45); margin: 30px 0 12px; }
-.pdp-variants { display: flex; flex-wrap: wrap; gap: 10px; }
-.vbtn { background: transparent; border: 1px solid var(--line); border-radius: 999px;
-  padding: 10px 18px; cursor: pointer; font-family: var(--sans); font-size: 14px;
-  transition: all .3s ease; }
-.vbtn:hover { border-color: rgba(0,0,0,.4); }
-.vbtn--on { background: var(--ink); color: #fff; border-color: var(--ink); }
 
+/* full-bleed 50 / 50 — a tall scrolling image column left, a sticky info column right */
+.pdp-wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.pdp-gallery { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.pdp-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--media); }
+
+/* info column — sticky, full viewport height, content vertically centred (miumiu) */
+.pdp-info { position: sticky; top: 0; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(36px,6vh,80px) clamp(24px,5vw,64px); }
+.pdp-eyebrow { display: none; }
+.pdp-name { font-family: var(--sans); font-weight: 400; font-size: clamp(21px, 1.9vw, 27px);
+  line-height: 1.12; letter-spacing: 0; color: var(--ink); margin: 0; }
+.pdp-price { font-family: var(--sans); font-size: 14px; font-weight: 500; line-height: 1.5;
+  color: var(--ink); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.pdp-hr { height: 1px; background: #e9e9e9; margin: 24px 0 0; }
+
+/* selection groups (option + quantity) */
+.pdp-group { margin-top: 28px; }
+.pdp-label { font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
+  text-transform: uppercase; color: var(--ink); margin: 0 0 16px; }
+
+/* variant cards — square bordered boxes; active = ink border (miumiu size-picker) */
+.pdp-variants { display: flex; flex-wrap: wrap; gap: 8px; }
+.vbtn { background: #fff; border: 1px solid #e9e9e9; border-radius: 0; min-width: 80px;
+  min-height: 52px; padding: 8px 18px; cursor: pointer; font-family: var(--sans);
+  font-size: 14px; font-weight: 400; color: var(--ink); display: inline-flex;
+  align-items: center; justify-content: center; transition: border-color .25s ease; }
+.vbtn:hover { border-color: rgba(0,0,0,.42); }
+.vbtn--on { border-color: var(--ink); }
+
+/* quantity stepper — same square register as the cards */
+.pdp-qty { display: inline-flex; align-items: center; border: 1px solid #e9e9e9; }
+.pdp-qty .qty-btn { width: 50px; height: 52px; }
+.pdp-qty .qty-n { min-width: 46px; font-size: 14px; }
+
+/* shared qty control (also used by the cart / bag) — pill register */
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; }
-.qty--lg { transform: scale(1.05); transform-origin: left; }
 .qty-btn { width: 40px; height: 40px; background: transparent; border: 0; cursor: pointer;
-  font-size: 18px; color: var(--ink); }
+  font-size: 18px; color: var(--ink); font-family: var(--sans); }
 .qty-btn:hover { color: var(--hot); }
-.qty-n { min-width: 34px; text-align: center; font-family: var(--sans); font-size: 15px; }
+.qty-n { min-width: 34px; text-align: center; font-family: var(--sans); font-size: 15px;
+  font-variant-numeric: tabular-nums; }
 
+/* add to bag — full-width dark button: 58px tall, 6px radius, sentence case (miumiu) */
+.pdp-add { display: block; width: 100%; height: 58px; margin-top: 32px; border: 0;
+  border-radius: 6px; background: var(--ink); color: #fff; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0;
+  text-transform: none; transition: background .25s ease; }
+.pdp-add:hover { background: #333; }
+
+/* shared block buttons (cart foot / bag page) — kept */
 .blockbtn-hot, .blockbtn-line {
   display: block; width: 100%; text-align: center; cursor: pointer;
   font-family: var(--sans); font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
   padding: 18px; border: 0; transition: all .3s ease; }
-.blockbtn-hot { background: var(--hot); color: #fff; }
-.blockbtn-hot:hover { background: var(--ink); }
+.blockbtn-hot { background: var(--ink); color: #fff; }
+.blockbtn-hot:hover { background: rgba(0,0,0,.72); }
 .blockbtn-line { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
 .blockbtn-line:hover { background: var(--ink); color: #fff; }
-.pdp-add { margin-top: 28px; }
 
-.pdp-details { margin-top: 30px; border-top: 1px solid var(--line); }
-.pdp-details summary { list-style: none; cursor: pointer; padding: 18px 0 16px;
-  font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
-.pdp-details summary::-webkit-details-marker { display: none; }
-.pdp-details summary::after { content: '+'; float: right; color: var(--hot); }
-.pdp-details[open] summary::after { content: '–'; }
-.pdp-details-body { font-family: var(--sans); font-size: 14px; line-height: 1.7;
-  color: rgba(0,0,0,.6); margin: 0 0 20px; }
-.pdp-trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px;
-  padding-top: 22px; border-top: 1px solid var(--line); }
-.pdp-trust-item { font-family: var(--sans); font-size: 11.5px; letter-spacing: .08em;
-  color: rgba(0,0,0,.5); }
-.pdp-trust-item::before { content: '· '; color: var(--hot); }
-.pdp-missing { font-family: var(--song); font-size: 24px; padding: 80px 0 12px; }
+/* the three quiet links — underlined, stacked (miumiu: 14px/500, 40px pitch) */
+.pdp-links { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 32px; }
+.pdp-link, .pdp-acc > summary { font-family: var(--sans); font-size: 14px; font-weight: 500;
+  color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-thickness: 1px; text-decoration-color: rgba(0,0,0,.35); cursor: pointer;
+  transition: color .25s ease, text-decoration-color .25s ease; }
+.pdp-link:hover, .pdp-acc > summary:hover { color: var(--hot); text-decoration-color: var(--hot); }
+.pdp-acc { width: 100%; }
+.pdp-acc > summary { list-style: none; display: inline-block; }
+.pdp-acc > summary::-webkit-details-marker { display: none; }
+.pdp-acc[open] > summary { margin-bottom: 14px; }
+.pdp-acc-body { font-family: var(--sans); font-size: 14px; line-height: 1.7;
+  color: rgba(0,0,0,.62); max-width: 46ch; }
+.pdp-acc-body p { margin: 0 0 10px; }
+.pdp-missing { font-family: var(--sans); font-size: 22px; padding: 80px var(--shop-gutter) 12px; }
 
-.pdp-related { margin-top: clamp(64px, 10vh, 128px); }
-.pdp-related-h { font-family: var(--song); font-weight: 400; font-size: clamp(1.4rem, 2.2vw, 2rem);
-  margin: 0 0 28px; }
+/* related — kept, now 4:5 like the main image */
+.pdp-related { margin-top: clamp(64px, 10vh, 128px); padding: 0 var(--shop-gutter); }
+.pdp-related-h { font-family: var(--sans); font-weight: 400; font-size: clamp(1.2rem, 2vw, 1.7rem);
+  letter-spacing: 0; margin: 0 0 28px; }
 .pdp-related-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.5vw, 40px); }
 .rtile { display: block; }
-.rtile-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  background: var(--paper-2); border: 1px solid var(--line); }
-.rtile-name { font-family: var(--song); font-size: 16px; margin-top: 12px; }
-.rtile-price { font-family: var(--sans); font-size: 13px; color: rgba(0,0,0,.55); margin-top: 4px; }
+.rtile-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--media); }
+.rtile-name { font-family: var(--sans); font-size: 14px; margin-top: 12px; }
+.rtile-price { font-family: var(--sans); font-size: 13px; color: rgba(0,0,0,.55); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
 /* ===== the bag drawer =================================================== */
 .cart-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,.45);
@@ -182,7 +253,7 @@
 .cart-drawer.on { transform: none; }
 .cart-head { display: flex; align-items: center; justify-content: space-between;
   padding: 26px 26px 18px; border-bottom: 1px solid var(--line); }
-.cart-title { font-family: var(--song); font-weight: 400; font-size: 22px; margin: 0; }
+.cart-title { font-family: var(--sans); font-weight: 400; font-size: 18px; letter-spacing: .01em; margin: 0; }
 .cart-x { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--ink); }
 .cart-x:hover { color: var(--hot); }
 .cart-body { flex: 1; overflow-y: auto; padding: 8px 26px; }
@@ -194,7 +265,7 @@
   background: var(--paper-2); border: 1px solid var(--line); }
 .cart-thumb .ph-mark { font-size: 1.8rem; }
 .cart-line-mid { display: flex; flex-direction: column; gap: 4px; }
-.cart-line-name { font-family: var(--song); font-size: 16px; }
+.cart-line-name { font-family: var(--sans); font-size: 14px; }
 .cart-line-var { font-family: var(--sans); font-size: 12px; color: rgba(0,0,0,.5); }
 .cart-line-mid .qty { margin-top: 8px; align-self: flex-start; }
 .cart-line-mid .qty-btn { width: 32px; height: 32px; font-size: 15px; }
@@ -242,12 +313,17 @@
 .confirm-gift-msg { margin-top: 6px; font-style: italic; color: rgba(0,0,0,.7); }
 @media (max-width: 480px) { .cart-gift-row { grid-template-columns: 1fr; } }
 
-/* ---- one breakpoint, like the rest of the site ------------------------- */
+/* ---- responsive: 3 → 2 → 1 columns ------------------------------------- */
+@media (max-width: 1200px) {
+  .shop-grid { grid-template-columns: repeat(3, 1fr); }
+}
+/* PDP stacks below miumiu's lg breakpoint — image on top, info below */
+@media (max-width: 1024px) {
+  .pdp-wrap { grid-template-columns: 1fr; align-items: stretch; }
+  .pdp-info { position: static; min-height: 0; display: block;
+    padding: 30px clamp(18px,5vw,40px) 8px; max-width: 620px; }
+}
 @media (max-width: 860px) {
-  .shop-grid { grid-template-columns: 1fr; }
-  .gtile--big { grid-column: auto; }
-  .gtile--big .gtile-media { aspect-ratio: 4 / 5; }
-  .pdp-wrap { grid-template-columns: 1fr; }
-  .pdp-info { position: static; }
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }  /* miumiu: phones stay 2-up */
   .pdp-related-row { grid-template-columns: 1fr 1fr; }
 }

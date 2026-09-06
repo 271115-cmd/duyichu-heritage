@@ -30,10 +30,33 @@ const fillTokens = (s) => (s.indexOf('{') === -1 ? s : s.replace(/\{YEARS\}/g, Y
 const PAGES = [
   { src: 'experience-v4.html', file: 'index.html', seg: '', desc: 'meta.home' },
   { file: 'heritage.html', seg: 'heritage.html', desc: 'meta.heritage' },
+  { file: 'shaomai.html', seg: 'shaomai.html', desc: 'meta.shaomai' },
+  { file: 'process.html', seg: 'process.html', desc: 'meta.process' },
+  { file: 'master.html', seg: 'master.html', desc: 'meta.master' },
   { file: 'menu.html', seg: 'menu.html', desc: 'meta.menu' },
   { file: 'visit.html', seg: 'visit.html', desc: 'meta.contact' },
   { file: 'tour.html', seg: 'tour.html' },
   { file: 'shop.html', seg: 'shop.html', desc: 'meta.gifts' },
+  // info / legal pages — indexed, per-language, in the sitemap (fixes the language
+  // switcher 404s + missing canonical on these). Titles come from each page's
+  // data-title-key; body text is either data-i18n or per-language legal-body blocks.
+  { file: 'faq.html', seg: 'faq.html' },
+  { file: 'reserve.html', seg: 'reserve.html' },
+  { file: 'archives.html', seg: 'archives.html' },
+  { file: 'sustainability.html', seg: 'sustainability.html' },
+  { file: 'careers.html', seg: 'careers.html' },
+  { file: 'privacy.html', seg: 'privacy.html' },
+  { file: 'cookies.html', seg: 'cookies.html' },
+  { file: 'terms.html', seg: 'terms.html' },
+  { file: 'accessibility.html', seg: 'accessibility.html' },
+  { file: 'legal-notice.html', seg: 'legal-notice.html' },
+  { file: 'sitemap.html', seg: 'sitemap.html' },
+  // utility / template pages — built per-language so the switcher doesn't 404, but
+  // NOT listed in the sitemap (a login page, the bag/wishlist, and the PDP template).
+  { file: 'bag.html', seg: 'bag.html', noSitemap: true },
+  { file: 'wishlist.html', seg: 'wishlist.html', noSitemap: true },
+  { file: 'account.html', seg: 'account.html', noSitemap: true },
+  { file: 'product.html', seg: 'product.html', noSitemap: true },
 ];
 const SEGS = PAGES.map((p) => p.seg);
 
@@ -57,7 +80,7 @@ let written = 0;
 for (const page of PAGES) {
   const readPath = 'dist/' + (page.src || page.file); // source to translate from
   const outPath = 'dist/' + page.file;                // English output path (may differ, e.g. experience-v4 → index.html)
-  if (!existsSync(readPath)) { console.warn('[prerender] missing', readPath); continue; }
+  if (!existsSync(readPath)) { console.error('[prerender] MISSING', readPath, '— add it to vite.config.js inputs or drop it from PAGES'); process.exitCode = 1; continue; }
   const original = readFileSync(readPath, 'utf8');
   const m = original.match(/^\s*<!doctype html>/i);
   const doctype = m ? m[0].trim() + '\n' : '<!doctype html>\n';
@@ -67,7 +90,7 @@ for (const page of PAGES) {
     const htmlEl = root.querySelector('html');
     const head = root.querySelector('head');
     const body = root.querySelector('body');
-    if (!htmlEl || !head) continue;
+    if (!htmlEl || !head) { console.error('[prerender] cannot find <html>/<head> in', readPath, 'for', lang); process.exitCode = 1; continue; }
 
     htmlEl.setAttribute('lang', htmlLangAttr(lang));
     htmlEl.setAttribute('data-prelang', lang);
@@ -121,6 +144,7 @@ for (const page of PAGES) {
     written++;
   }
 }
+if (process.exitCode) console.error('[prerender] FAILED — a page above did not build; fix it before deploying');
 console.log(`[prerender] wrote ${written} localized page(s) across ${CODES.length} languages (SITE_URL="${SITE_URL || '(relative)'}")`);
 
 // A proper multilingual sitemap (with per-URL hreflang alternates) requires
@@ -128,11 +152,12 @@ console.log(`[prerender] wrote ${written} localized page(s) across ${CODES.lengt
 // public/sitemap.xml template (fill in your domain) is shipped as-is.
 if (SITE_URL) {
   const lastmod = new Date().toISOString().slice(0, 10);
-  const entries = PAGES.flatMap((page) => CODES.map((lang) => {
+  const sitemapPages = PAGES.filter((page) => !page.noSitemap);
+  const entries = sitemapPages.flatMap((page) => CODES.map((lang) => {
     const alts = CODES.map((c) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${urlFor(page.seg, c)}"/>`).join('\n');
     return `  <url>\n    <loc>${urlFor(page.seg, lang)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alts}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(page.seg, 'en')}"/>\n  </url>`;
   })).join('\n');
   writeFileSync('dist/sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries}\n</urlset>\n`);
-  console.log(`[prerender] wrote multilingual dist/sitemap.xml (${PAGES.length * CODES.length} URLs)`);
+  console.log(`[prerender] wrote multilingual dist/sitemap.xml (${sitemapPages.length * CODES.length} URLs)`);
 }

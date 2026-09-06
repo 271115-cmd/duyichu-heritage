@@ -1,0 +1,54 @@
+/* 吴华侠 · Wu Huaxia — the eighth-generation keeper. A dark, editorial portrait page that
+   gathers every scattered mention of her into one place. Warm lacquer + gold, song-serif
+   for the name/lede, Helvetica for the body. Reuses the site's --song / --sans tokens. */
+.mstr-page { --mstr-ground:#0e0a06; --mstr-gold:#d9b36a; --mstr-cream:#f3ece0;
+  --mstr-mut:rgba(243,236,224,.62); background:var(--mstr-ground); color:var(--mstr-cream); }
+.mstr-main { display:block; }
+
+/* HERO — full-bleed portrait, film-poster title pinned to the foot */
+.mstr-hero { position:relative; min-height:90vh; display:flex; align-items:flex-end; overflow:hidden; }
+.mstr-hero-media { position:absolute; inset:0; }
+.mstr-hero-media img { width:100%; height:100%; object-fit:cover; object-position:62% 26%; display:block; }
+.mstr-hero::after { content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(14,10,6,.30) 0%, rgba(14,10,6,.08) 42%, rgba(14,10,6,.88) 100%); }
+.mstr-hero-text { position:relative; z-index:2; padding:clamp(28px,6vw,96px); max-width:960px; }
+.mstr-eyebrow { font-family:var(--sans); font-size:13px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--mstr-gold); margin:0 0 20px; }
+.mstr-name { margin:0; line-height:.92; }
+.mstr-name .mstr-cn { display:block; font-family:var(--song); font-weight:400;
+  font-size:clamp(58px,10.5vw,156px); color:var(--mstr-cream); }
+.mstr-name .mstr-en { display:block; font-family:var(--sans); font-size:clamp(15px,1.6vw,22px);
+  letter-spacing:.26em; text-transform:uppercase; color:var(--mstr-mut); margin-top:16px; }
+.mstr-role { font-family:var(--sans); font-size:clamp(16px,1.5vw,20px); line-height:1.5;
+  color:var(--mstr-cream); margin:24px 0 0; max-width:42ch; }
+
+/* STORY — a quiet centred column */
+.mstr-story { max-width:720px; margin:0 auto; padding:clamp(64px,10vw,150px) clamp(24px,6vw,40px) clamp(44px,6vw,80px); }
+.mstr-lede { font-family:var(--song); font-size:clamp(23px,2.7vw,36px); line-height:1.42;
+  color:var(--mstr-cream); margin:0 0 .9em; }
+.mstr-body { font-family:var(--sans); font-size:clamp(15px,1.15vw,17px); line-height:1.78;
+  color:var(--mstr-mut); margin:0 0 1.25em; }
+.mstr-body b { color:var(--mstr-gold); font-weight:600; }
+
+/* RECOGNITION — a hairline ledger of her credentials */
+.mstr-honors { max-width:1040px; margin:0 auto; padding:0 clamp(24px,6vw,40px) clamp(60px,10vw,120px); }
+.mstr-h { font-family:var(--sans); font-size:13px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--mstr-gold); margin:0 0 26px; }
+.mstr-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(217,179,106,.30); }
+.mstr-grid li { padding:28px 22px 28px 0; border-bottom:1px solid rgba(217,179,106,.16); }
+.mstr-fact-cn { display:block; font-family:var(--song); font-size:clamp(20px,2vw,27px); color:var(--mstr-gold); line-height:1.15; }
+.mstr-fact-en { display:block; font-family:var(--sans); font-size:12.5px; line-height:1.45; color:var(--mstr-mut); margin-top:10px; }
+
+/* CODA — where to go next */
+.mstr-cta { display:flex; flex-wrap:wrap; gap:clamp(18px,3vw,44px); max-width:1040px; margin:0 auto;
+  padding:0 clamp(24px,6vw,40px) clamp(80px,12vw,170px); }
+.mstr-cta a { font-family:var(--sans); font-size:16px; color:var(--mstr-cream); text-decoration:none;
+  border-bottom:1px solid rgba(243,236,224,.32); padding-bottom:5px; transition:border-color .3s ease, color .3s ease; }
+.mstr-cta a:hover { color:var(--mstr-gold); border-color:var(--mstr-gold); }
+
+@media (max-width: 760px) {
+  .mstr-grid { grid-template-columns:repeat(2,1fr); }
+  .mstr-hero { min-height:80vh; }
+}
+/* .reveal fade-in is handled site-wide by `.js-ready .reveal` + site.js (visible without JS) */

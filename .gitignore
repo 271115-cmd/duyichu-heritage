@@ -40,3 +40,12 @@ refs/
 .env*
 .ossvenv/
 .oss-duyichu.env
+
+# wrangler local secrets (TURNSTILE_SECRET etc. for `wrangler pages dev`) — never commit
+.dev.vars
+.dev.vars.*
+
+# local cruft
+__pycache__/
+*.bak
+duyichu plaque copy.jpg

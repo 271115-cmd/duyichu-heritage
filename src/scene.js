@@ -1091,14 +1091,28 @@ function boot() {
     if (machine.is('FILM_EXT')) machine.to('SEAM_WAIT');
     else if (machine.is('BOOT')) machine.to('FILM_INT');  // skipped before the film even started → legal BOOT→FILM_INT
     raiseMask();
-    // /* @vite-ignore */ + a runtime path so Vite does NOT resolve the (not-yet-shipped, L5-owned)
-    // module at transform time; at runtime it 404s until L5 ships it, kept graceful by the .catch().
-    const INTERIOR_MODULE = './interior/interior-entry.js';
-    // wait for BOTH the module AND the mask fade (≥420ms) so the interior's mask-LIFT never reveals a mid-fade swap.
-    Promise.all([import(/* @vite-ignore */ INTERIOR_MODULE), new Promise((r) => setTimeout(r, 460))])
+    // The interior is now SHIPPED — a STATIC literal import so Vite/Rollup code-splits it into a real lazy
+    // chunk: correct hashed URL in prod (the old /* @vite-ignore */ + variable path emitted NOTHING to the
+    // build, so the chunk 404'd and the mask hung black forever), and pre-included in the dev graph (no
+    // mid-import dep re-optimize reload). wait for BOTH the module AND the mask fade (≥420ms) so the
+    // interior's mask-LIFT never reveals a mid-fade swap.
+    Promise.all([import('./interior/interior-entry.js'), new Promise((r) => setTimeout(r, 460))])
       .then(([m]) => m.mountInterior({ renderer, canvas, disposeExterior: teardownExterior, mode: 'film', player, machine }))
       .then(() => { if (machine.is('SEAM_WAIT')) machine.to('FILM_INT'); })   // the shared player continues into the interior beats
-      .catch((e) => { console.warn('[scene] interior mount failed (held on mask):', e); });
+      .catch((e) => { console.warn('[scene] interior mount failed:', e); recoverFromInteriorFailure(); });
+  }
+  // SAFETY NET — a failed interior mount must NEVER leave the black #sc-enter-mask up forever (the old
+  //   catch just warned → permanent black screen). Drop the mask (revealing the still-live exterior held at
+  //   the threshold), restore the exterior chrome, and re-arm the seam so "入内 / Step inside" can be retried.
+  //   Pure DOM/flag work, fully guarded so the recovery can never itself throw.
+  function recoverFromInteriorFailure() {
+    try {
+      const mask = document.getElementById('sc-enter-mask');
+      if (mask) { mask.style.opacity = '0'; setTimeout(() => { try { mask.remove(); } catch (e) {} }, 460); }
+      if (title) title.classList.remove('gone'); if (hint) hint.classList.remove('gone');
+      document.querySelectorAll('.rail, .caps, .sc-skip').forEach((el) => { el.style.display = ''; });
+      _enteredInterior = false;   // allow the guest to try the seam again
+    } catch (e) { const m = document.getElementById('sc-enter-mask'); if (m) m.remove(); }   // at least free the pointer-blocking mask
   }
   // --- /T9 interior ---
 

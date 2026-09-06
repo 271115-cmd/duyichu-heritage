@@ -18,6 +18,8 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import lottie from 'lottie-web';
 import { T, LANGS } from '../i18n.js';
+import { trapFocus, releaseTrap } from '../focus-trap.js';
+import { mountCart, openCart } from '../shop/cart.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -57,17 +59,29 @@ function applyLang(lang) {
   ScrollTrigger.refresh();   // text length changed → re-measure trigger points
 }
 
+/* translate a single i18n key to the active language (falls back to English, then fb).
+ * For dynamic labels (aria on toggled controls) that aren't static [data-i18n] nodes. */
+function tstr(key, fb) {
+  const row = T[key]; const lang = (document.documentElement.lang || 'en').split('-')[0];
+  if (!row) return fb;
+  return lang === 'en' ? (row.en != null ? row.en : fb) : (row[lang] != null ? row[lang] : (row.en != null ? row.en : fb));
+}
+
 function setupLanguage() {
   const btn = document.getElementById('lang-btn');
-  if (!btn) return;
+  // Bail if there's no trigger, or a menu already exists (double initSite → duplicate
+  // menus + duplicate document listeners). Mirrors setupMobileNav's `.nav-toggle` guard.
+  if (!btn || document.querySelector('.lang-menu')) return;
   const menu = document.createElement('div');
   menu.className = 'lang-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
   menu.innerHTML = LANGS.map((l) =>
     `<button type="button" role="menuitem" data-lang="${l.code}">${l.native}<span class="lm-label">${l.label || l.native}</span></button>`
   ).join('');
   document.body.appendChild(menu);
-  const place = () => { const r = btn.getBoundingClientRect(); menu.style.top = `${Math.round(r.bottom + 8)}px`; menu.style.right = `${Math.round(window.innerWidth - r.right)}px`; };
-  const open = () => { place(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
+  const place = (r) => { menu.style.top = `${Math.round(r.bottom + 8)}px`; menu.style.right = `${Math.round(window.innerWidth - r.right)}px`; };
+  // Never open off a hidden trigger: a display:none button gives a 0×0 rect, and placing
+  // against it would pin the menu to the viewport's top-left corner.
+  const open = () => { const r = btn.getBoundingClientRect(); if (!r.width && !r.height) return; place(r); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => (menu.hidden ? open() : close()));
   menu.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { applyLang(b.dataset.lang); close(); } });
@@ -89,11 +103,63 @@ function setupLanguage() {
   applyLang(start);
 }
 
+/* ---- the site's navigation model ------------------------------------
+ * A two-level tree. Parents with `sub` are not pages themselves — they
+ * reveal a second column of sub-pages to the right (after Miu Miu's menu).
+ * Everything is a real, separate page. Labels carry their i18n key so the
+ * panel translates with the rest of the site. */
+// Only categories with real sub-pages carry `sub` (+ a picture) and expand into a
+// child panel. The rest (Menu · Tour · Gifts) are plain links — clicking navigates.
+// Parents (Heritage, Visit) carry `sub` (text sub-links) AND a `mosaic` — a small grid
+// of picture tiles that reveals beside the sub-links, exactly like Miu Miu's "Bag Lines"
+// panel (2-col, square tiles + a name under each). The rest (Menu · Tour · Gifts) are
+// plain links — clicking navigates.
+const NAV_TREE = [
+  { key: 'menu', i18n: 'nav.menu', label: 'Menu', href: '/menu.html' },
+  { key: 'heritage', i18n: 'nav.heritage', label: 'Heritage', href: '/heritage.html',
+    mosaicTitle: 'Explore', mosaicKey: 'mm.explore', sub: [
+      { i18n: 'nav.viewall',  label: 'View all',      href: '/heritage.html' },
+      { i18n: 'nav.master',   label: 'The Master',    href: '/master.html' },
+      { i18n: 'nav.shaomai',  label: 'The Shaomai',   href: '/shaomai.html' },
+      { i18n: 'nav.process',  label: 'The Process',   href: '/process.html' },
+      { i18n: 'nav.archive',  label: 'Archive',       href: '/archives.html' },
+    ],
+    mosaic: [
+      { capKey: 'nav.master',  cap: 'The Master',  href: '/master.html',   img: '/images/master-wuhuaxia.webp' },
+      { capKey: 'nav.shaomai', cap: 'The Shaomai', href: '/shaomai.html',  img: '/images/dish-caixuan2.webp' },
+      { capKey: 'nav.process', cap: 'The Process', href: '/process.html',  img: '/images/proc-zoumu.webp' },
+      { capKey: 'nav.archive', cap: 'Archive',     href: '/archives.html', img: '/images/plaque.webp' },
+    ] },
+  { key: 'tour', i18n: 'nav.tour', label: 'Tour', href: '/tour.html' },
+  { key: 'visit', i18n: 'nav.contact', label: 'Visit', href: '/visit.html',
+    mosaicTitle: 'Our houses', mosaicKey: 'mm.houses', sub: [
+      { i18n: 'nav.viewall', label: 'View all', href: '/visit.html' },
+      { i18n: 'nav.reserve', label: 'Reserve', href: '/reserve.html' },
+      { i18n: 'nav.faq',     label: 'FAQ',     href: '/faq.html' },
+    ],
+    mosaic: [
+      { capKey: 'loc.1.name', cap: 'Qianmen',     href: '/visit.html', img: '/images/house-qianmen.webp' },
+      { capKey: 'loc.2.name', cap: 'Yongdingmen', href: '/visit.html', img: '/images/master-hero.webp' },
+      { capKey: 'loc.3.name', cap: 'Fangzhuang',  href: '/visit.html', img: '/images/proc-zoumu.webp' },
+    ] },
+  { key: 'gifts', i18n: 'nav.gifts', label: 'Gifts', href: '/shop.html' },
+];
+
+// The featured "slide dec" pinned at the foot of the primary column — a small carousel
+// (Miu Miu's `.mosaic-carousel`): a 3:2 media card, 6px-rounded, that auto-advances
+// through a muted looping video + a couple of stills, each with a caption underneath.
+const NAV_DECK = [
+  { video: '/video/menu-loop.mp4', poster: '/images/menu-loop-poster.jpg', capKey: 'mm.making',   cap: 'The making', href: '/process.html' },
+  { img: '/heritage/pixel/band_imperial_night.png', pixel: true,           capKey: 'mm.heritage', cap: 'Since 1738', href: '/heritage.html' },
+  { img: '/images/master-wuhuaxia.webp',                                    capKey: 'mm.keeper',   cap: 'The keeper', href: '/master.html' },
+];
+
 /* ---- mobile navigation — a hamburger + full-screen overlay ------------
  * The desktop nav-links hide below 960px; without this there was no way to
- * navigate on a phone. Built once from the current page's own nav (so the
- * links are correct per page) + Reserve + a language row. Runs on every page
- * (initSite), so the tabs are reachable at the top of each one. */
+ * navigate on a phone. Built from NAV_TREE as a two-column mega-menu: a
+ * primary column of categories, and — for parents (Heritage, Visit) — a
+ * second column of sub-pages that reveals to the right on hover/click.
+ * Runs on every page (initSite), so the whole site is reachable from each. */
 function setupMobileNav() {
   const header = document.querySelector('.header');
   const nav = header && header.querySelector('.nav-links');
@@ -103,39 +169,823 @@ function setupMobileNav() {
   const burger = document.createElement('button');
   burger.className = 'nav-toggle'; burger.type = 'button';
   burger.setAttribute('aria-label', 'Menu'); burger.setAttribute('aria-expanded', 'false');
-  burger.innerHTML = '<span></span><span></span><span></span>';
-  end.appendChild(burger);
+  // the hamburger box + a "Menu" word beside it, exactly like Miu Miu's "☰ Menu" trigger
+  burger.innerHTML = '<span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>' +
+    '<span class="nav-toggle__label" data-i18n="nav.menuToggle">Menu</span>';
+
+  // Miu Miu header geometry: the ☰ trigger sits in the LEFT slot, and the home/plaque
+  // logo moves to the CENTRE slot (the grid's 1fr·auto·1fr keeps it centred, whatever the sides hold).
+  const leftSlot = header.querySelector('.col-4');       // first column = left slot
+  const midSlot  = header.querySelector('.col-2-mid');   // centre slot
+  const logo     = leftSlot && leftSlot.querySelector('.logo');
+  if (midSlot && logo) midSlot.appendChild(logo);
+  (leftSlot || end).appendChild(burger);
+
+  // ── header utilities on EVERY page: Search (left) · Contact us + Bag (right) ──
+  if (leftSlot && !leftSlot.querySelector('.hd-search')) {
+    const s = document.createElement('button');
+    s.className = 'hd-search'; s.type = 'button'; s.setAttribute('aria-label', 'Search');
+    s.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg><span data-i18n="nav.search">Search</span>';
+    s.addEventListener('click', openSearch);
+    leftSlot.appendChild(s);
+  }
+  // Contact us → a slide-out Customer Service drawer (Miu Miu), not a plain link.
+  if (end && !end.querySelector('.hd-contact')) {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'hd-contact';
+    c.setAttribute('data-i18n', 'nav.contactUs'); c.textContent = 'Contact us';
+    c.addEventListener('click', openContact);
+    end.insertBefore(c, end.firstChild);
+  }
+  // account + wishlist icons — complete the Miu Miu utility cluster (… · account · saved · bag).
+  // Miu Miu logic: each utility icon LINKS to its own page — account → sign-in
+  // (/account.html), saved (♡) → the wishlist page (/wishlist.html), bag → the
+  // shopping-bag page (/bag.html). Badges seed from localStorage on load and stay
+  // in sync via saved.js / cart.js on pages that load them.
+  if (end && !end.querySelector('.hd-ico')) {
+    const acct = document.createElement('a');
+    acct.className = 'hd-ico'; acct.href = '/account.html';
+    acct.setAttribute('aria-label', 'Account'); acct.setAttribute('data-i18n-aria', 'aria.account');
+    acct.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg>';
+    const save = document.createElement('a');
+    save.className = 'hd-ico hd-saved'; save.href = '/wishlist.html';
+    save.setAttribute('aria-label', 'Wishlist'); save.setAttribute('data-i18n-aria', 'aria.saved');
+    save.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/></svg><span class="hd-saved-badge" hidden>0</span>';
+    try {
+      const sv = JSON.parse(localStorage.getItem('duyichu_saved') || '[]');
+      const n = Array.isArray(sv) ? sv.length : 0;
+      if (n > 0) { const bd = save.querySelector('.hd-saved-badge'); bd.textContent = n; bd.hidden = false; }
+    } catch (e) { /* no saved list yet */ }
+    end.append(acct, save);
+  }
+  if (end && !document.getElementById('cart-btn') && !end.querySelector('.hd-cart')) {
+    // Miu Miu flow: the bag opens the slide-out drawer (mini-bag) on EVERY page;
+    // checkout then hands off to the full /bag.html. cart.js is part of the shared
+    // bundle so the first click never waits for JS/CSS to download.
+    const bag = document.createElement('button');
+    bag.type = 'button';
+    bag.className = 'hd-cart'; bag.setAttribute('aria-label', 'Bag');
+    bag.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="hd-cart-badge" hidden>0</span>';
+    try {
+      const stored = JSON.parse(localStorage.getItem('duyichu_cart') || '{}');
+      const n = (stored.items || []).reduce((sum, i) => sum + (i.qty || 1), 0);
+      if (n > 0) { const bd = bag.querySelector('.hd-cart-badge'); bd.textContent = n; bd.hidden = false; }
+    } catch (e) { /* no cart yet */ }
+    bag.addEventListener('click', openCart);
+    end.appendChild(bag);
+  }
+
+  // Every page carries the Reserve CTA (shop/product ship a #cart-btn in that slot instead) …
+  if (end && !end.querySelector('.btn-hot')) {
+    const rsv = document.createElement('a');
+    rsv.className = 'btn btn-hot'; rsv.href = '/reserve.html';
+    rsv.setAttribute('data-i18n', 'nav.reserve'); rsv.textContent = 'Reserve';
+    end.appendChild(rsv);
+  }
+  // … and the utility order is normalised on EVERY page so it matches the home header:
+  // Contact us · Reserve · [lang, hidden] · account · saved · bag.  (Fixes the order drifting
+  // on shop/product, whose static #cart-btn otherwise landed before the appended icons.)
+  if (end) {
+    const bagEl = end.querySelector('.hd-cart') || document.getElementById('cart-btn');
+    [ end.querySelector('.hd-contact'),
+      end.querySelector('.btn-hot'),
+      end.querySelector('.lang-switch'),
+      end.querySelector('.hd-ico:not(.hd-saved)'),
+      end.querySelector('.hd-saved'),
+      bagEl,
+    ].forEach((el) => { if (el) end.appendChild(el); });
+  }
 
   const overlay = document.createElement('div');
   overlay.className = 'nav-overlay'; overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Menu'); overlay.hidden = true;
-  const inner = document.createElement('div'); inner.className = 'nav-overlay-inner';
-  nav.querySelectorAll('a').forEach((a) => {
-    const c = a.cloneNode(true); c.className = 'nav-ov-link'; inner.appendChild(c);
+
+  // top bar — close (✕) + Search
+  const bar = document.createElement('div'); bar.className = 'nav-bar';
+  const x = document.createElement('button');
+  x.className = 'nav-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  const searchBtn = document.createElement('button');
+  searchBtn.className = 'nav-bar-search'; searchBtn.type = 'button'; searchBtn.setAttribute('aria-label', 'Search');
+  searchBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg><span data-i18n="nav.search">Search</span>';
+  searchBtn.addEventListener('click', () => { close(); openSearch(); });
+  bar.append(x, searchBtn);
+
+  // ── the mega-menu: a column of categories; clicking one opens a panel of
+  //    sub-pages + a featured picture. Click, not hover; solid white. (Miu Miu) ──
+  const mm = document.createElement('div'); mm.className = 'nav-mm';
+  const primary = document.createElement('div'); primary.className = 'nav-mm-primary';
+  const cats = document.createElement('div'); cats.className = 'nav-cats';
+  const expand = document.createElement('div'); expand.className = 'nav-mm-expand';
+
+  const activate = (key) => {
+    cats.querySelectorAll('.nav-cat').forEach((b) => b.setAttribute('aria-current', b.dataset.cat === key ? 'true' : 'false'));
+    expand.querySelectorAll('.nav-mm-panel').forEach((p) => { p.hidden = p.dataset.cat !== key; });
+    overlay.classList.add('mm-open');
+  };
+  const collapse = () => {
+    cats.querySelectorAll('.nav-cat').forEach((b) => b.setAttribute('aria-current', 'false'));
+    overlay.classList.remove('mm-open');
+  };
+
+  NAV_TREE.forEach((item) => {
+    if (!item.sub) {
+      // no sub-pages → a plain category link; clicking navigates (no child panel)
+      const a = document.createElement('a'); a.className = 'nav-cat'; a.href = item.href;
+      a.innerHTML = `<span data-i18n="${item.i18n}">${item.label}</span>`;
+      cats.appendChild(a);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'nav-cat'; btn.dataset.cat = item.key;
+    btn.setAttribute('aria-current', 'false');
+    btn.innerHTML = `<span data-i18n="${item.i18n}">${item.label}</span>`;
+    btn.addEventListener('click', () => activate(item.key));   // click, never hover
+    cats.appendChild(btn);
+
+    const panel = document.createElement('div'); panel.className = 'nav-mm-panel'; panel.dataset.cat = item.key; panel.hidden = true;
+    const links = document.createElement('div'); links.className = 'nav-mm-links';
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'nav-sub-back';
+    back.innerHTML = '‹&nbsp;<span data-i18n="nav.back">Back</span>';
+    back.addEventListener('click', collapse);
+    links.appendChild(back);
+    (item.sub || []).forEach((c) => {
+      const a = document.createElement('a'); a.className = 'nav-sublink'; a.href = c.href;
+      a.setAttribute('data-i18n', c.i18n); a.textContent = c.label;
+      links.appendChild(a);
+    });
+    // the picture side — a Miu Miu "mosaic": a titled 2-column grid of square tiles,
+    // each a picture with a name underneath (replaces the old single featured image).
+    const mosaic = document.createElement('div'); mosaic.className = 'nav-mm-mosaic';
+    if (item.mosaicTitle) {
+      const h = document.createElement('h2'); h.className = 'nav-mosaic-title';
+      h.setAttribute('data-i18n', item.mosaicKey); h.textContent = item.mosaicTitle;
+      mosaic.appendChild(h);
+    }
+    const grid = document.createElement('div'); grid.className = 'nav-mosaic-grid';
+    (item.mosaic || []).forEach((t) => {
+      const a = document.createElement('a'); a.className = 'nav-mosaic-item'; a.href = t.href;
+      const fig = document.createElement('span'); fig.className = 'nav-mosaic-media';
+      const im = document.createElement('img'); im.src = t.img + '?v=1'; im.alt = ''; im.loading = 'lazy';
+      if (t.pixel) im.classList.add('is-px');
+      fig.appendChild(im);
+      const cap = document.createElement('span'); cap.className = 'nav-mosaic-cap';
+      cap.setAttribute('data-i18n', t.capKey); cap.textContent = t.cap;
+      a.append(fig, cap);
+      grid.appendChild(a);
+    });
+    mosaic.appendChild(grid);
+    panel.append(links, mosaic);
+    expand.appendChild(panel);
   });
-  const reserve = end.querySelector('.btn-hot');
-  if (reserve) { const c = reserve.cloneNode(true); c.className = 'nav-ov-link nav-ov-reserve'; inner.appendChild(c); }
+  primary.appendChild(cats);
+
+  // featured "slide dec" — Miu Miu's mosaic-carousel: a 3:2, 6px-rounded media deck that
+  // auto-advances through a muted looping video + stills, with a PLAY/PAUSE control
+  // (bottom-left) and PREV/NEXT arrows (on the sides, revealed on hover, disabled at the
+  // ends). ONE caption sits below, updated to the active slide. Pinned low (margin-top:auto).
+  const deck = document.createElement('div'); deck.className = 'nav-deck';
+  const deckVp = document.createElement('div'); deckVp.className = 'nav-deck-vp';
+  const deckTrack = document.createElement('div'); deckTrack.className = 'nav-deck-track';
+  NAV_DECK.forEach((s) => {
+    const slide = document.createElement('a'); slide.className = 'nav-deck-slide'; slide.href = s.href;
+    if (s.video) {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.preload = 'none'; v.tabIndex = -1;
+      if (s.poster) v.poster = s.poster;
+      v.dataset.src = s.video;                 // lazy — fetched only when the menu first opens
+      slide.appendChild(v);
+    } else {
+      const im = document.createElement('img'); im.src = s.img + '?v=1'; im.alt = ''; im.loading = 'lazy';
+      if (s.pixel) im.classList.add('is-px');
+      slide.appendChild(im);
+    }
+    deckTrack.appendChild(slide);
+  });
+  deckVp.appendChild(deckTrack);
+
+  // controls over the media (Miu Miu): play/pause bottom-left, prev/next on the sides
+  const DICON = {
+    play:  '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="7.2" y="5.5" width="3.3" height="13" rx=".4"/><rect x="13.5" y="5.5" width="3.3" height="13" rx=".4"/></svg>',
+    prev:  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>',
+    next:  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>',
+  };
+  const deckToggle = document.createElement('button'); deckToggle.type = 'button'; deckToggle.className = 'nav-deck-toggle';
+  const deckPrev = document.createElement('button'); deckPrev.type = 'button'; deckPrev.className = 'nav-deck-arrow nav-deck-arrow--prev';
+  deckPrev.setAttribute('aria-label', 'Previous slide'); deckPrev.setAttribute('data-i18n-aria', 'nav.deckPrev'); deckPrev.innerHTML = DICON.prev;
+  const deckNext = document.createElement('button'); deckNext.type = 'button'; deckNext.className = 'nav-deck-arrow nav-deck-arrow--next';
+  deckNext.setAttribute('aria-label', 'Next slide'); deckNext.setAttribute('data-i18n-aria', 'nav.deckNext'); deckNext.innerHTML = DICON.next;
+  deckVp.append(deckToggle, deckPrev, deckNext);
+
+  const deckCap = document.createElement('a'); deckCap.className = 'nav-deck-cap';
+  deck.append(deckVp, deckCap);
+  primary.appendChild(deck);
+
+  // ── carousel control ──
+  const DECK_N = NAV_DECK.length;
+  const deckReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DECK_DELAY = 4200;
+  // translate a single i18n key to the active language (falls back to the English label)
+  const tKey = (key, fb) => {
+    const row = T[key]; const lang = (document.documentElement.lang || 'en').split('-')[0];
+    if (!row) return fb;
+    return lang === 'en' ? (row.en != null ? row.en : fb) : (row[lang] != null ? row[lang] : (row.en != null ? row.en : fb));
+  };
+  const deckVideos = () => [...deckTrack.querySelectorAll('video')];
+  let deckIndex = 0, deckTimer = null, deckPlaying = true;
+  const setToggleIcon = () => {
+    deckToggle.innerHTML = deckPlaying ? DICON.pause : DICON.play;
+    const lbl = deckPlaying ? tKey('nav.deckPause', 'Pause') : tKey('nav.deckPlay', 'Play');
+    deckToggle.setAttribute('aria-label', lbl);
+  };
+  const refreshCap = () => { const s = NAV_DECK[deckIndex]; deckCap.href = s.href; deckCap.textContent = tKey(s.capKey, s.cap); };
+  const updateArrows = () => { deckPrev.disabled = deckIndex === 0; deckNext.disabled = deckIndex === DECK_N - 1; };
+  const deckPlayActive = () => {
+    deckVideos().forEach((v) => {
+      const active = deckTrack.children[deckIndex] && deckTrack.children[deckIndex].contains(v);
+      if (active && deckPlaying) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      else { v.pause(); }
+    });
+  };
+  // wrap=true for auto-advance (loops past the ends); false for the arrows (bounded, like Miu Miu)
+  const deckShow = (i, wrap = true) => {
+    deckIndex = wrap ? ((i % DECK_N + DECK_N) % DECK_N) : Math.max(0, Math.min(DECK_N - 1, i));
+    deckTrack.style.transform = `translateX(${-deckIndex * 100}%)`;
+    deckToggle.hidden = !NAV_DECK[deckIndex].video;   // play/pause belongs to the video slide only (Miu Miu)
+    refreshCap(); updateArrows(); deckPlayActive();
+  };
+  const armTimer = () => {
+    if (deckTimer) { clearInterval(deckTimer); deckTimer = null; }
+    if (deckPlaying && !deckReduce) deckTimer = setInterval(() => deckShow(deckIndex + 1), DECK_DELAY);
+  };
+  const deckStart = () => { deckPlaying = !deckReduce; setToggleIcon(); deckShow(deckIndex); armTimer(); };
+  const deckStop  = () => { if (deckTimer) { clearInterval(deckTimer); deckTimer = null; } deckVideos().forEach((v) => v.pause()); };
+  // play/pause toggles the whole deck (auto-advance + the active video); arrows step one
+  // slide and re-arm the timer so it doesn't jump straight after a manual move
+  deckToggle.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); deckPlaying = !deckPlaying; setToggleIcon(); deckPlayActive(); armTimer(); });
+  deckPrev.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); deckShow(deckIndex - 1, false); armTimer(); });
+  deckNext.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); deckShow(deckIndex + 1, false); armTimer(); });
+  setToggleIcon();
+
+  // utilities: Reserve · Store locator · Contact us · languages
+  const utils = document.createElement('div'); utils.className = 'nav-utils';
+  const RES = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>';
+  const PIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg>';
+  const CHAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+  const util = (href, key, label, svg) => { const a = document.createElement('a'); a.className = 'nav-util'; a.href = href; a.innerHTML = svg + `<span data-i18n="${key}">${label}</span>`; return a; };
+  utils.append(
+    util('/reserve.html', 'nav.reserve', 'Reserve', RES),
+    util('/visit.html', 'nav.findus', 'Store locator', PIN),
+    util('/visit.html', 'nav.contactUs', 'Contact us', CHAT),
+  );
   const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
   LANGS.forEach((l) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = l.native;
     b.addEventListener('click', () => { applyLang(l.code); close(); });
     langRow.appendChild(b);
   });
-  inner.appendChild(langRow);
-  overlay.appendChild(inner);
-  const x = document.createElement('button');
-  x.className = 'nav-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
-  overlay.appendChild(x);
+  utils.appendChild(langRow);
+  primary.appendChild(utils);
+
+  mm.append(primary, expand);
+  overlay.append(bar, mm);
   document.body.appendChild(overlay);
 
-  const open = () => { overlay.hidden = false; requestAnimationFrame(() => overlay.classList.add('on'));
+  let closeTimer = null, closing = false;
+  const finishClose = () => {
+    collapse();                                     // clears .mm-open + category current, panel now gone
+    overlay.hidden = true; overlay.style.removeProperty('--nav-close-x');
+    document.body.classList.remove('nav-menu-open'); // hides the header white bar again
+    deckStop(); deckIndex = 0;                       // stop the carousel + reset to the video slide
+    closing = false; closeTimer = null;
+  };
+  const open = () => {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; closing = false; }   // re-open mid-close
+    // pin the ✕ exactly over the header's ☰ (same box), so it reads as the same control
+    const r = burger.getBoundingClientRect();
+    overlay.style.setProperty('--navx-top', Math.round(r.top) + 'px');
+    overlay.style.setProperty('--navx-left', Math.round(r.left) + 'px');
+    overlay.style.removeProperty('--nav-close-x');  // open from the default translateX(-100%)
+    document.body.classList.add('nav-menu-open');   // registers the header's white bar behind the scrim
+    // .on flips visibility:hidden→visible; the overlay's children aren't focusable
+    // until then, so trap AFTER the class lands (next frame), not synchronously.
+    overlay.hidden = false; requestAnimationFrame(() => { overlay.classList.add('on'); trapFocus(overlay, burger); });
+    deckStart();                                    // start the featured carousel + play its video
     burger.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; };
-  const close = () => { overlay.classList.remove('on'); burger.setAttribute('aria-expanded', 'false');
-    document.documentElement.style.overflow = ''; setTimeout(() => { overlay.hidden = true; }, 420); };
+  // CLOSE (exactly Miu Miu): just REMOVE .on — the base CSS rules ARE the close
+  // transition (content leaves first at delay 0; the bar then retracts .18s after a
+  // .22s hold; the scrim fades .2s after a .2s hold). We measure the bar's right edge
+  // first so an open sub-panel clears too, and DON'T collapse it early (it rides the
+  // bar out as one block); collapse only once it's gone, in finishClose.
+  const close = () => {
+    if (closing || overlay.hidden) return; closing = true;
+    releaseTrap();                                  // return focus to the ☰ trigger
+    const menu = overlay.classList.contains('mm-open') ? expand : primary;
+    overlay.style.setProperty('--nav-close-x', Math.ceil(menu.getBoundingClientRect().right + 8) + 'px');
+    overlay.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = '';
+    closeTimer = setTimeout(finishClose, 460);      // > content .2s and bar/scrim .4s
+  };
   burger.addEventListener('click', open);
   x.addEventListener('click', close);
-  overlay.addEventListener('click', (e) => { if (e.target.closest('.nav-ov-link')) close(); });
+  overlay.addEventListener('click', (e) => {
+    // a real link (sub-page, featured image, utility) navigates + closes …
+    if (e.target.closest('a[href]')) { close(); return; }
+    // … and clicking the dimmed space to the RIGHT of the white menu closes it too.
+    // (Category buttons live inside .nav-mm, so they still just expand a sub-panel.)
+    if (!e.target.closest('.nav-mm') && !e.target.closest('.nav-bar')) close();
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+
+  // the panel is fully wired — let CSS promote it to the primary nav at all widths
+  document.documentElement.classList.add('js-nav');
+
+  // the panel is built AFTER setupLanguage's initial pass, so its fresh [data-i18n]
+  // labels are still English — translate them now to the active language
+  applyLang((document.documentElement.lang || 'en').split('-')[0]);
+}
+
+/* ---- header Search — a scored, fuzzy, bilingual site search (built lazily) ----
+ * Replaces the old substring filter. A tokenised query is scored per field
+ * (exact word > word-prefix > substring > fuzzy subsequence) across bilingual
+ * labels + a keyword/synonym/pinyin index, so "shaomai", "烧麦", "crab", "蟹黄",
+ * "book a table", "hours", "开门" and typos like "reserv" all resolve. Results
+ * are ranked, tagged by category, and match-highlighted, with ↑/↓/↵ keyboard
+ * nav and recent/popular suggestions. Index carries en + zh (other langs fall
+ * back to en, per the site convention); kw holds English + 汉字 + pinyin. */
+const SEARCH_INDEX = [
+  // ── pages ──
+  { cat:'page', l:'Menu',            lz:'菜单',       s:'The eight fillings',        sz:'八种馅料',            h:'/menu.html',     kw:'menu dishes fillings caidan 菜单 菜品 点单 烧麦 shaomai' },
+  { cat:'page', l:'Reserve a table', lz:'预订餐位',   s:'Book at Qianmen',           sz:'前门店预订',          h:'/reserve.html', kw:'reserve booking book table reservation yuding dingwei 预订 订位 订桌 订餐 预约 book' },
+  { cat:'page', l:'Visit',           lz:'到访',       s:'Hours · directions · houses', sz:'时间 · 交通 · 门店', h:'/visit.html',   kw:'visit hours address location directions map daofang mendian 到访 门店 地址 位置' },
+  { cat:'page', l:'Heritage',        lz:'传承',       s:'The story, since 1738',      sz:'始于 1738 的故事',    h:'/heritage.html', kw:'heritage history story 1738 qianlong chuancheng lishi 传承 历史 故事 老字号 御赐' },
+  { cat:'page', l:'The Process',     lz:'工序',       s:'手工 · how it is made',       sz:'手工制作的工序',      h:'/process.html', kw:'process craft handmade making shougong gongxu 工序 手工 制作 24 folds 二十四褶 走槌' },
+  { cat:'page', l:'The Shaomai',     lz:'烧麦',       s:'Turn one in 3D',             sz:'3D 立体查看',         h:'/shaomai.html', kw:'shaomai shao mai 3d model 烧麦 烧卖 石榴嘴 荷叶边' },
+  { cat:'page', l:'Gifts',           lz:'礼物',       s:'The shop',                   sz:'礼品商店',            h:'/shop.html',    kw:'gifts shop store buy products liwu shangdian 礼物 礼品 商店 购买 礼盒 gift' },
+  { cat:'page', l:'Archive',         lz:'档案',       s:'档案 · the vault',            sz:'典藏档案',            h:'/archives.html', kw:'archive vault records dangan 档案 典藏 史料' },
+  { cat:'page', l:'FAQ',             lz:'常见问题',   s:'Common questions',           sz:'常见问题解答',        h:'/faq.html',     kw:'faq questions help support wenti bangzhu 常见问题 帮助 疑问' },
+  { cat:'page', l:'Tour',            lz:'导览',       s:'Step inside in 3D',          sz:'3D 场景导览',         h:'/tour.html',    kw:'tour 3d scene daolan 导览 参观 场景' },
+  { cat:'help', l:'Contact us',      lz:'联系我们',   s:'Call · email · service',      sz:'电话 · 邮件 · 客服',  act:'contact',     kw:'contact customer service lianxi kefu 联系 客服 电话 邮件 phone email' },
+  // ── the eight fillings (real menu, verified prices, all /屉) ──
+  { cat:'dish', l:'Classic Pork & Scallion', lz:'传统猪肉大葱', s:'¥48 · 一屉', sz:'¥48 · 一屉', h:'/menu.html', kw:'pork scallion zhurou dacong 猪肉 大葱 classic 传统 48' },
+  { cat:'dish', l:'Vegetable',               lz:'素馅',         s:'¥48 · 一屉', sz:'¥48 · 一屉', h:'/menu.html', kw:'vegetable vegetarian veg sucai su 素 素馅 素食 48' },
+  { cat:'dish', l:'Lamb & Scallion',         lz:'羊肉大葱',     s:'¥52 · 一屉', sz:'¥52 · 一屉', h:'/menu.html', kw:'lamb mutton scallion yangrou 羊肉 大葱 52' },
+  { cat:'dish', l:'Assorted',                lz:'什锦',         s:'¥55 · 一屉', sz:'¥55 · 一屉', h:'/menu.html', kw:'assorted mixed sampler shijin 什锦 拼盘 55' },
+  { cat:'dish', l:'Three Delicacies',        lz:'传统三鲜',     s:'¥58 · 一屉', sz:'¥58 · 一屉', h:'/menu.html', kw:'three delicacies fresh sanxian 三鲜 传统 58' },
+  { cat:'dish', l:'Leek & Shrimp',           lz:'韭菜鲜虾',     s:'¥58 · 一屉', sz:'¥58 · 一屉', h:'/menu.html', kw:'leek shrimp prawn jiucai xianxia 韭菜 鲜虾 虾 58' },
+  { cat:'dish', l:'Colourful Seafood',       lz:'彩炫海鲜',     s:'¥88 · 一屉', sz:'¥88 · 一屉', h:'/menu.html', kw:'seafood colourful colorful caixuan haixian 海鲜 彩炫 88' },
+  { cat:'dish', l:'Crab Roe',                lz:'蟹黄',         s:'¥128 · seasonal', sz:'¥128 · 时令', h:'/menu.html', kw:'crab roe xiehuang seasonal 蟹黄 蟹 时令 128 premium' },
+  // ── houses ──
+  { cat:'house', l:'Qianmen house',     lz:'前门店',   s:'The flagship · No. 36 Qianmen St', sz:'旗舰店 · 前门大街 36 号', h:'/visit.html', kw:'qianmen flagship qianmen street 36 前门 前门大街 旗舰 dongcheng 东城' },
+  { cat:'house', l:'Yongdingmen house', lz:'永定门店', s:'Yongdingmen Inner East St',        sz:'永定门内东街',           h:'/visit.html', kw:'yongdingmen 永定门 永定门内' },
+  { cat:'house', l:'Fangzhuang house',  lz:'方庄店',   s:'Fangzhuang · Pufang Rd',           sz:'方庄 · 蒲芳路',          h:'/visit.html', kw:'fangzhuang pufang 方庄 蒲芳路 fengtai 丰台' },
+  // ── shop (real catalogue slugs) ──
+  { cat:'gift', l:'Rainbow Seafood Shaomai', lz:'彩炫海鲜烧麦', s:'The shop · ¥88', sz:'商店 · ¥88', h:'/product.html?slug=shaomai-seafood',   kw:'seafood shaomai caixuan 彩炫 海鲜 烧麦 signature shop 88' },
+  { cat:'gift', l:'Fried Triangle',          lz:'炸三角',       s:'The shop · ¥12', sz:'商店 · ¥12', h:'/product.html?slug=fried-triangle',    kw:'fried triangle zhasanjiao samosa 炸三角 小吃 snack shop 12' },
+  { cat:'gift', l:'Qianlong Cabbage',        lz:'乾隆白菜',     s:'The shop · ¥32', sz:'商店 · ¥32', h:'/product.html?slug=qianlong-cabbage',  kw:'qianlong cabbage baicai 乾隆白菜 凉菜 dish shop 32' },
+  // ── help / quick facts ──
+  { cat:'help', l:'Opening hours',   lz:'营业时间',   s:'Daily 10:00 – 21:00', sz:'每日 10:00 – 21:00', h:'/visit.html', kw:'hours open opening time daily yingye shijian 营业时间 开门 几点 关门 time when' },
+  { cat:'help', l:'Getting there',   lz:'交通路线',   s:'Subway · directions',  sz:'地铁 · 交通',        h:'/visit.html', kw:'directions getting there subway metro map jiaotong 交通 地铁 怎么去 路线 parking' },
+  { cat:'help', l:'Payment',         lz:'支付方式',   s:'WeChat · Alipay · UnionPay', sz:'微信 · 支付宝 · 银联', h:'/visit.html', kw:'payment pay wechat alipay unionpay cash zhifu 支付 微信 支付宝 银联 现金' },
+  { cat:'help', l:'Account',         lz:'账户',       s:'Sign in · reservations', sz:'登录 · 预订记录', h:'/account.html', kw:'account sign in login register zhanghu 账户 登录 注册 我的' },
+];
+const SEARCH_CATS = { page:{en:'Pages',zh:'页面'}, dish:{en:'Shaomai',zh:'烧麦'}, house:{en:'Houses',zh:'门店'}, gift:{en:'Gifts',zh:'礼物'}, help:{en:'Help',zh:'帮助'} };
+const SEARCH_POPULAR = ['/menu.html', '/reserve.html', '/visit.html', '/shop.html', '/heritage.html'];
+const SEARCH_UI = {
+  ph:     { en:'Search 都一处 — dishes · houses · gifts', zh:'搜索都一处 — 烧麦 · 门店 · 礼物' },
+  popular:{ en:'Popular', zh:'热门' },
+  recent: { en:'Recent',  zh:'最近' },
+  clear:  { en:'Clear',   zh:'清除' },
+  empty:  { en:'Nothing found — try “shaomai”, “crab”, “hours”, or a house.', zh:'未找到 — 试试“烧麦”“蟹黄”“营业时间”或某家门店。' },
+};
+const _sLang = () => (document.documentElement.lang || 'en').split('-')[0];
+const _sT = (o) => (o && o[_sLang()] != null) ? o[_sLang()] : (o ? o.en : '');
+const _sLabel = (d) => (_sLang() === 'zh' && d.lz) ? d.lz : d.l;
+const _sSub   = (d) => (_sLang() === 'zh' && d.sz != null) ? d.sz : d.s;
+// scoring: exact word 100 · word-prefix 78 · substring 52 · fuzzy subsequence 24
+function _sFuzzy(hay, needle) { let i = 0; for (const c of hay) { if (c === needle[i]) i++; if (i === needle.length) return true; } return false; }
+function _sTokenScore(text, tok, allowFuzzy) {
+  if (!text) return 0;
+  const words = text.split(/[\s·—,/&()]+/).filter(Boolean);
+  if (words.includes(tok)) return 100;
+  if (words.some((w) => w.startsWith(tok))) return 78;
+  if (text.indexOf(tok) >= 0) return 52;
+  if (allowFuzzy && tok.length >= 3 && _sFuzzy(text, tok)) return 24;   // fuzzy ONLY on the short label — a subsequence over the long kw blob over-matches
+  return 0;
+}
+const _sCatPrio = { page: 6, dish: 5, house: 4, help: 3, gift: 3 };
+function _sScore(d, tokens) {
+  const label = _sLabel(d).toLowerCase();
+  const sub = String(_sSub(d)).toLowerCase();
+  const kw = (d.kw + ' ' + d.l + ' ' + (d.lz || '') + ' ' + d.s + ' ' + (d.sz || '')).toLowerCase();
+  let total = 0;
+  for (const tok of tokens) {
+    const best = Math.max(_sTokenScore(label, tok, true) * 1.6, _sTokenScore(sub, tok, false) * 1.15, _sTokenScore(kw, tok, false));
+    if (best === 0) return -1;                        // every token must hit somewhere (AND)
+    total += best;
+  }
+  return total + (_sCatPrio[d.cat] || 0);            // small category tiebreak (pages > dishes > houses > help/gifts)
+}
+function _sRecentGet() { try { return JSON.parse(localStorage.getItem('duyichu_recent') || '[]'); } catch (e) { return []; } }
+function _sRecentAdd(q) { q = q.trim(); if (!q) return; try { let r = _sRecentGet().filter((x) => x.toLowerCase() !== q.toLowerCase()); r.unshift(q); localStorage.setItem('duyichu_recent', JSON.stringify(r.slice(0, 6))); } catch (e) { /* private mode */ } }
+function _sRecentClear() { try { localStorage.removeItem('duyichu_recent'); } catch (e) { /* private mode */ } }
+// highlight the earliest-matching token inside a label (DOM-safe — query never touches innerHTML)
+function _sMark(text, tokens) {
+  const frag = document.createDocumentFragment(); const low = text.toLowerCase();
+  let pos = -1, len = 0;
+  for (const t of tokens) { const i = low.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) { pos = i; len = t.length; } }
+  if (pos < 0) { frag.appendChild(document.createTextNode(text)); return frag; }
+  if (pos > 0) frag.appendChild(document.createTextNode(text.slice(0, pos)));
+  const m = document.createElement('mark'); m.textContent = text.slice(pos, pos + len); frag.appendChild(m);
+  if (pos + len < text.length) frag.appendChild(document.createTextNode(text.slice(pos + len)));
+  return frag;
+}
+
+/* ---- Pagefind full-text — loaded lazily from the built /pagefind bundle. In dev
+ * (vite serves source, no bundle) the import 404s and search falls back to the
+ * curated index above; in production it powers real full-text search over every
+ * word on the site, with highlighted snippets + deep-links to the matching section. */
+let _pf = null, _pfTried = false;
+async function loadPagefind() {
+  if (_pfTried) return _pf;
+  _pfTried = true;
+  try {
+    const mod = await import(/* @vite-ignore */ (location.origin + '/pagefind/pagefind.js'));
+    await mod.options({ excerptLength: 24 });
+    _pf = mod;
+  } catch (e) { _pf = null; }                          // dev / bundle absent → curated fallback
+  return _pf;
+}
+// a result URL → a thumbnail the site already ships (glyph fallback on miss/error)
+const _sThumbMap = {
+  '/menu': '/images/dish-crab.png', '/shaomai': '/images/dish-three.png',
+  '/heritage': '/images/mosaic-craft.webp', '/process': '/images/mosaic-folding.png',
+  '/visit': '/images/house-qianmen.webp', '/reserve': '/images/house-qianmen.webp',
+  '/shop': '/shop/shaomai-crab.webp', '/archives': '/images/mosaic-steamer.webp',
+  '/tour': '/heritage/pixel/band_dining_full.png',
+};
+function _sCleanUrl(u) { if (!u) return '/'; if (u[0] !== '/' && !/^https?:/.test(u)) u = '/' + u; return u; }
+// keep results in the visitor's language: Pagefind stores the localized pages
+// without their /<lang>/ prefix, so re-apply the current page's prefix (the
+// prerendered /zh/… /ja/… pages exist) — else a zh visitor lands on the en page.
+function _sUrlLang() { const m = location.pathname.match(/^\/(zh|ja|ko|fr|de|es|ru)(?=\/|$)/); return m ? m[1] : 'en'; }
+function _sLocalizeUrl(u) {
+  u = _sCleanUrl(u); if (/^https?:/.test(u)) return u;
+  const lang = _sUrlLang();                            // the page's URL language == Pagefind's content language (reliable)
+  u = u.replace(/^\/(zh|zh-cn|ja|ko|fr|de|es|ru)(?=\/)/, '');
+  return (lang !== 'en') ? '/' + lang + u : u;
+}
+function _sPageKey(u) { return _sCleanUrl(u).replace(/^\/(zh-cn|zh|ja|ko|fr|de|es|ru)(?=\/)/, '').replace(/(index)?\.html.*$/, '').replace(/#.*$/, '').replace(/\/$/, '') || '/'; }
+function _sCleanTitle(t) { return t ? (t.replace(/^\s*都一处\s*[·|–—-]\s*/, '').replace(/\s*[|–—-]\s*都一处.*$/, '').trim() || t) : ''; }
+function _sThumb(url) {
+  const box = document.createElement('span'); box.className = 'hd-sr__thumb';
+  const src = _sThumbMap[_sPageKey(url)];
+  if (src) { const img = document.createElement('img'); img.src = src; img.alt = '';   // eager: few, small, and the overlay is already on-demand
+    img.addEventListener('error', () => { box.classList.add('is-glyph'); box.textContent = '都'; }); box.appendChild(img); }
+  else { box.classList.add('is-glyph'); box.textContent = '都'; }
+  return box;
+}
+// instant-answer cards for the four highest-intent queries (facts are the house's real ones)
+const _sAnswers = [
+  { kind: 'hours',   re: /\b(hours?|open(ing)?|clos(e|ing)|time|when)\b|营业|开门|关门|几点|时间/i },
+  { kind: 'phone',   re: /\b(phone|call|tel|telephone|number)\b|电话|致电|号码/i },
+  { kind: 'address', re: /\b(address|where|location|map|directions?|subway|metro|getting there)\b|地址|在哪|位置|怎么去|地铁|交通|路线/i },
+  { kind: 'reserve', re: /\b(book(ing)?|reserv(e|ation)?|table)\b|预订|订位|订桌|订餐|预约/i },
+];
+function _sAnswerKind(q) { for (const a of _sAnswers) if (a.re.test(q)) return a.kind; return null; }
+function _sAnswerCard(kind, onNav) {
+  const zh = _sLang() === 'zh';
+  const F = {
+    hours:   { k: zh ? '营业时间' : 'Opening hours',   v: zh ? '每日 10:00 – 21:00' : 'Daily · 10:00 – 21:00',                       cta: zh ? '查看门店 →' : 'Visit →',    href: '/visit.html' },
+    phone:   { k: zh ? '致电订位' : 'Call us',         v: '+86 10 6301 2841',                                                       cta: zh ? '拨打 →' : 'Call →',        href: 'tel:+861063012841' },
+    address: { k: zh ? '前门旗舰店' : 'Qianmen flagship', v: zh ? '北京市东城区前门大街 36 号' : 'No. 36 Qianmen Street, Dongcheng, Beijing', cta: zh ? '路线 →' : 'Directions →',  href: '/visit.html' },
+    reserve: { k: zh ? '预订餐位' : 'Reserve a table', v: zh ? '前门店 · 建议提前预订' : 'Book at the Qianmen house',                cta: zh ? '预订 →' : 'Reserve →',     href: '/reserve.html' },
+  }[kind];
+  const c = document.createElement('div'); c.className = 'hd-ans';
+  const t = document.createElement('div'); t.className = 'hd-ans__t';
+  const k = document.createElement('span'); k.className = 'hd-ans__k'; k.textContent = F.k;
+  const v = document.createElement('span'); v.className = 'hd-ans__v'; v.textContent = F.v;
+  t.append(k, v);
+  const a = document.createElement('a'); a.className = 'hd-ans__cta'; a.href = F.href; a.textContent = F.cta;
+  a.addEventListener('click', onNav);
+  c.append(t, a); return c;
+}
+
+let _searchOv = null;
+function openSearch() { if (!_searchOv) _searchOv = buildSearch(); _searchOv.open(); }
+function buildSearch() {
+  const ov = document.createElement('div'); ov.className = 'hd-searchov'; ov.hidden = true;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Search');
+  const bar = document.createElement('div'); bar.className = 'hd-searchov__bar';
+  const ico = document.createElement('span'); ico.className = 'hd-searchov__ico'; ico.setAttribute('aria-hidden', 'true');
+  ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg>';
+  const input = document.createElement('input'); input.className = 'hd-searchov__input'; input.type = 'search';
+  input.autocomplete = 'off'; input.setAttribute('aria-label', 'Search'); input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-controls', 'hd-searchov-list');
+  const x = document.createElement('button'); x.className = 'hd-searchov__x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  bar.append(ico, input, x);
+  const list = document.createElement('div'); list.className = 'hd-searchov__list'; list.id = 'hd-searchov-list'; list.setAttribute('role', 'listbox');
+  ov.append(bar, list); document.body.appendChild(ov);
+
+  let rows = [], active = -1, query = '';
+  const setActive = (i) => {
+    if (rows[active]) { rows[active].classList.remove('is-active'); rows[active].setAttribute('aria-selected', 'false'); }
+    active = i;
+    if (rows[active]) { rows[active].classList.add('is-active'); rows[active].setAttribute('aria-selected', 'true'); rows[active].scrollIntoView({ block: 'nearest' }); }
+  };
+  const go = (d) => { _sRecentAdd(query); if (d.act === 'contact') { close(); openContact(); } else { location.href = d.h; } };
+  const rowEl = (d, tokens) => {
+    const a = document.createElement(d.act ? 'button' : 'a'); a.className = 'hd-sr'; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false');
+    if (d.act) { a.type = 'button'; } else { a.href = d.h; }
+    const l = document.createElement('span'); l.className = 'hd-sr__l'; l.appendChild(tokens && tokens.length ? _sMark(_sLabel(d), tokens) : document.createTextNode(_sLabel(d)));
+    const s = document.createElement('span'); s.className = 'hd-sr__s'; s.textContent = _sSub(d);
+    const c = document.createElement('span'); c.className = 'hd-sr__cat'; c.textContent = _sT(SEARCH_CATS[d.cat]);
+    a.append(l, s, c);
+    a.addEventListener('click', (e) => { if (d.act) e.preventDefault(); go(d); });
+    rows.push(a); return a;
+  };
+  const head = (txt) => { const h = document.createElement('div'); h.className = 'hd-srx-head'; h.textContent = txt; return h; };
+
+  const emptyMsg = () => { const e = document.createElement('p'); e.className = 'hd-sr-empty'; e.textContent = _sT(SEARCH_UI.empty); list.appendChild(e); };
+  const saveRecent = () => _sRecentAdd(query);
+  const renderSuggestions = () => {                     // empty query: recent chips + popular rows
+    const recent = _sRecentGet();
+    if (recent.length) {
+      const hr = head(_sT(SEARCH_UI.recent));
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'hd-srx-clear'; clr.textContent = _sT(SEARCH_UI.clear);
+      clr.addEventListener('click', () => { _sRecentClear(); run(''); });
+      hr.appendChild(clr); list.appendChild(hr);
+      const chips = document.createElement('div'); chips.className = 'hd-srx-chips';
+      recent.forEach((r) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'hd-srx-chip'; b.textContent = r; b.addEventListener('click', () => { input.value = r; run(r); input.focus(); }); chips.appendChild(b); });
+      list.appendChild(chips);
+    }
+    list.appendChild(head(_sT(SEARCH_UI.popular)));
+    SEARCH_POPULAR.map((h) => SEARCH_INDEX.find((d) => d.h === h)).filter(Boolean).forEach((d) => list.appendChild(rowEl(d, null)));
+  };
+  const renderCurated = (q) => {                        // fallback: dev / no Pagefind bundle
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = SEARCH_INDEX.map((d) => ({ d, sc: _sScore(d, tokens) })).filter((o) => o.sc > 0)
+      .sort((a, b) => b.sc - a.sc || _sLabel(a.d).localeCompare(_sLabel(b.d)));
+    if (!hits.length && !list.querySelector('.hd-ans')) { emptyMsg(); return; }
+    hits.forEach((o) => list.appendChild(rowEl(o.d, tokens)));
+  };
+  const renderResults = (q, data) => {                  // Pagefind full-text: thumb + title + snippet + deep-links
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!data.length && !list.querySelector('.hd-ans')) { emptyMsg(); return; }
+    data.forEach((d) => {
+      const g = document.createElement('div'); g.className = 'hd-srg';
+      const a = document.createElement('a'); a.className = 'hd-sr hd-sr--ft'; a.href = _sLocalizeUrl(d.url);
+      a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false');
+      a.appendChild(_sThumb(d.url));
+      const main = document.createElement('div'); main.className = 'hd-sr__main';
+      const l = document.createElement('span'); l.className = 'hd-sr__l'; l.appendChild(_sMark(_sCleanTitle((d.meta && d.meta.title) || ''), tokens));
+      const ex = document.createElement('p'); ex.className = 'hd-sr__ex'; ex.innerHTML = d.excerpt || '';   // Pagefind excerpt = our own indexed content + its <mark>; never raw user input
+      main.append(l, ex); a.appendChild(main);
+      a.addEventListener('click', saveRecent);
+      g.appendChild(a); rows.push(a);
+      (d.sub_results || []).filter((sr) => sr.url && sr.url.indexOf('#') >= 0 && _sLocalizeUrl(sr.url) !== _sLocalizeUrl(d.url)).slice(0, 2).forEach((sr) => {
+        const s = document.createElement('a'); s.className = 'hd-sr__sub'; s.href = _sLocalizeUrl(sr.url);
+        s.setAttribute('role', 'option'); s.setAttribute('aria-selected', 'false');
+        const ar = document.createElement('span'); ar.className = 'hd-sr__subarrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '↳';
+        const st = document.createElement('span'); st.textContent = _sCleanTitle(sr.title || '');
+        s.append(ar, st); s.addEventListener('click', saveRecent);
+        g.appendChild(s); rows.push(s);
+      });
+      list.appendChild(g);
+    });
+  };
+  let seq = 0;
+  const run = async (q) => {
+    const mine = ++seq; query = q; const qt = q.trim();
+    list.textContent = ''; rows = []; active = -1;
+    if (!qt) { renderSuggestions(); return; }
+    const ans = _sAnswerKind(qt); if (ans) list.appendChild(_sAnswerCard(ans, saveRecent));   // instant answer on top
+    const pf = await loadPagefind(); if (mine !== seq) return;
+    if (pf) {
+      let s = null; try { s = await pf.debouncedSearch(qt); } catch (e) { s = null; }
+      if (mine !== seq || s === null) return;           // s === null → superseded by a newer keystroke
+      const data = await Promise.all(s.results.slice(0, 8).map((r) => r.data())); if (mine !== seq) return;
+      renderResults(qt, data);
+    } else { renderCurated(qt); }
+    if (rows.length) setActive(0);                       // pre-select the top hit for ↵
+  };
+
+  const close = () => { releaseTrap(); ov.classList.remove('on'); document.documentElement.style.overflow = ''; setTimeout(() => { ov.hidden = true; }, 300); };
+  const open = () => { input.value = ''; run(''); ov.hidden = false; requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); input.focus(); }); document.documentElement.style.overflow = 'hidden'; };
+  input.placeholder = _sT(SEARCH_UI.ph);
+  input.addEventListener('input', () => { input.placeholder = _sT(SEARCH_UI.ph); run(input.value); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (rows.length) setActive((active + 1) % rows.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (rows.length) setActive((active - 1 + rows.length) % rows.length); }
+    else if (e.key === 'Enter') { const el = rows[active] || rows[0]; if (el) { e.preventDefault(); el.click(); } }
+  });
+  x.addEventListener('click', close);
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) close(); });
+  return { open, close };
+}
+
+/* ---- Contact us — a slide-out Customer Service drawer (built lazily) -------
+ * Mirrors Miu Miu's "Contact us" drawer: a right-side white panel over a dim
+ * scrim, a titled column of contact rows (label-left, icon-right), and the
+ * house's service hours at the foot. Every channel is a real one. */
+let _csOv = null;
+function openContact() { if (!_csOv) _csOv = buildContact(); _csOv.open(); }
+function buildContact() {
+  const PHONE = '+86 10 6301 2841', TEL = '+861063012841', EMAIL = 'reservations@duyichu.com';
+  const IC = {
+    phone: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg>',
+    mail: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg>',
+    pin: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg>',
+    cal: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
+  };
+  const ov = document.createElement('div'); ov.className = 'cs-drawer'; ov.hidden = true;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Customer Service');
+  const panel = document.createElement('aside'); panel.className = 'cs-panel';
+  const x = document.createElement('button'); x.className = 'cs-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  const title = document.createElement('h2'); title.className = 'cs-title'; title.setAttribute('data-i18n', 'cs.title'); title.textContent = 'Customer Service';
+  const rows = document.createElement('div'); rows.className = 'cs-rows';
+  const row = (href, key, label, icon, sub) => {
+    const a = document.createElement('a'); a.className = 'cs-row'; a.href = href;
+    a.innerHTML = `<span class="cs-row__l"><span class="cs-row__k" data-i18n="${key}">${label}</span>` +
+      (sub ? `<span class="cs-row__s">${sub}</span>` : '') + '</span>' +
+      `<span class="cs-row__i">${icon}</span>`;
+    return a;
+  };
+  // single-line rows (uniform 58px, exactly like Miu Miu); the tel:/mailto: still carry the number/address
+  rows.append(
+    row('tel:' + TEL, 'cs.call', 'Call us', IC.phone),
+    row('mailto:' + EMAIL, 'cs.email', 'Send us an email', IC.mail),
+    row('/visit.html', 'cs.store', 'Find a store', IC.pin),
+    row('/reserve.html', 'cs.reserve', 'Reserve a table', IC.cal),
+  );
+  const hours = document.createElement('p'); hours.className = 'cs-hours';
+  hours.innerHTML = '<span data-i18n="cs.hoursL">Service hours</span><br><span data-i18n="cs.hours">Daily 10:00 – 21:00 · Beijing (CST)</span>';
+  panel.append(x, title, rows, hours);
+  ov.append(panel); document.body.appendChild(ov);
+  const close = () => { releaseTrap(); ov.classList.remove('on'); document.documentElement.style.overflow = '';
+    document.body.classList.remove('cs-open'); setTimeout(() => { ov.hidden = true; }, 360); };
+  const open = () => {
+    ov.hidden = false; requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); });
+    document.documentElement.style.overflow = 'hidden';
+    document.body.classList.add('cs-open');   // keeps the hero header revealed behind the drawer
+    try { applyLang((document.documentElement.lang || 'en').split('-')[0]); } catch (e) { /* keep en */ }
+  };
+  x.addEventListener('click', close);
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });   // click the scrim to close
+  rows.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });   // a channel navigates → close
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) close(); });
+  return { open, close };
+}
+
+/* ---- footer — a faithful copy of the miumiu.com footer (measured 2026-08-17),
+ * built once and dropped into every page's <footer class="footer"> (one source
+ * of truth). Layout mirrors Miu Miu exactly: a left INTRO block (newsletter +
+ * Follow-us, ~400px) beside four equal link columns (accordions on a phone),
+ * then a giant wordmark, then a copyright bar with a region/language selector.
+ * Miu Miu's spacing / Work Sans typography / proportions on 都一处's dark-lacquer
+ * + gold skin (Kevin: copy layout & sizing, keep our colour).
+ * Special hrefs: '#contact' opens the Customer-Service drawer; '#cookies'
+ * re-opens the cookie notice; social links are placeholders (owner adds the
+ * real handles — see FOOTER_SOCIAL). */
+const FOOTER_COLS = [
+  { h: 'ft.contacts', en: 'Contacts', links: [
+    { i: 'cs.call',       en: 'Call us',        href: 'tel:+861063012841' },
+    { i: 'ft.email',      en: 'Email us',       href: 'mailto:reservations@duyichu.com' },
+    { i: 'nav.contactUs', en: 'Contact us',     href: '#contact' },
+    { i: 'cs.store',      en: 'Find a store',   href: '/visit.html' },
+  ] },
+  { h: 'ft.support', en: 'Support', links: [
+    { i: 'nav.findus',  en: 'Store locator',   href: '/visit.html' },
+    { i: 'cs.reserve',  en: 'Reserve a table', href: '/reserve.html' },
+    { i: 'nav.faq',     en: 'FAQ',             href: '/faq.html' },
+    { i: 'nav.gifts',   en: 'Gifts',           href: '/shop.html' },
+    { i: 'ft.sitemap',  en: 'Sitemap',         href: '/sitemap.html' },
+  ] },
+  { h: 'ft.company', en: 'Company', links: [
+    { i: 'nav.heritage',       en: 'Heritage',       href: '/heritage.html' },
+    { i: 'nav.master',         en: 'The Master',     href: '/master.html' },
+    { i: 'nav.process',        en: 'The Process',    href: '/process.html' },
+    { i: 'nav.archive',        en: 'Archive',        href: '/archives.html' },
+    { i: 'ft.sustainability',  en: 'Sustainability', href: '/sustainability.html' },
+    { i: 'ft.careers',         en: 'Careers',        href: '/careers.html' },
+  ] },
+  { h: 'ft.legal', en: 'Legal', links: [
+    { i: 'ft.privacy',       en: 'Privacy Policy',  href: '/privacy.html' },
+    { i: 'ft.cookies',       en: 'Cookie Policy',   href: '/cookies.html' },
+    { i: 'ft.cookieSet',     en: 'Cookie settings', href: '#cookies' },
+    { i: 'ft.terms',         en: 'Terms',           href: '/terms.html' },
+    { i: 'ft.accessibility', en: 'Accessibility',   href: '/accessibility.html' },
+    { i: 'ft.legalNotice',   en: 'Legal Notice',    href: '/legal-notice.html' },
+    { i: 'ft.credits',       en: 'Image credits',   href: '/image-credits.txt' },
+  ] },
+];
+// Follow us — Beijing platforms. Placeholder hrefs: the owner drops in the real
+// account URLs (WeChat official account, Weibo, 小红书, 抖音, 大众点评).
+const FOOTER_SOCIAL = [
+  { k: 'WeChat',      cn: '微信',      href: '#' },
+  { k: 'Weibo',       cn: '微博',      href: '#' },
+  { k: 'RED',         cn: '小红书',    href: '#' },
+  { k: 'Douyin',      cn: '抖音',      href: '#' },
+  { k: 'Dianping',    cn: '大众点评',  href: '#' },
+];
+
+function buildFooter() {
+  if (document.body.classList.contains('focus-page')) return;   // focused flows (account/login) have no footer
+  let foot = document.querySelector('footer.footer');
+  if (!foot) { foot = document.createElement('footer'); foot.className = 'footer'; document.body.appendChild(foot); }
+  if (foot.dataset.ftBuilt) return;                 // idempotent
+  foot.dataset.ftBuilt = '1';
+  foot.classList.add('ft'); foot.classList.remove('clearafter');
+
+  const esc = (s) => s;   // labels are our own literals
+  const colHTML = (col) => {
+    const links = col.links.map((l) =>
+      `<a class="ft-link" href="${l.href}"${l.href.startsWith('#') ? ' data-ft-act="' + l.href.slice(1) + '"' : ''} data-i18n="${l.i}">${esc(l.en)}</a>`
+    ).join('');
+    return `<div class="ft-col">
+      <button class="ft-col__h" type="button" aria-expanded="false"><span data-i18n="${col.h}">${col.en}</span><span class="ft-col__chev" aria-hidden="true"></span></button>
+      <div class="ft-col__links">${links}</div>
+    </div>`;
+  };
+  const social = FOOTER_SOCIAL.map((s) =>
+    `<a class="ft-social__a" href="${s.href}" aria-label="${s.k}" title="${s.k}"><span class="ft-social__cn">${s.cn}</span><span class="ft-social__en">${s.k}</span></a>`
+  ).join('');
+  const langs = LANGS.map((l) => `<button type="button" class="ft-lang__b" data-lang="${l.code}">${l.native}</button>`).join('');
+
+  foot.innerHTML = `
+    <div class="ft-top">
+      <div class="ft-intro">
+        <form class="ft-news" novalidate>
+          <div class="ft-news__h" data-i18n="ft.newsletter">Subscribe to our newsletter</div>
+          <div class="ft-news__row">
+            <input class="ft-news__input" type="email" required autocomplete="email" aria-label="Email address" data-i18n-ph="ft.emailPh" placeholder="Email address" />
+            <button class="ft-news__btn" type="submit" data-i18n="ft.subscribe">Subscribe</button>
+          </div>
+          <p class="ft-news__note" data-i18n="ft.newsNote">By subscribing you agree to receive our news and confirm you have read our Privacy Policy. You can unsubscribe at any time.</p>
+          <p class="ft-news__ok" data-i18n="ft.thanks" hidden>Thank you. Our newsletter isn't open yet — please check back soon.</p>
+        </form>
+        <div class="ft-social">
+          <span class="ft-social__h" data-i18n="ft.follow">Follow us</span>
+          <div class="ft-social__row">${social}</div>
+        </div>
+      </div>
+      <div class="ft-cols">${FOOTER_COLS.map(colHTML).join('')}</div>
+    </div>
+    <div class="ft-wordmark" role="img" aria-label="都一处 Duyichu">
+      <div class="ft-wm-cell"><span class="ft-wm-char" aria-hidden="true">都</span><span class="ft-wm-py" aria-hidden="true">Du</span></div>
+      <div class="ft-wm-cell"><span class="ft-wm-char" aria-hidden="true">一</span><span class="ft-wm-py" aria-hidden="true">Yi</span></div>
+      <div class="ft-wm-cell"><span class="ft-wm-char" aria-hidden="true">处</span><span class="ft-wm-py" aria-hidden="true">Chu</span></div>
+    </div>
+    <div class="ft-bar">
+      <span class="ft-copy" data-i18n="ft.rights">© 1738 – ${new Date().getFullYear()} 都一处 Duyichu · All rights reserved</span>
+      <div class="ft-region">
+        <button class="ft-region__btn" type="button" aria-expanded="false"><span class="ft-region__globe" aria-hidden="true">◍</span> <span class="ft-region__cur" data-i18n="ft.region">China · English</span></button>
+        <div class="ft-lang" hidden>${langs}</div>
+      </div>
+    </div>`;
+
+  // ── wiring ──
+  // column accordions (mobile): toggle open; on desktop they're always open (CSS)
+  foot.querySelectorAll('.ft-col__h').forEach((h) => h.addEventListener('click', () => {
+    const col = h.closest('.ft-col'); const open = col.classList.toggle('open');
+    h.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }));
+  // special action links (Contact us drawer / Cookie settings)
+  foot.querySelectorAll('[data-ft-act]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (a.dataset.ftAct === 'contact') openContact();
+    else if (a.dataset.ftAct === 'cookies') reopenCookies();
+  }));
+  // social placeholders — don't jump to '#'; a real handle replaces href later
+  foot.querySelectorAll('.ft-social__a').forEach((a) => { if (a.getAttribute('href') === '#') a.addEventListener('click', (e) => e.preventDefault()); });
+  // newsletter — there is no mailing-list backend yet. We validate the address but never
+  // pretend to store it: the confirmation says sign-up isn't open (it used to say "you're on the list").
+  const form = foot.querySelector('.ft-news');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('.ft-news__input');
+    if (!input.value || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.value)) { input.focus(); input.setAttribute('aria-invalid', 'true'); return; }
+    input.removeAttribute('aria-invalid');
+    form.querySelector('.ft-news__row').hidden = true;
+    form.querySelector('.ft-news__note').hidden = true;
+    form.querySelector('.ft-news__ok').hidden = false;
+  });
+  // language selector
+  const rbtn = foot.querySelector('.ft-region__btn'); const lmenu = foot.querySelector('.ft-lang');
+  rbtn.addEventListener('click', () => { const s = lmenu.hidden; lmenu.hidden = !s; rbtn.setAttribute('aria-expanded', s ? 'true' : 'false'); });
+  foot.querySelectorAll('.ft-lang__b').forEach((b) => b.addEventListener('click', () => { applyLang(b.dataset.lang); lmenu.hidden = true; rbtn.setAttribute('aria-expanded', 'false'); }));
+
+  try { applyLang((document.documentElement.lang || 'en').split('-')[0]); } catch (e) { /* keep en */ }
+}
+
+/* re-open the cookie notice from a footer "Cookie settings" link (clears the
+ * stored choice so setupCookies re-shows the card). */
+function reopenCookies() {
+  try { localStorage.removeItem('duyichu_cookies'); } catch (e) { /* private mode */ }
+  document.querySelector('.cookie-notice')?.remove();
+  setupCookies();
 }
 
 /* ---- real photos, injected in DOM order (graceful fallback) ------------
@@ -143,17 +993,6 @@ function setupMobileNav() {
  * /public/images/ and they replace the labeled placeholders. A missing file
  * removes its <img> and the designed placeholder shows through — so the layout
  * is never broken while photography is still being shot. */
-const PHOTO_FILES = [
-  // Base names only — the extension doesn't matter (see EXTS). Slots 3 and 7
-  // are video. Anything missing simply keeps its labelled placeholder.
-  // 1–8 · the home filmstrip
-  'mosaic-steamer', 'mosaic-room', 'mosaic-steam', 'mosaic-folding',
-  'mosaic-closeup', 'plaque', 'mosaic-hands', 'mosaic-craft',
-  // 9–11 · the three houses
-  'house-qianmen', 'house-yongdingmen', 'house-fangzhuang',
-  // 12–15 · the gifts
-  'gift-box', 'gift-frozen', 'gift-plaque', 'gift-tea',
-];
 const EXTS = ['webp', 'jpg', 'jpeg', 'png'];
 
 /* The 匾额 — the gold plaque. Dropped in as /images/plaque.(png|jpg|webp) it
@@ -391,11 +1230,10 @@ function setupSeqPhotos() {
 }
 
 function setupPhotos() {
-  // placeholders in DOM order: the 8 filmstrip tiles, then houses, then gifts.
-  // Scope to #strip so the counter-drift .band tiles (also .tile .ph) don't shift the indices
-  // and steal the house/gift photos.
+  // Every photo slot names its asset explicitly. This avoids index drift and prevents
+  // old demo stand-ins from silently returning when tiles are reordered.
   document.querySelectorAll('#strip .ph, .ph-sm').forEach((el, i) => {
-    const name = el.dataset.photo || PHOTO_FILES[i];   // explicit data-photo wins (robust off-home, e.g. Visit)
+    const name = el.dataset.photo;
     if (!name) return;
     const fit = el.dataset.fit || 'cover';   // the plaque is a graphic → contain
     const place = (node) => {
@@ -441,6 +1279,89 @@ function setupHouses() {
     btns.forEach((o) => o.classList.toggle('active', o === b));
     panels.forEach((p) => { p.hidden = p.dataset.housePanel !== i; });
   }));
+}
+
+/* ---- the houses gallery — a horizontal-scroll rail (arrows for mouse, drag for
+ * pointer, native swipe for touch/trackpad). Replaces the old tab/panel switcher. */
+function setupHousesRail() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-rail]').forEach((rail) => {
+    const wrap = rail.closest('.houses');
+    const prev = wrap && wrap.querySelector('[data-rail-prev]');
+    const next = wrap && wrap.querySelector('[data-rail-next]');
+    const cards = [...rail.querySelectorAll('.house-card')];
+    if (!cards.length) return;
+    const gap = parseFloat(getComputedStyle(rail).columnGap) || 24;
+    const step = () => cards[0].getBoundingClientRect().width + gap;
+    const maxScroll = () => rail.scrollWidth - rail.clientWidth;
+    const clamp = (v) => Math.max(0, Math.min(maxScroll(), v));
+    const update = () => {
+      if (prev) prev.disabled = rail.scrollLeft <= 2;
+      if (next) next.disabled = rail.scrollLeft >= maxScroll() - 2;
+    };
+    // a layered depth pass — the card nearest the rail's centre sits forward at full
+    // opacity; the others scale down and recede, so scrolling reads as moving LAYERS
+    const depth = () => {
+      if (reduce) return;
+      const r = rail.getBoundingClientRect(); const mid = r.left + r.width / 2;
+      cards.forEach((c) => {
+        const cr = c.getBoundingClientRect(); const cMid = cr.left + cr.width / 2;
+        const d = Math.min(1, Math.abs(cMid - mid) / (r.width * 0.62));
+        gsap.set(c, { scale: 1 - d * 0.04, opacity: 1 - d * 0.16, transformOrigin: '50% 60%' });
+      });
+    };
+    // gsap-eased scroll to an exact target (arrows + drag-snap use this)
+    const tweenTo = (target) => {
+      target = clamp(target);
+      if (reduce) { rail.scrollLeft = target; update(); return; }
+      gsap.to(rail, { scrollLeft: target, duration: 0.72, ease: 'power3.inOut',
+        onUpdate: () => { update(); depth(); } });
+    };
+    const snap = () => tweenTo(Math.round(rail.scrollLeft / step()) * step());
+    if (prev) prev.addEventListener('click', () => { gsap.killTweensOf(rail); tweenTo(rail.scrollLeft - step()); });
+    if (next) next.addEventListener('click', () => { gsap.killTweensOf(rail); tweenTo(rail.scrollLeft + step()); });
+    rail.addEventListener('scroll', () => { update(); depth(); }, { passive: true });
+    // click-and-drag (mouse/pen) with an eased snap-to-card on release
+    let down = false, sx = 0, sl = 0, moved = false;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft; rail.classList.add('is-drag'); gsap.killTweensOf(rail);
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; rail.scrollLeft = sl - dx; depth();
+    });
+    const endDrag = () => { if (!down) return; down = false; rail.classList.remove('is-drag'); snap(); };
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+    rail.addEventListener('pointerleave', endDrag);
+    // suppress the click on a direction link if the pointer was actually dragging
+    rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    update(); requestAnimationFrame(depth);
+    window.addEventListener('resize', () => { update(); depth(); }, { passive: true });
+  });
+}
+
+/* ---- cookie notice — shown once, then remembered in localStorage ------- */
+function setupCookies() {
+  let seen; try { seen = localStorage.getItem('duyichu_cookies'); } catch (e) { return; }
+  if (seen) return;
+  const bar = document.createElement('div');
+  bar.className = 'cookie-notice'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie notice');
+  bar.innerHTML =
+    '<p class="ck-title" data-i18n="ck.title">Cookies</p>' +
+    '<p class="ck-text"><span data-i18n="ck.text">We keep a few essential cookies to remember your language and your gift bag. None are used for advertising, and nothing is shared with third parties for tracking.</span> <a class="ck-more" href="/cookies.html" data-i18n="ck.more">Cookie policy →</a></p>' +
+    '<div class="ck-btns">' +
+      '<button type="button" class="ck-btn ck-btn--ghost" data-ck="essential" data-i18n="ck.essential">Essential only</button>' +
+      '<button type="button" class="ck-btn ck-btn--solid" data-ck="all" data-i18n="ck.accept">Accept all</button>' +
+    '</div>';
+  document.body.appendChild(bar);
+  const dismiss = (choice) => {
+    try { localStorage.setItem('duyichu_cookies', choice); } catch (e) { /* private mode */ }
+    bar.classList.remove('on'); setTimeout(() => bar.remove(), 450);
+  };
+  bar.querySelectorAll('[data-ck]').forEach((b) => b.addEventListener('click', () => dismiss(b.dataset.ck)));
+  if (typeof applyLang === 'function') { try { applyLang(document.documentElement.lang || 'en'); } catch (e) { /* keep en */ } }
+  setTimeout(() => bar.classList.add('on'), 700);
 }
 
 /* ---- taxi-card copy ---------------------------------------------------- */
@@ -533,6 +1454,8 @@ function setupLoader() {
 function setupCursor() {
   const cur = document.getElementById('cursor');
   if (!cur || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (cur.dataset.cursorReady) return;   // gsap.matchMedia can re-invoke this; don't stack lotties/listeners
+  cur.dataset.cursorReady = '1';
   try { lottie.loadAnimation({ container: cur, renderer: 'svg', loop: true, autoplay: true, path: '/lottie/cursor.json' }); } catch (e) { /* ignore */ }
   const xTo = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' });
   const yTo = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' });
@@ -546,6 +1469,52 @@ function setupCursor() {
     el.addEventListener('pointerenter', () => gsap.to(cur, { scale: 1.7, duration: 0.3, overwrite: 'auto' }));
     el.addEventListener('pointerleave', () => gsap.to(cur, { scale: 1, duration: 0.3, overwrite: 'auto' }));
   });
+}
+
+/* ---- ambient shaomai scattered in the menu's negative space ------------
+ * Desktop only (there's no margin on phones). A handful of the hand-drawn
+ * shaomai drift softly in the wide side-margins, avoiding the centred panel —
+ * ambient texture, never over the reading column. Respects reduced-motion (CSS). */
+function setupMenuSprinkle() {
+  const layer = document.getElementById('menu-sprinkle');
+  if (!layer || layer.childElementCount || !matchMedia('(min-width: 960px)').matches) return;
+  const FILLS = ['shrimp', 'crab', 'three', 'veg', 'lamb', 'pork'];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const N = 10;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.createElement('div'); stage.className = 'sprinkle-stage';
+  layer.appendChild(stage);
+  for (let i = 0; i < N; i++) {
+    const left = i % 2 === 0;                               // alternate sides → balanced L/R
+    const band = Math.floor(i / 2);                         // 5 vertical bands, spread down the page
+    const size = Math.round(rnd(54, 100));
+    const z = Math.round(rnd(-260, 90));                    // depth in the 3D stage
+    const depth = (z + 260) / 350;                          // 0 far … 1 near
+    const xvw = left ? rnd(2, 18) : rnd(80, 97) - (size / window.innerWidth) * 100;
+    const item = document.createElement('div'); item.className = 'sprinkle-item';
+    item.style.left = xvw.toFixed(2) + 'vw';
+    item.style.top = (7 + band * 17 + rnd(-3, 8)).toFixed(2) + 'vh';
+    item.style.setProperty('--z', z + 'px');
+    const img = document.createElement('img');
+    img.src = `/images/dish-${pick(FILLS)}.webp`; img.alt = ''; img.className = 'sprinkle-sm';
+    img.style.width = size + 'px';
+    img.style.opacity = (0.42 + depth * 0.5).toFixed(2);                        // far → fainter
+    img.style.filter = `blur(${((1 - depth) * 1.7).toFixed(1)}px) drop-shadow(0 6px 14px rgba(0,0,0,.16))`;  // far → softer
+    img.style.setProperty('--rot', rnd(-13, 13).toFixed(1) + 'deg');
+    img.style.setProperty('--dur', rnd(6, 11).toFixed(1) + 's');
+    img.style.setProperty('--spin', Math.round(rnd(20, 42)) + 'deg');
+    img.style.animationDelay = rnd(-9, 0).toFixed(1) + 's';
+    item.appendChild(img); stage.appendChild(item);
+  }
+  if (reduce) return;
+  // cursor parallax — tilt the whole 3D stage; the depth-separated shaomai shift by their translateZ
+  let raf = 0, nx = 0, ny = 0;
+  const apply = () => { raf = 0; stage.style.transform = `rotateX(${(-ny * 9).toFixed(2)}deg) rotateY(${(nx * 12).toFixed(2)}deg)`; };
+  window.addEventListener('pointermove', (e) => {
+    nx = e.clientX / window.innerWidth - 0.5; ny = e.clientY / window.innerHeight - 0.5;
+    if (!raf) raf = requestAnimationFrame(apply);
+  }, { passive: true });
 }
 
 /* ---- the cursor-following dish image on the menu ----------------------
@@ -685,20 +1654,26 @@ function setupSteamAccents() {
 
 /* ---- the full motion layer (motion-allowed only) ---------------------- */
 function setupMotion() {
-  // weighted smooth scroll, driven by the single gsap ticker
-  const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  const raf = (time) => lenis.raf(time * 1000);
-  gsap.ticker.add(raf);
-  gsap.ticker.lagSmoothing(0);
-  // smooth-scroll to in-page anchors
-  document.querySelectorAll('a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href');
-      const target = id.length > 1 && document.querySelector(id);
-      if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+  // the homepage runs as a scroll-hijacked "film" (Miu Miu) — no smooth scroll there
+  const isFilm = document.body.classList.contains('film-home');
+  let lenis = null, raf = null;
+  if (!isFilm) {
+    // weighted smooth scroll, driven by the single gsap ticker
+    lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    window.__lenis = lenis;   // exposed so page scripts (e.g. shaomai3d's clip-to-centre) can drive smooth scroll
+    raf = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    // smooth-scroll to in-page anchors
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href');
+        const target = id.length > 1 && document.querySelector(id);
+        if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+      });
     });
-  });
+  }
 
   // the wordmark resolves character by character over the mosaic
   const heroHan = document.querySelector('.mosaic-mark .han');
@@ -711,51 +1686,202 @@ function setupMotion() {
 
   // the wall fades up as one (a per-tile stagger would fight the drift)
   gsap.from('.strip', { autoAlpha: 0, duration: 1.4, ease: 'power2.out' });
-  gsap.to('.mosaic-mark', {
+  if (!isFilm) gsap.to('.mosaic-mark', {
     yPercent: -18, autoAlpha: 0, ease: 'none',
     scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
   });
   const stopStrip = startFilmstrip();
   const stopBands = startBands();
   setupHoverImage();
-  setupSequence();
+  if (!isFilm) setupSequence();
   setupCounters();
   setupSteamAccents();
 
-  // everything else settles into place on arrival, in staggered groups
-  ScrollTrigger.batch('.reveal', {
-    start: 'top 88%',
-    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, overwrite: true }),
-  });
-  // reveal anything already above the fold on load
-  ScrollTrigger.refresh();
+  if (isFilm) {
+    setupFilm();          // the homepage advances scene by scene, reveals on enter
+  } else {
+    // everything else settles into place on arrival, in staggered groups
+    ScrollTrigger.batch('.reveal', {
+      start: 'top 88%',
+      onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08, overwrite: true }),
+    });
+    // reveal anything already above the fold on load
+    ScrollTrigger.refresh();
 
-  // Deep links (e.g. /visit.html#reserve) arrive via a native hash-jump that the
-  // batch above doesn't register as a scroll-enter, leaving the target section
-  // stuck at autoAlpha:0. Reveal any .reveal that's on screen, and again after the
-  // hash target is scrolled into place.
-  const revealInView = () => document.querySelectorAll('.reveal').forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.98 && r.bottom > 0) gsap.set(el, { autoAlpha: 1, y: 0 });
-  });
-  // A deep-linked section (#faq, #reserve …) is always shown in full — the smooth
-  // scroll to it can outrun the in-view check above, so reveal its own .reveal
-  // descendants outright, on load and on every hashchange.
-  const revealSection = (id) => {
-    const t = id && document.getElementById(id);
-    if (!t) return;
-    if (t.classList.contains('reveal')) gsap.set(t, { autoAlpha: 1, y: 0 });
-    t.querySelectorAll('.reveal').forEach((el) => gsap.set(el, { autoAlpha: 1, y: 0 }));
-  };
-  revealInView();
-  if (location.hash.length > 1) {
-    revealSection(location.hash.slice(1));
-    const target = document.getElementById(location.hash.slice(1));
-    if (target) requestAnimationFrame(() => { target.scrollIntoView(); revealInView(); });
+    // Deep links (e.g. /visit.html#reserve) arrive via a native hash-jump that the
+    // batch above doesn't register as a scroll-enter, leaving the target section
+    // stuck at autoAlpha:0. Reveal any .reveal that's on screen, and again after the
+    // hash target is scrolled into place.
+    const revealInView = () => document.querySelectorAll('.reveal').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.98 && r.bottom > 0) gsap.set(el, { autoAlpha: 1, y: 0 });
+    });
+    const revealSection = (id) => {
+      const t = id && document.getElementById(id);
+      if (!t) return;
+      if (t.classList.contains('reveal')) gsap.set(t, { autoAlpha: 1, y: 0 });
+      t.querySelectorAll('.reveal').forEach((el) => gsap.set(el, { autoAlpha: 1, y: 0 }));
+    };
+    revealInView();
+    if (location.hash.length > 1) {
+      revealSection(location.hash.slice(1));
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) requestAnimationFrame(() => { target.scrollIntoView(); revealInView(); });
+    }
+    window.addEventListener('hashchange', () => revealSection(location.hash.slice(1)));
   }
-  window.addEventListener('hashchange', () => revealSection(location.hash.slice(1)));
 
-  return () => { stopStrip(); stopBands(); gsap.ticker.remove(raf); lenis.destroy(); };
+  return () => { stopStrip(); stopBands(); if (raf) gsap.ticker.remove(raf); if (lenis) lenis.destroy(); };
+}
+
+/* ---- the homepage as a FILM — a scroll-hijacked deck of full-viewport scenes.
+ * Each gesture advances ONE scene: the next slides up and COVERS the current (a
+ * stack, never a cross-fade — after Miu Miu). A counter reads n / N; the header
+ * inverts white↔black to the scene behind it. (setupMotion calls this on .film-home) */
+/* the immersive intro video (#intro) plays muted-autoplay so the browser allows it;
+ * give the viewer real controls — play/pause + mute/unmute — and keep any sound to
+ * that scene (muted + paused whenever you scroll away, restored when you return). */
+function wireIntroControls(video, scene) {
+  if (!video || !scene) return null;
+  // the 13 MB hero clip is lazy: its <source> carries data-src, not src, so nothing
+  // downloads until the film scene is first reached — and never for reduced-motion or
+  // Save-Data users (they keep the poster). An explicit tap on Play always opts in.
+  const conn = navigator.connection || {};
+  const gateOff = !!conn.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loaded = false;
+  const ensureLoaded = (force) => {
+    if (loaded || (gateOff && !force)) return loaded;
+    const src = video.querySelector('source[data-src]');
+    if (src && !src.getAttribute('src')) { src.setAttribute('src', src.dataset.src); video.load(); }
+    loaded = true;
+    return true;
+  };
+  let userPaused = gateOff, userMuted = true;   // gated users start on the poster (Play to opt in)
+  const IC = {
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx=".5"/><rect x="13.9" y="5" width="3.6" height="14" rx=".5"/></svg>',
+    play:  '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+    muted: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M17.5 9.5l4 5M21.5 9.5l-4 5"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6.4a8 8 0 0 1 0 11.2"/></svg>',
+  };
+  const wrap = document.createElement('div'); wrap.className = 'film-intro__controls';
+  const playBtn = document.createElement('button'); playBtn.type = 'button'; playBtn.className = 'fivc-btn';
+  const muteBtn = document.createElement('button'); muteBtn.type = 'button'; muteBtn.className = 'fivc-btn';
+  const syncPlay = () => { playBtn.innerHTML = userPaused ? IC.play : IC.pause; playBtn.setAttribute('aria-label', userPaused ? tstr('nav.videoPlay', 'Play') : tstr('nav.videoPause', 'Pause')); };
+  const syncMute = () => { muteBtn.innerHTML = userMuted ? IC.muted : IC.sound; muteBtn.setAttribute('aria-label', userMuted ? tstr('nav.videoUnmute', 'Unmute') : tstr('nav.videoMute', 'Mute')); };
+  playBtn.addEventListener('click', () => { userPaused = !userPaused; if (userPaused) video.pause(); else { ensureLoaded(true); video.play().catch(() => {}); } syncPlay(); });
+  muteBtn.addEventListener('click', () => { userMuted = !userMuted; video.muted = userMuted; if (!userPaused) video.play().catch(() => {}); syncMute(); });
+  wrap.append(playBtn, muteBtn);
+  scene.appendChild(wrap);
+  syncPlay(); syncMute();
+  return {
+    activate() { video.muted = userMuted; if (!userPaused) { ensureLoaded(); video.play().catch(() => {}); } },
+    deactivate() { video.pause(); video.muted = true; },   // no audio bleeding onto other scenes
+  };
+}
+
+function setupFilm() {
+  const main = document.querySelector('main');
+  if (!main) return;
+  const footer = document.querySelector('footer.footer');
+  if (footer) main.appendChild(footer);                          // bring the footer into the deck as the finale
+  const scenes = [...main.children].filter((el) => el.tagName === 'SECTION' || el.tagName === 'FOOTER');
+  if (scenes.length < 2) return;
+
+  main.classList.add('film-deck');
+  scenes.forEach((s, i) => {
+    s.classList.add('film-scene');
+    s.style.zIndex = String(i + 1);
+    gsap.set(s, { yPercent: i === 0 ? 0 : 100 });
+  });
+  document.body.classList.add('film-on');
+
+  // immersive intro video (#intro) — its own play/pause + mute/unmute controls
+  const introVideo = main.querySelector('.film-intro__video');
+  const introCtl = introVideo ? wireIntroControls(introVideo, introVideo.closest('section')) : null;
+
+  const counter = document.createElement('div');
+  counter.className = 'film-counter';
+  counter.innerHTML = `<span class="film-cur">1</span><span class="film-sep">/</span><span>${scenes.length}</span>`;
+  document.body.appendChild(counter);
+  const curEl = counter.querySelector('.film-cur');
+
+  // a thin scrubber that fills with progress through the deck (a filmic touch)
+  const progress = document.createElement('div'); progress.className = 'film-progress';
+  const pFill = document.createElement('span'); progress.appendChild(pFill);
+  document.body.appendChild(progress);
+
+  const revealScene = (s) => s.querySelectorAll('.reveal').forEach((el, i) =>
+    gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: 0.12 + i * 0.06, overwrite: true }));
+  const applyDark = (s) => document.body.classList.toggle('scene-light', s.dataset.dark === 'false');
+  const applyImmersive = (s) => document.body.classList.toggle('film-immersive', s.dataset.immersive === 'true');
+
+  let idx = 0, animating = false;
+  const setProgress = () => { pFill.style.transform = `scaleX(${scenes.length > 1 ? idx / (scenes.length - 1) : 1})`; };
+  // play the intro video (with the viewer's mute/pause choice) only while its scene is showing
+  const syncIntro = () => { if (introCtl) (scenes[idx] && scenes[idx].id === 'intro' ? introCtl.activate() : introCtl.deactivate()); };
+  revealScene(scenes[0]); applyDark(scenes[0]); applyImmersive(scenes[0]); setProgress(); syncIntro();
+
+  const go = (t) => {
+    t = Math.max(0, Math.min(scenes.length - 1, t));
+    if (t === idx || animating) return;
+    animating = true;
+    const forward = t > idx;
+    const moving = forward ? scenes.slice(idx + 1, t + 1) : scenes.slice(t + 1, idx + 1);
+    gsap.to(moving, {
+      yPercent: forward ? 0 : 100, duration: 0.6, ease: 'power3.inOut',
+      onComplete: () => { animating = false; },
+    });
+    idx = t;
+    curEl.textContent = String(idx + 1); setProgress();
+    revealScene(scenes[idx]); applyDark(scenes[idx]); applyImmersive(scenes[idx]); syncIntro();
+    if (scenes[idx].id === 'craft') playCraftSeq();
+  };
+
+  let lock = false;
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (animating || lock || Math.abs(e.deltaY) < 6) return;
+    lock = true; setTimeout(() => { lock = false; }, 720);
+    go(idx + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+  });
+  let ty = null;
+  window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (ty == null) return;
+    const dy = ty - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 44) go(idx + (dy > 0 ? 1 : -1));
+    ty = null;
+  }, { passive: true });
+  // in-page links + the scroll cue jump to a scene by id
+  main.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const si = scenes.findIndex((s) => s.id === a.getAttribute('href').slice(1));
+    if (si >= 0) { e.preventDefault(); go(si); }
+  }));
+  // the header plaque logo lives OUTSIDE <main>, so the loop above never caught it.
+  // On the homepage the logo must always return to the first scene (the landing),
+  // from wherever you are in the film — wire it explicitly.
+  const homeLogo = document.querySelector('.header .logo');
+  if (homeLogo) homeLogo.addEventListener('click', (e) => { e.preventDefault(); go(0); });
+}
+
+/* the craft frames scrub on scroll normally; in the film there's no scroll, so play
+ * them as a gentle looping cross-fade once the craft scene is reached. */
+function playCraftSeq() {
+  if (window.__craftTL) return;
+  const frames = [...document.querySelectorAll('#craft .seq-frame')];
+  if (!frames.length) return;
+  gsap.set(frames, { autoAlpha: 0 }); gsap.set(frames[0], { autoAlpha: 1 });
+  const tl = gsap.timeline({ repeat: -1 });
+  frames.forEach((f, i) => {
+    tl.to(f, { autoAlpha: 1, duration: 0.6 }, i * 1.5);
+    if (i < frames.length - 1) tl.to(f, { autoAlpha: 0, duration: 0.6 }, i * 1.5 + 1.05);
+    else tl.to(f, { autoAlpha: 0, duration: 0.6 }, i * 1.5 + 1.05);   // loop back to first
+  });
+  window.__craftTL = tl;
 }
 
 /* ---- the home filmstrip — one continuous, effortless drift ------------
@@ -769,7 +1895,7 @@ function setupMotion() {
 function startFilmstrip() {
   const strip = document.getElementById('strip');
   if (!strip || !strip.children.length) return () => {};
-  const SPEED = 46;                       // px per second — slow and unhurried
+  const SPEED = 64;                       // px per second — unhurried but alive (50–100 is the marquee sweet spot)
 
   let tween = null;
   let cancelPoll = null;
@@ -795,6 +1921,14 @@ function startFilmstrip() {
         strip.appendChild(c);
         const v = c.querySelector('video');
         if (v) { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); }
+        // setupPhotos injects tile <img>s asynchronously, so a clone made before they
+        // land is empty — give it its own image from data-photo (tile art is all .webp).
+        const cph = c.querySelector('.ph');
+        if (cph && cph.dataset.photo && !cph.querySelector('img')) {
+          const im = new Image();
+          im.onload = () => { im.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${cph.dataset.fit || 'cover'};z-index:2`; cph.appendChild(im); };
+          im.src = `/images/${cph.dataset.photo}.webp`;
+        }
       });
 
       tween = gsap.to(strip, {
@@ -822,7 +1956,41 @@ function startFilmstrip() {
   };
 }
 
+let _siteInited = false;
+/* The Process page — a scroll-driven horizontal conveyor: pin the section and
+ * scrub the belt of 8 making-photos left across the viewport as you scroll down.
+ * No-JS / reduced-motion falls back to a native horizontal swipe (CSS overflow). */
+function setupProcessConveyor() {
+  const sec = document.querySelector('.pr-conveyor');
+  if (!sec) return;
+  const belt = sec.querySelector('.pr-belt');
+  const fill = sec.querySelector('.pr-track-fill');
+  if (!belt) return;
+  document.body.classList.add('js-conv');
+  const dist = () => Math.max(0, belt.scrollWidth - window.innerWidth);
+  try {
+    gsap.to(belt, {
+      x: () => -dist(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: sec,
+        start: 'top top',
+        end: () => '+=' + dist(),
+        scrub: 0.6,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => { if (fill) fill.style.width = (self.progress * 100).toFixed(2) + '%'; },
+      },
+    });
+  } catch (e) {
+    document.body.classList.remove('js-conv');   // fall back to a native horizontal swipe
+  }
+}
+
 export function initSite() {
+  if (_siteInited) return;   // idempotent: a page that imports + calls twice won't duplicate menus/listeners
+  _siteInited = true;
   document.documentElement.classList.add('js-ready');
   // real scrollbar width → --sbw, so the 12-col float grid doesn't overflow its padded
   // container by the scrollbar width (which wraps Heritage/footer columns on Windows/Linux).
@@ -836,16 +2004,21 @@ export function initSite() {
   setupSeqPhotos();
   setupLanguage();
   setupMobileNav();
+  buildFooter();          // rebuild every page's footer (Miu Miu) BEFORE setupFilm folds it into the deck
   setupHouses();
+  setupHousesRail();
+  setupCookies();
   setupChrome();
+  mountCart();           // prebuild + predecode the hidden mini-bag before its first open
   setupReservation();
+  setupMenuSprinkle();
 
   const mm = gsap.matchMedia();
   mm.add(
     { motion: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' },
     (ctx) => {
       if (ctx.conditions.reduced) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); return; }
-      try { setupLottie(); setupCursor(); return setupMotion(); }
+      try { setupLottie(); setupCursor(); const cleanup = setupMotion(); setupProcessConveyor(); return cleanup; }
       catch (e) { gsap.set('.reveal', { autoAlpha: 1, y: 0 }); } // never leave content stuck hidden
     }
   );

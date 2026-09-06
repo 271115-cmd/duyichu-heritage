@@ -1,231 +1,418 @@
 /* =========================================================================
-   都一处 · The Lantern experience — styles
+   都一处 · The Lantern experience — v3 stylesheet
    -------------------------------------------------------------------------
-   Two worlds share this stylesheet, split by ONE class on <html>:
+   Grounded in Beijing's own building logic (docs/direction-v3-proportion.md):
 
-     · base (no .lantern-live)  →  a calm, readable, stacked page. This is what
-       a no-JS visitor, a crawler, or a reduced-motion visitor sees. It must be
-       beautiful on its own — the fallback is not an apology.
+   · ONE MODULE sizes everything — M = 8px (the 分/fen). Every size, gap, and
+     radius is a multiple of M, the way a timber hall is dimensioned from a
+     single 材 (cai) grade (Yingzao Fashi, 1103).
+   · TYPE SCALE = 3:2 big jumps (the cai's 15:10 section), one 9:5 hero.
+   · THE AXIS (中轴线) is the composition — ceremonial titles sit CENTERED on a
+     true vertical spine; symmetry is the default, asymmetry a deliberate accent.
+   · SCROLL = compression → release (tight dark threshold → vast warm courtyard).
+   · Palette = the aged, LIT cinnabar of a weathered palace wall (unchanged —
+     the documented 都一处 material identity). One accent; design with light.
 
-     · .lantern-live            →  JS present + motion allowed. The stage lifts
-       out of the flow into a fixed, full-viewport cinema where the chapters
-       overlap in one cell and cross-dissolve under the scroll timeline.
-
-   Colour is the aged, LIT cinnabar of a weathered palace wall — never a flat
-   fill. The canvas does the lighting; CSS only sets type, rhythm, and the
-   readable fallback ground.
+   Two worlds share the sheet, split by ONE class on <html>:
+     · base (no .lantern-live) → a calm, readable, complete, stacked page
+       (no-JS / reduced-motion / crawler). The fallback is not an apology.
+     · .lantern-live → the cinematic descent + the opened house.
    ========================================================================= */
 
 :root {
-  /* aged cinnabar — deep, warm, brown-dusted; always lit, never flat */
-  --cin-deep: #38130a;
-  --cin: #6b2112;
-  --cin-lit: #8f3618;
-  --lacquer: #48160c;
-  --bone: #f2e9d5;
+  /* ---- palette · aged cinnabar, always lit, never flat ------------------ */
+  --cin-deep: #38130a;   /* dusty brown-red shadow (sun & dust) */
+  --cin: #6b2112;        /* the weathered wall mid */
+  --cin-lit: #8f3618;    /* where lamplight strikes it */
+  --lacquer: #48160c;    /* old-lacquer surfaces */
+  --bone: #f2e9d5;       /* warm reversed type */
   --bone-dim: #d7c39d;
   --bone-faint: #b98d5f;
-  --gilt: #d8b869;
+  --gilt: #d8b869;       /* aged gold — accent = light only */
   --gilt-hot: #f6d78e;
+  --brick: #9a9591;      /* 青砖 grey-brick neutral (keeps warmth from cloying) */
+  --hair: rgba(216,184,105,.14);
+  --hair-strong: rgba(216,184,105,.24);
 
-  /* type — SYSTEM FALLBACKS for now; swapped for self-hosted, subsetted
-     思源宋体 / 思源黑体 (Source Han Serif/Sans, OFL) in the fonts pass. */
+  /* ---- THE MODULE — M = 8px (分). Nothing is eyeballed. ------------------ */
+  --M: 8px;
+  /* spacing, counted in fen (multiples of M) */
+  --s-1: 8px;    /* 1分  */
+  --s-2: 16px;   /* 2分  */
+  --s-3: 24px;   /* 3分 · gutter */
+  --s-4: 32px;   /* 4分  */
+  --s-6: 48px;   /* 6分 · 契 (zhi) */
+  --s-8: 64px;   /* 8分  */
+  --s-12: 96px;  /* 12分 · courtyard gap (min section break) */
+  --s-15: 120px; /* 15分 · 材 (cai) */
+  --s-21: 168px; /* 21分 · 足材 (zucai) */
+  --s-bay: 240px;/* 2材 · a full bay */
+  --s-court: clamp(120px, 22vh, 320px);
+
+  /* ---- type scale — 3:2 big jumps; one 9:5 hero ------------------------- */
+  --t-fen: 11px;   /* micro labels, tags */
+  --t-cap: 13px;   /* captions, fine print */
+  --t-body: 17px;  /* the module — body */
+  --t-lede: 19px;
+  --t-cai: 24px;   /* dish names, sub-heads */
+  --t-zucai: clamp(28px, 3.4vw, 40px);  /* card / minor titles */
+  --t-hall: clamp(34px, 5vw, 56px);     /* section titles */
+  --t-gate: clamp(44px, 7vw, 88px);     /* chapter couplets */
+  --t-axis: clamp(64px, 12vw, 168px);   /* the 都一处 wordmark (9:5 hero) */
+
+  /* ---- measure (line length) — per script ------------------------------ */
+  --measure-lat: 62ch;
+  --measure-han: 34em;
+
+  /* ---- radii — soft, eave-curve; nothing is 0 -------------------------- */
+  --r-sm: 14px; --r-md: 24px; --r-lg: 44px; --r-xl: 96px; --r-pill: 999px;
+
+  /* ---- fonts — SYSTEM stack for now (self-hosting deferred) ------------- */
   --serif: 'Hoefler Text', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --song: 'Songti SC', 'STSong', 'Songti TC', var(--serif);
   --sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', system-ui, -apple-system, sans-serif;
 
-  /* spacing rhythm — generous, precise (design-direction §4) */
-  --s-5: 24px; --s-6: 40px; --s-7: 64px; --s-8: 96px; --s-9: 128px; --s-10: 160px;
+  --shadow-soft: 0 18px 60px rgba(20,6,3,.4);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--cin);           /* the wall colour, so there's never a white flash */
+  background: var(--cin);
   color: var(--bone);
   font-family: var(--sans);
+  font-size: var(--t-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   letter-spacing: .01em;
   overflow-x: hidden;
 }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; border-radius: 4px; }
 
-/* the living world — the canvas holds the aged room + the breathing lantern */
-#lantern-world {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-}
+/* the living world — canvas holds the aged room + the breathing lantern */
+#lantern-world { position: fixed; inset: 0; z-index: 0; display: block; }
 
-/* mineral grain — the dust of centuries; only felt on close looking. Sits over
-   the canvas on the 'overlay' blend so it bites into the lit wall, not onto a
-   flat layer. */
+/* mineral grain — the dust of centuries; only felt on close looking */
 .grain {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: .05;
-  mix-blend-mode: overlay;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: .05; mix-blend-mode: overlay;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---- the stage + chapters -------------------------------------------------
-   BASE (readable, stacked): the stage is a normal centered column with large
-   vertical rhythm between chapters. Everything is visible and legible. */
-.lantern-stage {
-  position: relative;
-  z-index: 2;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 6vw;
+/* =========================================================================
+   PERSISTENT CHROME — nav on the axis + a standing Reserve CTA
+   (the reference's lesson: the practical essentials are never buried)
+   ========================================================================= */
+.site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) clamp(20px, 4vw, 48px);
+  transition: background .5s ease, backdrop-filter .5s ease;
 }
-.chapter {
-  min-height: 82vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--s-10) 0;
+.site-nav.scrolled {
+  background: linear-gradient(180deg, rgba(40,14,8,.82), rgba(40,14,8,0));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
+.nav-logo { font-family: var(--song); font-size: 22px; letter-spacing: .1em; color: var(--bone);
+  text-decoration: none; }
+.nav-links { display: flex; gap: clamp(12px, 2vw, 30px); align-items: center; }
+.nav-links a { font-size: var(--t-cap); letter-spacing: .06em; color: var(--bone-dim);
+  text-decoration: none; transition: color .4s ease; }
+.nav-links a:hover, .nav-links a:focus-visible { color: var(--gilt-hot); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.btn-reserve {
+  font-size: var(--t-cap); letter-spacing: .08em; color: var(--cin-deep);
+  background: var(--gilt); border: 0; border-radius: var(--r-pill);
+  padding: 10px 20px; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .4s ease, transform .4s ease, box-shadow .4s ease;
+  box-shadow: 0 0 0 rgba(216,184,105,0);
+}
+.btn-reserve:hover, .btn-reserve:focus-visible {
+  background: var(--gilt-hot); box-shadow: 0 8px 30px rgba(216,184,105,.28);
+}
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--t-cap); letter-spacing: .1em; color: var(--bone-dim);
+  background: rgba(56,19,10,.4); border: 1px solid var(--hair-strong);
+  padding: 8px 13px; border-radius: var(--r-pill); cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: border-color .4s ease, color .4s ease;
+}
+.lang-switch:hover, .lang-switch:focus-visible { border-color: var(--gilt); color: var(--bone); }
+.lang-switch .lt-globe { color: var(--gilt); }
+@media (max-width: 720px) {
+  .nav-links { display: none; }
+}
+
+/* the language dropdown (built in JS) */
+.lang-menu {
+  position: fixed; z-index: 9; min-width: 190px;
+  display: flex; flex-direction: column; padding: 8px;
+  background: rgba(40,14,8,.94); border: 1px solid var(--hair-strong);
+  border-radius: var(--r-md); box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.lang-menu button {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  width: 100%; text-align: left; cursor: pointer; background: none; border: 0;
+  border-radius: var(--r-sm); padding: 10px 12px; color: var(--bone);
+  font-family: var(--sans); font-size: 14px;
+  transition: background .25s ease, color .25s ease;
+}
+.lang-menu button:hover, .lang-menu button:focus-visible { background: rgba(216,184,105,.1); color: var(--gilt-hot); }
+.lang-menu .lm-label { color: var(--bone-faint); font-size: 11px; letter-spacing: .04em; }
+
+/* =========================================================================
+   ACT I — the cinematic descent (fixed lantern room, on the axis)
+   ========================================================================= */
+.lantern-stage { position: relative; z-index: 2; max-width: 900px; margin: 0 auto;
+  padding: 0 6vw; text-align: center; }         /* CENTERED on the axis */
+.chapter { min-height: 88vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; padding: var(--s-court) 0; }
+
+.eyebrow { font-size: var(--t-fen); letter-spacing: .34em; text-transform: uppercase;
+  color: var(--bone-faint); }
+
+/* the wordmark lockup — 宋体 + Latin on the axis */
+.id { display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin-top: clamp(28px, 6vh, 72px); }
+.id .han { font-family: var(--song); font-size: var(--t-axis); color: var(--bone);
+  line-height: 1; letter-spacing: .1em; text-shadow: 0 3px 50px rgba(0,0,0,.45); }
+.id .lat { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 3vw, 34px);
+  color: var(--gilt); letter-spacing: .02em; }
+.gline { height: 1px; width: 72px; margin: clamp(28px, 5vh, 52px) auto clamp(22px, 4vh, 34px);
+  background: linear-gradient(90deg, transparent, var(--gilt), transparent); }
+.thesis { font-family: var(--serif); font-style: italic; font-size: var(--t-lede);
+  color: var(--bone); line-height: 1.6; margin: 0 auto; max-width: 26ch; }
+
+#ch-within .eyebrow { color: var(--gilt); opacity: .82; }
+.couplet { font-family: var(--serif); font-size: var(--t-gate); color: var(--bone);
+  line-height: 1.14; margin-top: clamp(28px, 6vh, 72px); text-wrap: balance; }
+.couplet em { font-style: italic; color: var(--gilt); }
+.han-line { font-family: var(--song); font-size: var(--t-hall); color: var(--bone);
+  letter-spacing: .16em; margin-top: clamp(24px, 4vh, 44px); }
+.whisper { margin: clamp(24px, 4vh, 40px) auto 0; color: var(--bone-dim); font-size: var(--t-cap);
+  max-width: 40ch; line-height: 1.9; }
 
 /* the faint breathing scroll thread */
-.scroll-hint {
-  position: fixed;
-  left: 50%;
-  bottom: 34px;
-  transform: translateX(-50%);
-  z-index: 3;
-  text-align: center;
-  color: var(--bone-faint);
-  pointer-events: none;
-}
-.scroll-hint .thread {
-  width: 1px;
-  height: 46px;
-  margin: 0 auto 12px;
-  background: linear-gradient(var(--gilt), transparent);
-  transform-origin: top;
-  animation: hint-breathe 3.6s ease-in-out infinite;
-}
-.scroll-hint span {
-  font-size: 10px;
-  letter-spacing: .34em;
-  text-transform: uppercase;
-}
-@keyframes hint-breathe {
-  0%, 100% { transform: scaleY(.55); opacity: .5; }
-  50%      { transform: scaleY(1);   opacity: .95; }
-}
+.scroll-hint { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 3;
+  text-align: center; color: var(--bone-faint); pointer-events: none; }
+.scroll-hint .thread { width: 1px; height: 46px; margin: 0 auto 12px;
+  background: linear-gradient(var(--gilt), transparent); transform-origin: top;
+  animation: hint-breathe 3.6s ease-in-out infinite; }
+.scroll-hint span { font-size: 10px; letter-spacing: .34em; text-transform: uppercase; }
+@keyframes hint-breathe { 0%,100% { transform: scaleY(.55); opacity: .5; } 50% { transform: scaleY(1); opacity: .95; } }
 
-/* the scroll driver only creates scroll length in the LIVE cinema; base = none */
 .lantern-driver { height: 0; }
 
-/* ---- LIVE cinema ----------------------------------------------------------
-   The stage becomes a fixed, full-viewport grid; every chapter shares the one
-   center cell and stacks, so the timeline can cross-dissolve them in place. */
-.lantern-live .lantern-stage {
-  position: fixed;
-  inset: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.lantern-live .chapter {
-  grid-area: 1 / 1;            /* all chapters in the SAME cell → overlapped */
-  width: min(760px, 84vw);
-  min-height: 0;
-  padding: 0;
-  will-change: opacity, transform;
-}
-/* interactive bits inside a chapter still take the pointer */
-.lantern-live .chapter a,
-.lantern-live .chapter button { pointer-events: auto; }
-
-/* the driver gives the cinema its scroll length (one seam ≈ 2.6 screens for
-   now — enough room for the warm dark to breathe between the two rooms). */
-.lantern-live .lantern-driver { height: 260vh; }
-
-/* chapters after the first start hidden in the cinema; GSAP fades them in.
-   (Base/reduced mode ignores this — they stay visible in the stacked flow.) */
+/* ---- LIVE cinema: stage becomes a fixed overlapping grid --------------- */
+.lantern-live .lantern-stage { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0;
+  display: grid; place-items: center; pointer-events: none; }
+.lantern-live .chapter { grid-area: 1 / 1; width: min(900px, 86vw); min-height: 0; padding: 0;
+  will-change: opacity, transform; }
+.lantern-live .chapter a, .lantern-live .chapter button { pointer-events: auto; }
+.lantern-live .lantern-driver { height: 320vh; }
 .lantern-live #ch-within { opacity: 0; visibility: hidden; }
 
 /* =========================================================================
-   Typography — type as illustration: few sizes, big jumps, one display moment
-   per chapter. Ported from the v3 prototype.
+   ACT II — THE HOUSE, OPENED
+   The room "widens back out" into the complete, readable house. Every section
+   is centered on the axis, spaced in fen, and carries its data-i18n keys.
    ========================================================================= */
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: var(--bone-faint);
+.house-scroll { position: relative; z-index: 5; }
+.house-open {
+  height: 70vh; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(56,19,10,0) 0%, rgba(56,19,10,.30) 38%, rgba(56,19,10,.78) 72%, var(--cin-deep) 100%);
+}
+.house-ground { position: relative; background: var(--cin-deep); }
+.house-ground::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  opacity: .05; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* chapter 1 · Threshold — the name */
-.id {
-  display: flex;
-  align-items: baseline;
-  gap: 28px;
-  flex-wrap: wrap;
-  margin-top: clamp(40px, 9vh, 96px);
-}
-.id .han {
-  font-family: var(--song);
-  font-size: clamp(58px, 10vw, 112px);
-  color: var(--bone);
-  line-height: 1;
-  letter-spacing: .06em;
-  text-shadow: 0 3px 40px rgba(0, 0, 0, .4);
-}
-.id .lat {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(22px, 3.4vw, 38px);
-  color: var(--gilt);
-}
-.gline {
-  height: 1px;
-  width: 60px;
-  margin: clamp(34px, 5vh, 56px) 0 clamp(24px, 4vh, 36px);
-  background: linear-gradient(90deg, var(--gilt), transparent);
-}
-.thesis {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(19px, 2.3vw, 25px);
-  color: var(--bone);
-  max-width: 20ch;
-  line-height: 1.5;
-  margin: 0;
-}
+/* one room = one section. Vertical three-part: label (platform) · body · crown.
+   Courtyard gaps between; tight spacing within. CENTERED on the axis. */
+.house { position: relative; z-index: 1; max-width: 1152px; /* 144M */ margin: 0 auto;
+  padding: var(--s-court) clamp(20px, 6vw, 64px); text-align: center; }
+.house-inner { max-width: var(--measure-lat); margin: 0 auto; }
 
-/* chapter 2 · Within */
-#ch-within .eyebrow { color: var(--gilt); opacity: .8; }
-.couplet {
-  font-family: var(--serif);
-  font-size: clamp(30px, 4.4vw, 50px);
-  color: var(--bone);
-  line-height: 1.14;
-  margin-top: clamp(36px, 7vh, 84px);
+.house-eyebrow { display: inline-block; font-size: var(--t-fen); letter-spacing: .32em;
+  text-transform: uppercase; color: var(--gilt); opacity: .88; margin-bottom: var(--s-3); }
+.house-label { display: block; font-size: var(--t-cap); letter-spacing: .1em; color: var(--bone-faint);
+  margin-bottom: var(--s-2); }
+.house-title { font-family: var(--serif); font-size: var(--t-hall); line-height: 1.14;
+  color: var(--bone); margin: 0; text-wrap: balance; letter-spacing: -0.005em; }
+.house-title em { font-style: italic; color: var(--gilt); }
+.house-han { font-family: var(--song); letter-spacing: .14em; color: var(--bone-dim);
+  font-size: var(--t-cai); margin: var(--s-3) 0 0; }
+.house-lede { font-size: var(--t-lede); line-height: 1.85; color: var(--bone-dim);
+  max-width: var(--measure-lat); margin: var(--s-6) auto 0; }
+.house-lede.han { font-family: var(--song); max-width: var(--measure-han); line-height: 1.9; }
+
+/* ---- Credentials — the four imperial seals, on the axis ---------------- */
+.creds { margin: var(--s-12) auto 0; display: grid; gap: var(--s-3);
+  grid-template-columns: repeat(4, 1fr); max-width: 960px; }
+.cred {
+  padding: var(--s-6) var(--s-3); border-radius: var(--r-md);
+  background: rgba(242,233,213,.03); border: 1px solid var(--hair);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
 }
-.couplet em { font-style: italic; color: var(--gilt); }
-.han-line {
-  font-family: var(--song);
-  font-size: clamp(26px, 3.6vw, 40px);
-  color: var(--bone);
-  letter-spacing: .14em;
-  margin-top: clamp(28px, 5vh, 48px);
-}
-.whisper {
-  margin-top: clamp(28px, 5vh, 44px);
-  color: var(--bone-dim);
-  font-size: 15px;
-  max-width: 34ch;
-  line-height: 1.85;
-}
+.cred-emblem { width: 44px; height: 44px; color: var(--gilt); }
+.cred-emblem svg { width: 100%; height: 100%; }
+.cred-mark { font-family: var(--song); font-size: var(--t-cai); color: var(--bone); letter-spacing: .04em; }
+.cred-mark.lat { font-family: var(--serif); font-style: italic; }
+.cred-sub { font-size: var(--t-cap); color: var(--bone-faint); letter-spacing: .04em; }
+@media (max-width: 720px) { .creds { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- The imperial "first review" — the quote, framed ------------------ */
+.decree { margin: var(--s-12) auto 0; max-width: 720px; }
+.decree-quote { font-family: var(--serif); font-style: italic; font-size: var(--t-zucai);
+  line-height: 1.3; color: var(--bone); }
+.decree-quote::before { content: "\201C"; color: var(--gilt); }
+.decree-quote::after { content: "\201D"; color: var(--gilt); }
+.decree-by { margin-top: var(--s-3); font-size: var(--t-cap); color: var(--gilt); letter-spacing: .04em; }
+
+/* ---- The story across time — the year-rail (memory as procession) ------ */
+.timeline { list-style: none; margin: var(--s-12) auto 0; padding: 0; max-width: 720px;
+  display: flex; flex-direction: column; gap: var(--s-8); text-align: left; }
+.tl-row { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-6); align-items: baseline; }
+.tl-year { font-family: var(--serif); font-style: italic; font-size: var(--t-cai);
+  color: var(--gilt); font-variant-numeric: tabular-nums; }
+.tl-body { color: var(--bone-dim); font-size: var(--t-cap); line-height: 1.85; }
+.tl-body b { color: var(--bone); font-weight: 600; }
+@media (max-width: 560px) { .tl-row { grid-template-columns: 1fr; gap: 6px; } }
+
+/* ---- The menu — the six fillings + allergen tags + note --------------- */
+.menu-list { margin: var(--s-8) auto 0; max-width: 720px; display: flex; flex-direction: column;
+  text-align: left; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) 0; border-bottom: 1px solid var(--hair); }
+.menu-row:first-child { border-top: 1px solid var(--hair); }
+.mr-name { font-family: var(--serif); font-size: var(--t-cai); color: var(--bone); }
+.mr-han { font-family: var(--song); color: var(--bone-faint); font-size: .78em; margin-left: .5em; letter-spacing: .08em; }
+.mr-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.tag { font-size: var(--t-fen); letter-spacing: .04em; padding: 5px 11px; border-radius: var(--r-pill);
+  border: 1px solid var(--hair-strong); color: var(--bone-dim); white-space: nowrap; background: rgba(216,184,105,.05); }
+.tag--veg { border-color: rgba(150,180,120,.4); color: #cdd8b0; background: rgba(150,180,120,.07); }
+.tag--allergen { border-color: rgba(224,150,110,.42); color: #e8c3a6; background: rgba(224,150,110,.07); }
+.menu-price { margin: var(--s-6) auto 0; font-size: var(--t-cap); color: var(--bone-faint); letter-spacing: .04em; }
+.allergen-note { margin: var(--s-6) auto 0; max-width: 640px; padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md); background: rgba(216,184,105,.06); border: 1px solid var(--hair-strong);
+  color: var(--bone); font-size: var(--t-cap); line-height: 1.8; text-align: left; }
+.allergen-note .an-mark { display: block; font-size: var(--t-fen); letter-spacing: .24em;
+  text-transform: uppercase; color: var(--gilt); margin-bottom: 8px; }
+
+/* gallery slots — 3:2 / 1:1, ready for real photography */
+.gallery { margin: var(--s-8) auto 0; max-width: 1000px; display: grid; gap: var(--s-3);
+  grid-template-columns: repeat(3, 1fr); }
+.img-frame { position: relative; margin: 0; border-radius: var(--r-md); overflow: hidden;
+  aspect-ratio: 3 / 2; background: linear-gradient(135deg, var(--lacquer), var(--cin-deep));
+  border: 1px solid var(--hair); display: grid; place-items: center; }
+.img-frame .han-mark { font-family: var(--song); font-size: 40px; color: rgba(216,184,105,.28); }
+.img-frame figcaption { position: absolute; left: 14px; bottom: 12px; font-size: var(--t-fen);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
+@media (max-width: 640px) { .gallery { grid-template-columns: 1fr 1fr; } }
+
+/* ---- The three houses — bays about the axis + map + metro + taxi card -- */
+.house-cards { margin: var(--s-8) auto 0; max-width: 1000px; display: grid; gap: var(--s-3);
+  grid-template-columns: repeat(3, 1fr); }
+.hc { padding: var(--s-6) var(--s-4); border-radius: var(--r-md); text-align: left;
+  background: rgba(242,233,213,.035); border: 1px solid var(--hair);
+  transition: border-color .4s ease, background .4s ease; }
+.hc:hover { border-color: var(--hair-strong); background: rgba(242,233,213,.05); }
+.hc-num { font-family: var(--serif); font-style: italic; color: var(--gilt); font-size: 15px; }
+.hc-name { font-family: var(--song); color: var(--bone); font-size: var(--t-cai); margin: 8px 0 6px; letter-spacing: .06em; }
+.hc-addr { color: var(--bone); font-size: var(--t-cap); line-height: 1.6; }
+.hc-addr .han { font-family: var(--song); }
+.hc-desc { color: var(--bone-faint); font-size: var(--t-fen); line-height: 1.6; margin-top: 6px; letter-spacing: .04em; }
+@media (max-width: 720px) { .house-cards { grid-template-columns: 1fr; } }
+
+/* the abstract central-axis map (drawn in SVG) */
+.axis-map { margin: var(--s-8) auto 0; max-width: 460px; }
+.axis-map svg { width: 100%; height: auto; display: block; }
+.map-legend { margin-top: var(--s-2); display: flex; gap: var(--s-3); justify-content: center;
+  font-size: var(--t-fen); color: var(--bone-faint); letter-spacing: .08em; }
+.map-legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 6px; }
+
+.house-facts { margin: var(--s-8) auto 0; color: var(--bone); font-size: var(--t-lede); line-height: 1.7; }
+.house-facts b { color: var(--gilt); font-style: italic; font-family: var(--serif); font-weight: 600; }
+.house-subnote { margin-top: 10px; font-size: var(--t-cap); color: var(--bone-faint); }
+
+/* taxi-driver card — the foreign-guest aid (address kept in Chinese) */
+.taxi-card { margin: var(--s-8) auto 0; max-width: 460px; padding: var(--s-6);
+  border-radius: var(--r-lg); background: var(--bone); color: var(--cin-deep);
+  box-shadow: var(--shadow-soft); text-align: center; }
+.taxi-label { font-size: var(--t-fen); letter-spacing: .2em; text-transform: uppercase; color: var(--cin); }
+.taxi-name { font-family: var(--song); font-size: 40px; margin: 12px 0 4px; letter-spacing: .12em; }
+.taxi-addr { font-family: var(--song); font-size: var(--t-cai); line-height: 1.5; }
+.taxi-copy { margin-top: var(--s-3); font-size: var(--t-cap); letter-spacing: .06em; color: var(--cin);
+  background: none; border: 1px solid rgba(107,33,18,.3); border-radius: var(--r-pill);
+  padding: 8px 18px; cursor: pointer; transition: background .3s ease, color .3s ease; }
+.taxi-copy:hover { background: var(--cin); color: var(--bone); }
+
+/* ---- Good to know — tax/tip/pay/language/diet + price ----------------- */
+.gtk { margin: var(--s-8) auto 0; max-width: 1000px; display: grid; gap: var(--s-4);
+  grid-template-columns: repeat(3, 1fr); text-align: left; }
+.gtk-l { font-size: var(--t-fen); letter-spacing: .22em; text-transform: uppercase; color: var(--gilt); opacity: .88; }
+.gtk-v { color: var(--bone-dim); font-size: var(--t-cap); line-height: 1.75; margin-top: 8px; }
+@media (max-width: 720px) { .gtk { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .gtk { grid-template-columns: 1fr; } }
+
+/* ---- Reserve — WeChat + phone/email, clear calls to action ------------ */
+.reserve-grid { margin: var(--s-8) auto 0; max-width: 760px; display: grid; gap: var(--s-4);
+  grid-template-columns: 1fr 1fr; align-items: center; text-align: left; }
+.reserve-lines { display: flex; flex-direction: column; gap: var(--s-2); }
+.reserve-line { display: flex; flex-direction: column; }
+.reserve-k { font-size: var(--t-fen); letter-spacing: .2em; text-transform: uppercase; color: var(--gilt); opacity: .85; }
+.reserve-v { font-size: var(--t-lede); color: var(--bone); text-decoration: none; }
+.reserve-v:hover { color: var(--gilt-hot); }
+.wechat { text-align: center; }
+.wechat img, .wechat .qr-slot { width: 148px; height: 148px; border-radius: var(--r-md);
+  background: var(--bone); display: inline-grid; place-items: center; }
+.wechat .qr-slot .han-mark { font-family: var(--song); color: var(--cin); font-size: 28px; }
+.wechat-id { margin-top: 12px; font-size: var(--t-cap); color: var(--bone-dim); letter-spacing: .06em; }
+@media (max-width: 620px) { .reserve-grid { grid-template-columns: 1fr; } }
+
+/* ---- Gifts — take the house home -------------------------------------- */
+.gift-grid { margin: var(--s-8) auto 0; max-width: 1000px; display: grid; gap: var(--s-3);
+  grid-template-columns: repeat(4, 1fr); text-align: left; }
+.gift { padding: var(--s-6) var(--s-4); border-radius: var(--r-md);
+  background: rgba(242,233,213,.035); border: 1px solid var(--hair); }
+.gift-mark { font-family: var(--song); font-size: 30px; color: var(--gilt); opacity: .8; }
+.gift-n { font-family: var(--serif); color: var(--bone); font-size: var(--t-lede); margin-top: 10px; }
+.gift-d { color: var(--bone-faint); font-size: var(--t-cap); line-height: 1.7; margin-top: 8px; }
+@media (max-width: 860px) { .gift-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 460px) { .gift-grid { grid-template-columns: 1fr; } }
+
+/* ---- reviews strip (shown only when URLs configured) ------------------ */
+.reviews { margin: var(--s-8) auto 0; display: flex; gap: var(--s-3); flex-wrap: wrap; justify-content: center; }
+.reviews a { font-size: var(--t-cap); color: var(--bone-dim); text-decoration: none;
+  border: 1px solid var(--hair); border-radius: var(--r-pill); padding: 8px 18px; transition: border-color .4s ease, color .4s ease; }
+.reviews a:hover { border-color: var(--gilt); color: var(--gilt-hot); }
+
+/* ---- The invitation / footer ------------------------------------------ */
+.invitation { text-align: center; padding: var(--s-court) clamp(20px,6vw,64px) var(--s-21); }
+.inv-brand { font-family: var(--song); font-size: var(--t-hall); color: var(--bone); letter-spacing: .12em; }
+.inv-line { font-family: var(--serif); font-style: italic; color: var(--gilt); font-size: var(--t-cai);
+  margin-top: var(--s-3); }
+.inv-nav { margin: var(--s-8) auto 0; display: flex; flex-wrap: wrap; gap: 12px 14px; justify-content: center; }
+.inv-nav a { color: var(--bone); text-decoration: none; font-size: var(--t-cap); letter-spacing: .04em;
+  padding: 11px 22px; border-radius: var(--r-pill); border: 1px solid var(--hair-strong);
+  transition: border-color .5s ease, color .5s ease, background .5s ease; }
+.inv-nav a:hover, .inv-nav a:focus-visible { border-color: var(--gilt); color: var(--gilt-hot); background: rgba(216,184,105,.06); }
+.inv-meta { margin: var(--s-8) auto 0; color: var(--bone-faint); font-size: var(--t-cap); line-height: 2; }
+.inv-meta a { color: var(--bone-dim); text-decoration: none; }
+
+/* ---- scroll-reveal: content "settles" into place as you arrive --------- */
+.lantern-live .reveal { opacity: 0; transform: translateY(26px); }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-hint .thread { animation: none; }
+  .lantern-live .reveal { opacity: 1; transform: none; }
 }
+
+/* base (no-JS / reduced) already reads as a clean, complete, warm document. */

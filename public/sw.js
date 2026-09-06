@@ -49,6 +49,8 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;        // only ever touch same-origin
+  if (url.pathname.startsWith('/api/')) return;           // never cache the account API: a cached /api/auth/me
+                                                          // would show a signed-out visitor the previous user
 
   // HTML navigations — always try the network first so content stays fresh
   if (req.mode === 'navigate') {

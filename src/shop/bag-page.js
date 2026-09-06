@@ -1,0 +1,163 @@
+/* shop/bag-page.js — the full Shopping Bag page (after Miu Miu's shopping-bag):
+ * a two-column layout — line items on the left, an order summary + secure-payments
+ * and help accordions on the right — with an empty state and a Phase-A confirm
+ * (no real payment gateway yet; the house confirms via WeChat / in-store, mirroring
+ * the cart drawer). Reads the same cart.js state, so the header badge stays in sync. */
+import { cart } from './cart.js';
+import { productBySlug, t, yuan } from './catalog.js';
+import { fillMedia } from './media.js';
+
+/* tiny bilingual label helper (en·zh inline — no shop-i18n edits needed) */
+const L = (en, zh) => ((document.documentElement.lang || 'en').split('-')[0] === 'zh' ? zh : en);
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const variantOf = (p, vid) => (p && p.variants) ? p.variants.find((v) => v.id === vid) : null;
+const unitPrice = (i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); return (v && v.price != null) ? v.price : (p ? p.price : 0); };
+
+export function mountBagPage() {
+  const root = document.getElementById('bag-root');
+  if (!root) return;
+  let confirming = false;
+
+  const render = () => {
+    root.textContent = '';
+    const items = cart.items();
+    const count = cart.count();
+
+    const head = el('div', 'bag-head');
+    const h1 = el('h1', 'ap-title'); h1.append(L('Shopping Bag', '购物袋') + ' ');
+    h1.append(el('span', 'ap-count', '(' + count + ')'));
+    head.append(h1);
+    root.append(head);
+
+    if (confirming) { root.append(confirmPanel()); return; }
+
+    if (!items.length) {
+      const empty = el('div', 'ap-empty bag-col-empty');
+      empty.append(el('p', null, L('Your shopping bag is empty. Explore the gifts and carry the tradition home.',
+        '您的购物袋是空的。逛逛礼盒，把这份传统带回家。')));
+      const a = el('a', 'ap-btn'); a.href = '/shop.html'; a.textContent = L('Continue shopping', '继续选购');
+      empty.append(a); root.append(empty);
+      return;
+    }
+
+    // LEFT — line items
+    const list = el('div', 'bag-items');
+    items.forEach((i) => list.append(lineItem(i)));
+    root.append(list);
+
+    // RIGHT — order summary
+    root.append(summary());
+  };
+
+  const lineItem = (i) => {
+    const p = productBySlug(i.id);
+    const row = el('div', 'bag-line');
+    const media = el('a', 'bag-line-media'); media.href = p ? `/product.html?slug=${encodeURIComponent(p.slug)}` : '#';
+    fillMedia(media, p ? p.img : '', p ? p.mark : '', p ? t(p.name) : '');
+    // fillMedia sets .ph-mark; give it the bag-specific class too
+    const mk = media.querySelector('.ph-mark'); if (mk) mk.classList.add('bag-line-mark');
+
+    const mid = el('div', 'bag-line-mid');
+    mid.append(el('div', 'bag-line-name', p ? t(p.name) : i.id));
+    const v = variantOf(p, i.variantId);
+    if (v) mid.append(el('div', 'bag-line-var', t(v.label)));
+    const rm = el('button', 'bag-line-rm', L('Remove', '移除')); rm.type = 'button';
+    rm.addEventListener('click', () => cart.remove(i.id, i.variantId));
+    mid.append(rm);
+
+    const right = el('div', 'bag-line-right');
+    right.append(el('div', 'bag-line-price', yuan(unitPrice(i) * i.qty)));
+    const qty = el('div', 'bag-qty');
+    const minus = el('button', null, '−'); minus.type = 'button'; minus.setAttribute('aria-label', L('Decrease', '减少'));
+    minus.addEventListener('click', () => cart.setQty(i.id, i.variantId, i.qty - 1));
+    const plus = el('button', null, '+'); plus.type = 'button'; plus.setAttribute('aria-label', L('Increase', '增加'));
+    plus.addEventListener('click', () => cart.setQty(i.id, i.variantId, i.qty + 1));
+    qty.append(minus, el('span', null, String(i.qty)), plus);
+    right.append(qty);
+
+    row.append(media, mid, right);
+    return row;
+  };
+
+  const summary = () => {
+    const box = el('aside', 'bag-summary');
+    const sub = el('div', 'bag-sub');
+    sub.append(el('span', 'bag-sub__k', L('Subtotal', '小计')), el('span', 'bag-sub__v', yuan(cart.subtotal())));
+    box.append(sub);
+
+    const go = el('button', 'ap-btn bag-checkout'); go.type = 'button'; go.textContent = L('Go to checkout', '去结算');
+    go.addEventListener('click', () => { confirming = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    box.append(go);
+
+    const fine = el('p', 'bag-fineprint');
+    fine.append(L('By continuing you accept our ', '继续即表示您接受我们的 '));
+    const tl = el('a', null, L('Terms', '条款')); tl.href = '/terms.html'; fine.append(tl);
+    fine.append(L(' and ', ' 与 '));
+    const pl = el('a', null, L('Privacy Policy', '隐私政策')); pl.href = '/privacy.html'; fine.append(pl, '.');
+    box.append(fine);
+
+    // accordions
+    box.append(accordion(L('How payment works', '付款方式'), true, (inner) => {
+      inner.append(el('p', null, L('No payment is taken on this website. When we confirm your order, you pay the house directly — the methods below are what the house accepts in person or on WeChat.',
+        '本网站不收取任何款项。订单确认后，您直接向门店付款——以下为门店当面或微信支持的付款方式。')));
+      const pays = el('div', 'bag-pays');
+      ['WeChat Pay', 'Alipay', 'UnionPay', 'Cash'].forEach((m) => pays.append(el('span', 'bag-pay', m)));
+      inner.append(pays);
+    }));
+    box.append(accordion(L('Need help? Contact us', '需要帮助？联系我们'), false, (inner) => {
+      const p = el('p', null, L('Call ', '致电 ')); const a = el('a', null, '+86 10 6301 2841'); a.href = 'tel:+861063012841';
+      p.append(a, L(' or email ', ' 或邮件 ')); const m = el('a', null, 'reservations@duyichu.com'); m.href = 'mailto:reservations@duyichu.com';
+      p.append(m, '.'); inner.append(p);
+    }));
+    box.append(accordion(L('Delivery & returns', '配送与退换'), false, (inner) => {
+      inner.append(el('p', null, L('Gift orders are arranged with the house after checkout — pickup at the Qianmen shop or local delivery in Beijing. Frozen shaomai travels chilled.',
+        '结算后由门店安排礼盒：前门店自取或北京市内配送；速冻烧麦冷链发送。')));
+      inner.append(el('p', null, L('If a keepsake arrives damaged or wrong, tell the house within 7 days and we’ll replace or refund it. For food safety, fresh and frozen items can’t be returned once opened or thawed, unless they were faulty.',
+        '如收到的礼品有破损或错发，请于 7 日内联系门店，我们将予以换货或退款。出于食品安全，鲜食与速冻商品一经开封或解冻恕不退换，质量问题除外。')));
+    }));
+    return box;
+  };
+
+  const accordion = (title, open, fill) => {
+    const acc = el('div', 'bag-acc'); if (open) acc.classList.add('open');
+    const h = el('button', 'bag-acc__h'); h.type = 'button'; h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    h.append(el('span', null, title)); h.append(el('span', 'bag-acc__chev'));
+    const body = el('div', 'bag-acc__body'); const inner = el('div', 'bag-acc__inner'); fill(inner); body.append(inner);
+    h.addEventListener('click', () => { const o = acc.classList.toggle('open'); h.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    acc.append(h, body);
+    return acc;
+  };
+
+  const confirmPanel = () => {
+    const box = el('div', 'bag-confirm');
+    box.append(el('h2', null, L('Confirm your order', '确认订单')));
+    box.append(el('p', null, L('Thank you. We don’t take payment online yet — the house will confirm your order and arrange pickup or delivery via WeChat or by phone. Here is your order:',
+      '谢谢。本站暂不在线收款——门店将通过微信或电话与您确认订单并安排自取或配送。以下是您的订单：')));
+    const listBox = el('div', 'bag-confirm__list');
+    cart.items().forEach((i) => {
+      const p = productBySlug(i.id); const v = variantOf(p, i.variantId);
+      const r = el('div', 'bag-confirm__row');
+      r.append(el('span', null, (p ? t(p.name) : i.id) + (v ? ' · ' + t(v.label) : '') + ' × ' + i.qty));
+      r.append(el('span', null, yuan(unitPrice(i) * i.qty)));
+      listBox.append(r);
+    });
+    const total = el('div', 'bag-confirm__row'); total.style.borderTop = '1px solid var(--line)'; total.style.marginTop = '10px'; total.style.paddingTop = '12px';
+    total.append(el('strong', null, L('Total', '合计')), el('strong', null, yuan(cart.subtotal())));
+    listBox.append(total);
+    box.append(listBox);
+
+    const acts = el('div'); acts.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;margin-top:22px';
+    const mailto = el('a', 'ap-btn'); mailto.style.width = 'auto'; mailto.style.padding = '15px 30px';
+    const body = cart.items().map((i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); return `${p ? t(p.name) : i.id}${v ? ' · ' + t(v.label) : ''} × ${i.qty} — ${yuan(unitPrice(i) * i.qty)}`; }).join('\n');
+    mailto.href = `mailto:reservations@duyichu.com?subject=${encodeURIComponent('Duyichu order / 都一处订单')}&body=${encodeURIComponent(body + '\n\n' + L('Total', '合计') + ': ' + yuan(cart.subtotal()))}`;
+    mailto.textContent = L('Email the house to confirm', '邮件确认订单');
+    const back = el('button', 'ap-btn ap-btn--ghost'); back.type = 'button'; back.style.width = 'auto'; back.style.padding = '15px 30px';
+    back.textContent = L('Back to bag', '返回购物袋');
+    back.addEventListener('click', () => { confirming = false; render(); });
+    acts.append(mailto, back);
+    box.append(acts);
+    return box;
+  };
+
+  cart.subscribe(render);   // renders now + on any change
+}

@@ -1,3 +1,4 @@
+@import '@fontsource-variable/work-sans';   /* Work Sans — used ONLY in the nav menu (Miu Miu match); scoped via a local --sans override on .nav-overlay */
 /* =========================================================================
    都一处 Duyichu — restaurant site
    -------------------------------------------------------------------------
@@ -38,12 +39,14 @@
   --hot-ink: #c8430c;                           /* darker accent for small text on white (AA) */
   --col: calc((100vw - var(--gutter) - var(--sbw)) / 12);
 
-  /* ---- type: viewport-scaled, poster-like ----------------------------- */
-  --t-mega: 10vw;
-  --t-huge: 7vw;
-  --t-big: 5vw;
-  --t-mid: 2.5vw;
-  --t-body: 1.9vw;
+  /* ---- type: viewport-scaled, poster-like — but CLAMPED so it stays in
+     proportion at every resolution (raw vw grew unbounded on wide screens
+     and jumped at the 960 breakpoint; clamp scales fluidly + continuously) --- */
+  --t-mega: clamp(72px, 13vw, 220px);
+  --t-huge: clamp(48px, 8.4vw, 132px);
+  --t-big:  clamp(38px, 6.4vw, 100px);
+  --t-mid:  clamp(19px, 3vw, 46px);
+  --t-body: clamp(15px, 1.35vw, 19px);
 
   /* display = condensed/compressed bold (the reference's faces are
      commercially licensed; this stack matches their character) */
@@ -84,23 +87,212 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
    ========================================================================= */
 .header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-  padding: 16px 20px;
-  /* scrim strong enough to keep the nav legible over bright hero photos, fading out below */
-  background: linear-gradient(180deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.5) 46%, rgba(0,0,0,0) 100%);
+  padding: 26px clamp(20px, 4vw, 32px);   /* Miu Miu 32px edge inset on desktop, tight on mobile */
+  /* no scrim behind the bar — it read as a drop shadow (esp. when a drawer/overlay dims the
+     page). Legibility over photos comes from the per-element halos below + the film's per-scene
+     ink/white flip + the hover/overlay paper-band reveal. */
+  background: none;
   /* robust 3-slot layout: logo | centred nav (sized to content, any language) | actions.
      the side slots flex, the nav never overflows a fixed column or collides with the buttons. */
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 20px;
 }
-.header .col-4 { width: auto; float: none; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.header .col-4 { width: auto; float: none; min-width: 0; display: flex; align-items: center; gap: 24px; }  /* Miu Miu: Menu↔Search gap = 24px */
 /* legibility over ANY background (bright photos, light sections) — a soft dark halo */
 .header .nav-links a, .header .lang-switch { text-shadow: 0 1px 12px rgba(0,0,0,.7); }
 .header .logo { text-shadow: 0 1px 14px rgba(0,0,0,.6); }
 .header .logo .plaque-logo { filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
 .header .nav-toggle { filter: drop-shadow(0 1px 6px rgba(0,0,0,.6)); } /* white bars visible over bright photos */
+
+/* ── Miu Miu-style header reveal ──────────────────────────────────────────
+   The hero header is transparent over the photo; when the cursor reaches the
+   header row, a solid paper band fades in behind it and the ☰ flips to ink.
+   Scoped to the transparent hero header (no body class); the solid subpage
+   headers already carry their own ground and are left alone. */
+body:not(.subpage):not(.shop-page) .header::before {
+  content: ""; position: absolute; inset: 0; background: #fdfbf6; opacity: 0;
+  transition: opacity .45s ease; pointer-events: none; border-bottom: 1px solid rgba(23,19,12,.10);
+}
+body:not(.subpage):not(.shop-page) .header:hover::before { opacity: 1; }
+body:not(.subpage):not(.shop-page) .header > * { position: relative; z-index: 1; }
+body:not(.subpage):not(.shop-page) .header .nav-toggle__bars span { transition: background .45s ease; }
+body:not(.subpage):not(.shop-page) .header:hover .nav-toggle { filter: none; }
+body:not(.subpage):not(.shop-page) .header:hover .nav-toggle__bars span { background: #17130c; }
+body:not(.subpage):not(.shop-page) .header:hover .logo { text-shadow: none; }
+body:not(.subpage):not(.shop-page) .header:hover .logo .plaque-logo { filter: none; }
+body:not(.subpage):not(.shop-page) .header:hover .nav-toggle__label,
+body:not(.subpage):not(.shop-page) .header:hover .hd-search,
+body:not(.subpage):not(.shop-page) .header:hover .hd-contact,
+body:not(.subpage):not(.shop-page) .header:hover .hd-ico,
+body:not(.subpage):not(.shop-page) .header:hover .hd-cart { color: #17130c; }
+
+/* ── header utilities: Search (left) · Contact us · Reserve · Bag (right) ── */
+.hd-search { display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 0; cursor: pointer; color: var(--fg-inv);
+  padding: 6px 0; transition: color .3s; }
+.hd-search svg { display: block; }
+.hd-search:hover { color: var(--hot); }
+@media (max-width: 600px) { .hd-search span { display: none; } }
+.header .col-3-end { gap: 24px; }   /* Miu Miu: 24px between Contact us · Reserve · account · saved · bag */
+/* Miu Miu header typography: Work Sans, 12px / 400 / normal letter-spacing, no transform.
+   line-height:normal keeps every label on the SAME baseline (Reserve's .btn brought a
+   taller 1.45 line-height, so it sat ~1.7px lower than Contact us / Menu / Search). */
+.hd-search, .hd-contact, .header .col-3-end .btn, .nav-toggle__label {
+  font-family: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font-size: 12px; font-weight: 400; letter-spacing: normal; text-transform: none; line-height: normal; }
+/* icons sit in ~24px boxes with a ~21px glyph, evenly 24px apart (Miu Miu) */
+.hd-ico svg, .hd-cart svg { width: 21px; height: 21px; }
+.hd-ico, .hd-cart { padding: 2px; }
+.hd-search svg { width: 16px; height: 16px; }
+/* Reserve carries the cluster's type; drop the editorial underline in the header (the gold word stays the CTA) */
+.header .col-3-end .btn { padding: 0; }
+.header .col-3-end .btn::after, .header .col-3-end .btn::before { display: none; }
+.hd-contact { color: var(--fg-inv); text-decoration: none; white-space: nowrap; transition: color .3s;
+  background: none; border: 0; padding: 0; cursor: pointer; }   /* type inherited from the shared header rule (was overriding it → Helvetica + .08em, mismatched Reserve); a <button> that opens the CS drawer */
+.hd-contact:hover { color: var(--hot); }
+@media (max-width: 820px) { .hd-contact { display: none; } }   /* also lives in the panel */
+.hd-cart { position: relative; background: none; border: 0; cursor: pointer; color: var(--fg-inv);
+  padding: 4px; display: inline-flex; transition: color .3s; }
+.hd-cart:hover { color: var(--hot); }
+.hd-cart svg { display: block; }
+.hd-cart-badge { position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 4px;
+  border-radius: 999px; background: var(--hot); color: #fff; font-family: var(--sans); font-size: 10px;
+  line-height: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+.hd-saved { position: relative; }
+.hd-saved-badge { position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 4px;
+  border-radius: 999px; background: var(--hot); color: #fff; font-family: var(--sans); font-size: 10px;
+  line-height: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+/* account + wishlist — the thin-line utility icons that complete the Miu Miu cluster
+   (Contact us · account · saved · bag). Same weight/flip behaviour as the bag. */
+.hd-ico { background: none; border: 0; cursor: pointer; color: var(--fg-inv);
+  padding: 4px; display: inline-flex; align-items: center; text-decoration: none; transition: color .3s; }
+.hd-ico:hover { color: var(--hot); }
+.hd-ico svg { display: block; }
+@media (max-width: 600px) { .hd-ico { display: none; } }   /* the panel carries these on phones */
+
+/* the search overlay — a filterable quick-nav panel */
+.hd-searchov { position: fixed; inset: 0; z-index: 240; background: rgba(8,8,10,0);
+  visibility: hidden; transition: background .35s ease, visibility 0s .35s; display: flex; flex-direction: column; }
+.hd-searchov.on { visibility: visible; background: rgba(8,8,10,.55); transition: background .35s ease; }
+.hd-searchov__bar { background: #fdfbf6; display: flex; align-items: center; gap: 14px;
+  padding: clamp(18px,2.2vw,24px) clamp(20px,5vw,48px); transform: translateY(-14px);
+  transition: transform .4s cubic-bezier(.16,1,.3,1); }
+.hd-searchov.on .hd-searchov__bar { transform: none; }
+/* Miu Miu search: a modest Work Sans input (16px), a magnifier on the left */
+.hd-searchov__ico { flex: none; display: inline-flex; color: #17130c; opacity: .8; }
+.hd-searchov__ico svg { display: block; }
+.hd-searchov__input { flex: 1; background: none; border: 0; outline: none; color: #17130c;
+  font-family: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font-size: 16px; letter-spacing: .2px; }
+.hd-searchov__input::placeholder { color: rgba(23,19,12,.4); }
+.hd-searchov__x { background: none; border: 0; cursor: pointer; color: #17130c; font-size: 20px; line-height: 1; }
+.hd-searchov__list { background: #fdfbf6; overflow-y: auto; max-height: 62vh;
+  padding: 0 clamp(20px,5vw,64px) clamp(20px,3vw,40px); }
+.hd-sr { display: flex; align-items: baseline; gap: 1rem; width: 100%; box-sizing: border-box; padding: 14px 0;
+  text-align: left; text-decoration: none; background: none; border: 0; border-top: 1px solid rgba(23,19,12,.1);
+  color: #17130c; cursor: pointer; font: inherit; transition: padding-left .25s ease, color .25s, background .25s; }
+.hd-sr:hover, .hd-sr.is-active { padding-left: 8px; color: var(--hot-ink); }
+.hd-sr.is-active { background: rgba(255,90,20,.05); }
+.hd-sr:hover .hd-sr__l, .hd-sr.is-active .hd-sr__l { color: var(--hot); }
+.hd-sr__l { font-family: 'Work Sans Variable','Helvetica Neue',Helvetica,Arial,sans-serif; font-size: 15px; letter-spacing: .1px; transition: color .2s; }
+.hd-sr__s { font-family: var(--sans); font-size: 12px; letter-spacing: .04em; color: rgba(23,19,12,.5); }
+.hd-sr__cat { margin-left: auto; flex: none; align-self: center; font-family: var(--sans); font-size: 10px;
+  letter-spacing: .16em; text-transform: uppercase; color: rgba(23,19,12,.34); }
+.hd-sr mark { background: none; color: var(--hot); font: inherit; }
+.hd-sr-empty { font-family: var(--sans); font-size: 13px; color: rgba(23,19,12,.5); padding: 20px 0; margin: 0; }
+/* search suggestions (empty state): section heads · recent chips */
+.hd-srx-head { display: flex; align-items: baseline; gap: 12px; font-family: var(--sans); font-size: 10px;
+  letter-spacing: .2em; text-transform: uppercase; color: rgba(23,19,12,.42); padding: 20px 0 6px; }
+.hd-srx-head:first-child { padding-top: 8px; }
+.hd-srx-clear { margin-left: auto; background: none; border: 0; cursor: pointer; font-family: var(--sans);
+  font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(23,19,12,.42); transition: color .2s; }
+.hd-srx-clear:hover { color: var(--hot); }
+.hd-srx-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; }
+.hd-srx-chip { font-family: var(--sans); font-size: 12px; color: #17130c; background: none;
+  border: 1px solid rgba(23,19,12,.16); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+  transition: border-color .2s, color .2s; }
+.hd-srx-chip:hover { border-color: var(--hot); color: var(--hot); }
+/* full-text (Pagefind) results — thumbnail · title · snippet · deep-link sub-results */
+.hd-srg { border-top: 1px solid rgba(23,19,12,.1); }
+.hd-sr--ft { align-items: flex-start; gap: 16px; border-top: 0; }
+.hd-sr__thumb { flex: none; width: 54px; height: 54px; border-radius: 4px; overflow: hidden; background: #efe9dd;
+  display: grid; place-items: center; }
+.hd-sr__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hd-sr__thumb.is-glyph { font-family: var(--song); font-size: 23px; color: rgba(23,19,12,.45); }
+.hd-sr__main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hd-sr__ex { margin: 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: rgba(23,19,12,.6);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hd-sr__ex mark { background: rgba(255,90,20,.14); color: #17130c; padding: 0 1px; border-radius: 2px; }
+.hd-sr__sub { display: flex; align-items: center; gap: 8px; padding: 8px 0 8px 70px; text-decoration: none;
+  font-family: var(--sans); font-size: 12.5px; color: rgba(23,19,12,.62); border-top: 1px solid rgba(23,19,12,.06);
+  transition: color .2s, padding-left .2s; }
+.hd-sr__sub:hover, .hd-sr__sub.is-active { color: var(--hot); padding-left: 76px; background: rgba(255,90,20,.05); }
+.hd-sr__subarrow { color: rgba(23,19,12,.32); flex: none; }
+/* instant-answer card (hours · phone · address · reserve) */
+.hd-ans { display: flex; align-items: center; gap: 16px; padding: 15px 18px; margin: 6px 0 8px;
+  border: 1px solid rgba(23,19,12,.14); border-radius: 8px; background: #fbf7ef; }
+.hd-ans__t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hd-ans__k { font-family: var(--sans); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--hot); }
+.hd-ans__v { font-family: 'Work Sans Variable','Helvetica Neue',Helvetica,Arial,sans-serif; font-size: 15px; color: #17130c; }
+.hd-ans__cta { margin-left: auto; flex: none; font-family: var(--sans); font-size: 12px; letter-spacing: .04em;
+  color: #17130c; text-decoration: none; white-space: nowrap; padding: 8px 14px; border: 1px solid rgba(23,19,12,.2);
+  border-radius: 999px; transition: border-color .2s, color .2s; }
+.hd-ans__cta:hover { border-color: var(--hot); color: var(--hot); }
+
+/* ── Contact us — Customer Service drawer (Miu Miu): a right-side white panel
+   over a dim scrim; a titled column of contact rows; service hours at the foot ── */
+.cs-drawer { position: fixed; inset: 0; z-index: 245; background: rgba(14,11,8,0);
+  visibility: hidden; transition: background .3s linear, visibility 0s .36s; }
+.cs-drawer.on { visibility: visible; background: rgba(14,11,8,.55); transition: background .3s linear; }
+.cs-panel { position: absolute; top: 0; right: 0; bottom: 0; width: clamp(340px, 50vw, 600px);
+  background: #fff; color: #14110c; display: flex; flex-direction: column;
+  padding: 56px 40px 40px;                                 /* Miu Miu: 56/40/40 */
+  transform: translateX(100%); transition: transform .4s cubic-bezier(.16,1,.3,1);
+  box-shadow: -30px 0 70px -40px rgba(0,0,0,.6); overflow-y: auto;
+  /* Work Sans, to match the menu (Miu Miu's face) */
+  --sans: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
+.cs-drawer.on .cs-panel { transform: none; }
+@media (max-width: 600px) { .cs-panel { padding: 44px 24px 32px; } }
+.cs-x { position: absolute; top: 16px; right: 20px; background: none; border: 0; cursor: pointer;
+  color: #14110c; font-size: 20px; line-height: 1; width: 40px; height: 40px; display: grid; place-items: center; }
+.cs-x:hover { opacity: .55; }
+.cs-title { font-family: var(--sans); font-weight: 600; font-size: 20px; letter-spacing: .4px;
+  text-align: center; margin: 0 0 32px; }                  /* Miu Miu: 20px/600, 0.4px, 32px to rows */
+.cs-rows { display: flex; flex-direction: column; gap: 16px; }   /* Miu Miu: 16px between rows */
+.cs-row { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  text-decoration: none; color: #14110c; padding: 18px 20px; border: 1px solid rgba(20,17,12,.16);  /* → 58px tall */
+  transition: border-color .25s ease, background .25s ease; }
+.cs-row:hover { border-color: rgba(20,17,12,.5); background: rgba(20,17,12,.03); }
+.cs-row__l { display: flex; flex-direction: column; gap: 2px; }
+.cs-row__k { font-family: var(--sans); font-size: 14px; letter-spacing: normal; }   /* Miu Miu: 14px/400 */
+.cs-row__s { font-family: var(--sans); font-size: 12px; color: rgba(20,17,12,.5); }
+.cs-row__i { flex: none; color: #14110c; display: inline-flex; }
+.cs-row__i svg { display: block; }
+.cs-hours { margin-top: auto; padding-top: clamp(28px,5vh,48px); text-align: center;
+  font-family: var(--sans); font-size: 14px; line-height: 1.7; color: rgba(20,17,12,.6); }   /* Miu Miu: 14px */
+
+/* ── cookie notice — a quiet paper card, bottom-left, shown once ── */
+.cookie-notice { position: fixed; left: clamp(12px,3vw,28px); bottom: clamp(12px,3vw,28px); z-index: 250;
+  width: min(420px, calc(100vw - 24px)); background: #fdfbf6; color: #17130c;
+  border: 1px solid rgba(23,19,12,.12); border-radius: 3px; padding: 20px 22px 18px;
+  box-shadow: 0 30px 64px -30px rgba(0,0,0,.55); opacity: 0; transform: translateY(22px);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1); }
+.cookie-notice.on { opacity: 1; transform: none; }
+.ck-title { font-family: var(--song); font-weight: 600; font-size: 1.05rem; margin: 0 0 8px; letter-spacing: .02em; }
+.ck-text { font-family: var(--sans); font-size: 12.5px; line-height: 1.65; color: rgba(23,19,12,.72); margin: 0; }
+.ck-more { color: var(--hot-ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.ck-more:hover { color: var(--hot); }
+.ck-btns { display: flex; gap: 10px; margin-top: 16px; }
+.ck-btn { flex: 1; padding: 10px 14px; font-family: var(--sans); font-size: 11.5px; letter-spacing: .1em;
+  text-transform: uppercase; cursor: pointer; border: 1px solid; border-radius: 2px; transition: all .3s ease; }
+.ck-btn--ghost { background: none; color: #17130c; border-color: rgba(23,19,12,.28); }
+.ck-btn--ghost:hover { border-color: #17130c; }
+.ck-btn--solid { background: #17130c; color: #fdfbf6; border-color: #17130c; }
+.ck-btn--solid:hover { background: var(--hot); border-color: var(--hot); }
+@media (max-width: 480px) { .cookie-notice { left: 12px; right: 12px; width: auto; } }
 /* the fixed header is ~76px tall — offset anchor jumps (deep links, Ctrl+F, reduced-motion) so
    the target's title isn't hidden under it. Covers every path, not just the JS smooth-scroll. */
-html { scroll-padding-top: 90px; }
-.slide { scroll-margin-top: 90px; }
+html { scroll-padding-top: 124px; }
+.slide { scroll-margin-top: 124px; }
 .header .col-2-mid { justify-content: center; }
 .header .col-3-end { justify-content: flex-end; }
 .logo { font-family: var(--song); font-size: 26px; letter-spacing: .1em; color: var(--white);
@@ -108,34 +300,53 @@ html { scroll-padding-top: 90px; }
 .logo small { font-family: var(--sans); font-size: 10px; letter-spacing: .28em; color: var(--hot);
   display: block; margin-top: 2px; }
 /* the 匾額 stands in for the wordmark wherever the brand appears */
-.logo .plaque-logo { height: 44px; width: auto; display: block; }
+.logo .plaque-logo { height: 58px; width: auto; display: block; }   /* scaled to fill the taller strip */
 .mosaic-mark .plaque-hero { width: min(46vw, 620px); height: auto; margin: 0 auto;
   filter: drop-shadow(0 10px 46px rgba(0,0,0,.75)); }
 .footer .big .plaque-foot { height: 5.5vw; min-height: 54px; width: auto; }
 #loader-plaque .plaque-img { width: min(50vw, 380px); height: auto; }
 .plaque-art { width: 100%; max-width: 520px; height: auto; margin-top: 4vh; }
 .nav-links { display: flex; gap: 22px; }
-.nav-links a { font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+/* Miu Miu type refusal: nav labels are sentence-case, ~zero tracking, 14px — not the
+   uppercase, widely-tracked nav luxury usually reaches for. Restraint reads as confidence. */
+.nav-links a { font-size: 14px; letter-spacing: .01em;
   color: rgba(255,255,255,.8); transition: color .25s ease; }
 .nav-links a:hover { color: var(--hot); }
 
+/* ── CTAs: an editorial word with a drawn underline, not a filled slab (after Miu Miu).
+   A faint current-colour rule is the resting affordance; a hot rule sweeps in on hover
+   and the word warms to the accent — keeping Duyichu's vermilion without a heavy box. ── */
 .btn {
-  display: inline-block; cursor: pointer; font-family: var(--sans);
-  font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
-  padding: 13px 24px; border: 0; transition: background .25s ease, color .25s ease, border-color .25s ease;
+  display: inline-block; position: relative; cursor: pointer; font-family: var(--sans);
+  font-size: 14px; letter-spacing: .05em; padding: 5px 2px 8px; border: 0;
+  background: none; color: inherit; transition: color .3s ease;
 }
-.btn-hot { background: var(--hot); color: var(--white); }
-.btn-hot:hover { background: var(--white); color: var(--black); }
-.btn-line { border: 1px solid rgba(255,255,255,.5); color: var(--white); background: transparent; }
-.btn-line:hover { background: var(--white); color: var(--black); }
-.btn-dark { background: var(--black); color: var(--white); }
-.btn-dark:hover { background: var(--hot); }
+.btn::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 3px;
+  height: 1px; background: currentColor; opacity: .45; }
+.btn::before { content: ""; position: absolute; left: 2px; right: 2px; bottom: 3px;
+  height: 1px; background: var(--hot); transform: scaleX(0); transform-origin: left;
+  transition: transform .55s cubic-bezier(.19,1,.22,1); }
+.btn:hover { color: var(--hot); }
+.btn:hover::before { transform: scaleX(1); }
+/* primary — the word is already the accent, with a full hot rule at rest */
+.btn-hot { color: var(--hot); }
+.btn-hot::after { opacity: 1; background: var(--hot); }
+/* secondary — quieter: inherits the faint current-colour rule, warms on hover */
+.btn-line { color: inherit; }
+.btn-dark { color: inherit; }
+.mosaic-cta .btn { text-shadow: 0 1px 10px rgba(0,0,0,.4); }   /* ONE soft halo — the spotlight vignette carries the contrast now (no murky double drop-shadow) */
+.mosaic-cta .btn::after { opacity: .9; height: 1.5px; }   /* a crisp underline, no shadow */
+.mosaic-cta .btn-hot::after { opacity: 1; }
 
 .lang-switch { background: transparent; border: 1px solid rgba(255,255,255,.4); color: var(--white);
   font-size: 12px; letter-spacing: .12em; padding: 11px 15px; cursor: pointer; font-family: var(--sans); }
 .lang-switch:hover { border-color: var(--hot); color: var(--hot); }
 .lang-menu { position: fixed; z-index: 70; min-width: 180px; display: flex; flex-direction: column;
   background: var(--black); border: 1px solid var(--hair-inv); padding: 6px; }
+/* the menu's only hide mechanism is JS's `menu.hidden` — but an author `display:flex`
+   beats the UA `[hidden]{display:none}`, so without this the closed menu stays painted
+   at its static (top-left) position. Restore the attribute's meaning explicitly. */
+.lang-menu[hidden] { display: none; }
 .lang-menu button { background: none; border: 0; color: var(--white); font-family: var(--sans);
   font-size: 13px; text-align: left; padding: 10px 12px; cursor: pointer; display: flex;
   justify-content: space-between; gap: 12px; }
@@ -147,7 +358,26 @@ html { scroll-padding-top: 90px; }
    SLIDES
    ========================================================================= */
 .slide { position: relative; width: 100%; }
-.slide-pad { padding: 12vh 10px; }
+.slide-pad { padding: 9vh 10px; }
+#visit .section-title { margin-bottom: 3vh; }
+#visit .facts { margin-top: 3.4vh; }
+/* keep the content-heavy scenes (visit, craft) inside the frame on shorter laptops —
+   tighten the frame padding, the inter-block gaps, then the cards, before the
+   inner-scroll net has to kick in at all */
+@media (max-height: 900px) {
+  .slide-pad { padding: 5vh 10px; }
+  #visit .section-title { margin-bottom: 1.6vh; }
+  #visit .facts { margin-top: 1.8vh; }
+  .house-card { flex: 0 0 min(72vw, 392px); }
+  .house-card__photo { aspect-ratio: auto; height: 160px; }
+  .houses-nav { margin-top: 1.2vh; }
+}
+@media (max-height: 760px) {
+  .slide-pad { padding: 3vh 10px; }
+  .house-card { flex: 0 0 min(68vw, 360px); }
+  .house-card__photo { height: 150px; }
+  .house-card__body { padding: 12px 16px 14px; }
+}
 
 /* =========================================================================
    THE HOME FILMSTRIP — a continuously drifting wall of photos and video.
@@ -156,6 +386,14 @@ html { scroll-padding-top: 90px; }
    makes it feel effortless.
    ========================================================================= */
 .mosaic { position: relative; width: 100%; height: 100vh; overflow: hidden; background: var(--black); }
+/* a soft dark scrim across the TOP of the busy landing so the header reads at rest
+   — Miu Miu's hero is dark; ours is a bright food mosaic, so we darken locally.
+   It fades to nothing (no hard edge), so it never reads as a band / drop-shadow. */
+.mosaic::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(150px, 25vh, 240px); z-index: 4;
+  background: linear-gradient(to bottom, rgba(6,4,2,.8), rgba(6,4,2,.5) 40%, rgba(6,4,2,.2) 70%, rgba(6,4,2,0));
+  pointer-events: none;
+}
 .strip { display: flex; height: 100%; will-change: transform; }
 .tile { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; background: #111; }
 .tile.w5 { width: calc(var(--col) * 5); }
@@ -177,30 +415,32 @@ html { scroll-padding-top: 90px; }
 }
 .mosaic-mark::before {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: 120vw; height: 66vh; z-index: -1;
-  background: radial-gradient(closest-side, rgba(0,0,0,.68), rgba(0,0,0,0) 78%);
+  width: 126vw; height: 94vh; z-index: -1;                         /* taller so it also backs the tagline + CTA below the plaque */
+  background: radial-gradient(closest-side, rgba(0,0,0,.84) 0%, rgba(0,0,0,.66) 44%, rgba(0,0,0,.28) 72%, rgba(0,0,0,0) 96%);   /* a real spotlight: holds darkness down to the tagline + CTA so the editorial words read WITHOUT a murky halo */
 }
 .mosaic-mark .han { font-family: var(--song); font-size: var(--t-mega); line-height: .95;
   letter-spacing: .08em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.7); }
 .mosaic-mark .plaque-img { max-width: min(52vw, 620px); margin: 0 auto; }
 .mosaic-mark .sub { font-size: 13px; letter-spacing: .3em; text-transform: uppercase;
   color: var(--hot); margin-top: 14px; }
-.mosaic-cta { position: absolute; z-index: 6; left: 0; right: 0; bottom: 7vh; text-align: center; }
-.mosaic-cta .btn { margin: 0 5px; pointer-events: auto; vertical-align: top; }
-/* Short heroes (≤ ~820px tall — 1366×768 laptops, landscape tablets): the plaque is
-   dead-centred while the CTA is pinned near the bottom, so on a short viewport the two
-   close in and overlap the tagline. Compress the stack — cap the plaque by height,
-   tighten the eyebrow, let the CTA ride lower — so it always clears. Tall screens
-   (≥820px) keep the approved composition untouched. */
+/* the CTA now lives INSIDE .mosaic-mark, in flow just under the tagline — so it's
+   part of the centred hero group (covered by the vignette, always clear of the
+   bottom scroll cue) instead of a bottom-pinned row that collided with it. */
+.mosaic-cta { margin-top: clamp(22px,3.4vh,42px); display: flex; align-items: center; justify-content: center;
+  gap: clamp(22px,2.6vw,40px); color: var(--white); pointer-events: auto; }
+.mosaic-cta .btn { pointer-events: auto; font-size: 15px; font-weight: 500; letter-spacing: .1em; }
+/* Short heroes (≤ ~820px tall — 1366×768 laptops, landscape tablets): the whole
+   plaque+tagline+CTA group is centred as one unit, so it can't overlap the scroll
+   cue any more — just cap the plaque by height and tighten the stack so it fits. */
 @media (max-height: 820px) {
   .mosaic-mark .plaque-hero { width: min(46vw, 600px); }
   .mosaic-mark .sub { margin-top: 9px; }
-  .mosaic-cta { bottom: 6vh; }
+  .mosaic-cta { margin-top: clamp(16px,2.4vh,30px); }
 }
 @media (max-height: 660px) {
   .mosaic-mark .plaque-hero { width: min(40vw, 420px); }
   .mosaic-mark .sub { margin-top: 6px; }
-  .mosaic-cta { bottom: 5vh; }
+  .mosaic-cta { margin-top: 12px; }
 }
 
 /* =========================================================================
@@ -217,17 +457,19 @@ html { scroll-padding-top: 90px; }
 .inv .panel { border-color: var(--white); }
 
 /* the chunky full-width block button */
+/* the full-width CTA — a hairline outline in the accent that fills warm on hover,
+   not a solid slab; keeps the block footprint so forms lay out unchanged. */
 .blockbtn {
-  font-family: var(--display); font-size: var(--t-mid); line-height: .8em;
+  font-family: var(--display); font-size: var(--t-mid); line-height: .84em;
   text-transform: uppercase; text-align: center; display: block; width: 100%;
-  border: var(--rule) solid var(--black); background: var(--hot); color: var(--white);
-  padding: .34em .4em .22em; margin-bottom: 1vw; cursor: pointer;
-  transition: background .2s ease, color .2s ease;
+  border: 1px solid var(--hot); background: transparent; color: var(--hot);
+  padding: .5em .4em .42em; margin-bottom: 1vw; cursor: pointer;
+  transition: background .3s ease, color .3s ease, border-color .3s ease;
 }
-.blockbtn:hover, .blockbtn.active { background: var(--white); color: var(--hot); }
-.blockbtn--plain { background: var(--white); color: var(--black); }
-.blockbtn--plain:hover { background: var(--hot); color: var(--white); }
-.inv .blockbtn { border-color: var(--white); }
+.blockbtn:hover, .blockbtn.active { background: var(--hot); color: var(--white); }
+.blockbtn--plain { border-color: var(--black); background: transparent; color: var(--black); }
+.blockbtn--plain:hover { background: var(--hot); color: var(--white); border-color: var(--hot); }
+.inv .blockbtn { border-color: var(--hot); color: var(--hot); }
 
 /* the big compressed copy block (the "about" voice) */
 .text-wrapper { font-family: var(--display); font-size: var(--t-mid); line-height: 1em;
@@ -276,7 +518,7 @@ html { scroll-padding-top: 90px; }
 .allergen-note b { display: block; color: var(--hot); font-size: 10px; letter-spacing: .22em;
   text-transform: uppercase; margin-bottom: 6px; font-weight: 400; }
 .price-line { margin-top: 2vh; font-family: var(--display); font-size: var(--t-mid);
-  text-transform: uppercase; color: var(--hot); }
+  text-transform: uppercase; color: var(--hot); font-variant-numeric: tabular-nums; }
 
 /* =========================================================================
    LOCATIONS / VISIT
@@ -300,6 +542,44 @@ html { scroll-padding-top: 90px; }
 .inv .house .name { color: var(--black); }
 .inv .house .desc { color: var(--faint); }
 .inv .house .subnote { color: var(--dim); }
+
+/* ══ the three houses — a horizontal-scroll gallery (replaces the old tab/panel + dead
+   map fly-to). Each house is an editorial card; swipe / arrow through them. ══════════ */
+.houses { position: relative; margin-top: 1vh; }
+.houses-hint { font-family: var(--sans); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--dim-inv); margin: 0 0 2.6vh; display: inline-flex; align-items: center; gap: .8em; }
+.houses-hint::before { content: ""; height: 1px; width: 30px; background: var(--hair-inv); display: inline-block; }
+.houses-rail { display: flex; gap: clamp(14px, 2vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; padding: 4px 0 1.4vh; margin-inline: -10px; padding-inline: 10px;
+  /* full-bleed rail: the negative margin cancels .slide-pad's 10px side padding EXACTLY. It was
+     var(--gutter) (20px) — 10px more than the section inset — so the rail box overshot the viewport
+     ~10px each side, causing a horizontal page scroll. Cards keep the same position; only the box is fixed. */
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+.houses-rail::-webkit-scrollbar { display: none; }
+.houses-rail.is-drag { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; }
+.house-card { flex: 0 0 min(84vw, 520px); scroll-snap-align: center; background: var(--white); color: var(--black);
+  display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+.house-card__photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #141414; }
+.house-card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.house-card__photo .mark { position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--song); font-size: clamp(2.6rem, 6vw, 4rem); color: rgba(255,255,255,.16); }
+.house-card__body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.house-card .num { font-family: var(--display); font-size: 13px; color: var(--hot-ink); letter-spacing: .14em; }
+.house-card__name { font-family: var(--song); font-weight: 600; font-size: clamp(1.4rem, 1.9vw, 1.85rem);
+  margin: 4px 0 2px; letter-spacing: .04em; color: var(--black); display: flex; align-items: baseline; gap: .55em; flex-wrap: wrap; }
+.house-card__name .en { font-family: var(--sans); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.house-card__addr { font-family: var(--song); font-size: 15px; color: var(--black); }
+.house-card__metro { font-family: var(--sans); font-size: 12px; line-height: 1.55; color: var(--faint); margin: 5px 0 0; }
+.house-card__dir { margin-top: auto; padding-top: 16px; align-self: flex-start; font-family: var(--sans);
+  font-size: 13px; letter-spacing: .03em; color: var(--hot-ink); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(200,67,12,.4); transition: color .3s, text-decoration-color .3s; }
+.house-card__dir:hover { color: var(--hot); text-decoration-color: var(--hot); }
+.houses-nav { display: flex; gap: 8px; margin-top: 2.4vh; }
+.houses-nav button { width: 46px; height: 46px; border: 1px solid var(--hair-inv); background: transparent;
+  color: var(--fg-inv); cursor: pointer; font-size: 15px; line-height: 1; transition: background .3s, color .3s, border-color .3s, opacity .3s; }
+.houses-nav button:hover:not(:disabled) { background: var(--white); color: var(--black); border-color: var(--white); }
+.houses-nav button:disabled { opacity: .28; cursor: default; }
+@media (hover: none) { .houses-nav { display: none; } }  /* touch: swipe instead */
 
 .facts { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase; }
 .facts .hot { color: var(--hot); }
@@ -334,6 +614,85 @@ html { scroll-padding-top: 90px; }
 .gtk-v { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 7px; }
 .gtk-src { display: inline-block; margin-top: 8px; color: var(--hot); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .gtk-src:hover { opacity: .8; }
+
+/* ══ Visit — the "good to know" block, restructured for logic ══════════════════
+   When + Getting-here prominent up top; then an ordered definition list. */
+.visit-info { margin-top: clamp(5vh, 8vw, 11vh); }
+.vi-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 6vw, 84px); align-items: start; }
+@media (max-width: 760px) { .vi-top { grid-template-columns: 1fr; gap: 5vh; } }
+.vi-when__k, .vi-getting__k { font-family: var(--sans); font-size: 11px; letter-spacing: .24em;
+  text-transform: uppercase; color: var(--hot); margin-bottom: 14px; }
+.vi-when__time { font-family: var(--display); font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: .95;
+  text-transform: uppercase; color: var(--fg-inv); font-variant-numeric: tabular-nums; }
+.vi-when__sub { font-size: 13px; color: var(--dim-inv); line-height: 1.7; margin-top: 16px; max-width: 42ch; }
+.vi-defs__head { font-family: var(--song); font-weight: 600; font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  color: var(--fg-inv); margin: clamp(6vh, 9vw, 11vh) 0 0; letter-spacing: .04em; }
+.vi-defs { margin: 2.6vh 0 0; border-top: 1px solid var(--hair-inv); }
+.vi-def { display: grid; grid-template-columns: 172px 1fr; gap: 10px 40px; padding: 22px 0;
+  border-bottom: 1px solid var(--hair-inv); align-items: baseline; }
+.vi-def[hidden] { display: none; }   /* honour data-hide-lang (visa row hidden for zh) over the grid display */
+@media (max-width: 640px) { .vi-def { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; } }
+.vi-def__k { font-family: var(--sans); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); margin: 0; }
+.vi-def__v { font-size: 14px; line-height: 1.75; color: var(--dim-inv); max-width: 64ch; margin: 0; }
+.vi-def__v a { color: var(--hot); border-bottom: 1px solid currentColor; text-decoration: none; }
+.vi-def__v a:hover { opacity: .8; }
+
+/* the "still have a question?" closing line on the FAQ page */
+.faq-more { margin-top: clamp(4vh,6vw,7vh); }
+.faq-more a { color: var(--hot); text-decoration: none; border-bottom: 1px solid currentColor; }
+.faq-more a:hover { opacity: .8; }
+
+/* ── the homepage as a FILM: a deck of full-viewport scenes, hijack-scrolled (after Miu Miu) ──
+   Each gesture slides the next scene UP to cover the last (a stack, never a cross-fade). */
+body.film-on { overflow: hidden; height: 100vh; height: 100svh; }
+.film-deck { position: fixed; inset: 0; overflow: hidden; }
+.film-scene { position: absolute; inset: 0; height: 100vh; height: 100svh; overflow: hidden;
+  will-change: transform; backface-visibility: hidden; background: var(--bg); }
+.film-scene.inv { background: var(--bg-inv); }        /* opaque — a scene must fully cover the one beneath */
+.film-scene.hz-band { position: absolute; }           /* .hz-band's own position:relative would drop it into flow, breaking the film stack (scene 3/4 overlap bug) */
+/* content scenes centre their block; the full-bleed heritage band fills on its own */
+.film-scene.slide-pad, .film-scene.home-explore { display: flex; flex-direction: column; justify-content: center; }
+.film-scene.footer { display: flex; flex-direction: column; justify-content: center; background: var(--bg-inv); }
+
+/* SLIDE 4 · the craft on-ramp — a full-bleed making photo that teases /process.html */
+.craft-onramp { display: flex; align-items: center; }
+.craft-onramp__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.craft-onramp__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6,4,2,.92) 0%, rgba(6,4,2,.6) 38%, rgba(6,4,2,.1) 66%, transparent 82%); }
+.craft-onramp__scrim::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(6,4,2,.55), transparent 42%); }
+.craft-onramp__text { position: relative; z-index: 2; width: min(46ch, 88vw); padding: 0 clamp(24px, 7vw, 90px); }
+.craft-onramp__stmt { margin: 1.6vh 0 0; }
+.craft-onramp__body { max-width: 42ch; margin-top: 2.6vh; }
+@media (max-width: 760px) {
+  .craft-onramp { align-items: flex-end; }
+  .craft-onramp__scrim { background: linear-gradient(0deg, rgba(6,4,2,.94) 6%, rgba(6,4,2,.5) 48%, transparent 100%); }
+  .craft-onramp__text { padding-bottom: 12vh; }
+}
+
+/* the n / N counter — bottom-centre, inverts with the scene behind it */
+.film-counter { position: fixed; z-index: 40; left: 50%; bottom: clamp(15px,3vh,26px); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 7px; font-family: var(--sans); font-size: 12px;
+  letter-spacing: .2em; color: var(--fg-inv); transition: color .5s ease; pointer-events: none; }
+.film-counter .film-sep { opacity: .45; }
+body.scene-light .film-counter { color: var(--fg); }
+/* the film scrubber — a hairline that fills with progress through the deck */
+.film-progress { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; height: 2px;
+  background: rgba(255,255,255,.12); pointer-events: none; }
+.film-progress span { display: block; height: 100%; background: var(--hot); transform-origin: left center;
+  transform: scaleX(0); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+body.scene-light .film-progress { background: rgba(0,0,0,.10); }
+
+/* context header — over the one light scene (reserve), flip the white chrome to ink */
+.film-on .header .nav-toggle__bars span, .film-on .header .nav-toggle__label,
+.film-on .header .hd-search, .film-on .header .hd-contact,
+.film-on .header .hd-ico, .film-on .header .hd-cart, .film-on .header .lang-switch {
+  transition: background .5s ease, color .5s ease; }
+body.film-on.scene-light .header .nav-toggle__bars span { background: #17130c; }
+body.film-on.scene-light .header .nav-toggle__label,
+body.film-on.scene-light .header .hd-search, body.film-on.scene-light .header .hd-contact,
+body.film-on.scene-light .header .hd-ico,
+body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lang-switch { color: #17130c; }
 
 .reserve-lines { display: flex; flex-wrap: wrap; gap: 30px; }
 .reserve-line .k { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); }
@@ -410,6 +769,130 @@ html { scroll-padding-top: 90px; }
 .footer .legal { border-top: 1px solid var(--hair-inv); margin-top: 6vh; padding-top: 3vh;
   font-size: 11px; color: var(--dim-inv); letter-spacing: .06em; }
 
+/* ═══ Footer — a faithful copy of the miumiu.com footer (measured 2026-08-17):
+   a left INTRO block (newsletter + Follow-us, ~400px) beside four equal link
+   columns, then a giant wordmark, then a copyright bar with a region selector.
+   Miu Miu's spacing / Work Sans face / proportions, on 都一处's dark-lacquer +
+   gold skin (Kevin: copy layout & sizing, keep our colour). Columns collapse to
+   accordions on a phone; the wordmark is vh-bounded so it also fits the home
+   film's finale scene. ═══ */
+.footer.ft {
+  /* Work Sans — Miu Miu's footer face; scoped here via a local --sans override,
+     the same pattern as the nav overlay + shop. */
+  --sans: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  background: var(--black); color: var(--white); display: flex; flex-direction: column;
+  --ft-pad-x: clamp(20px,4vw,56px);   /* side padding, reused so the wordmark can bleed to a fixed edge inset */
+  padding: clamp(72px,11vh,124px) var(--ft-pad-x) clamp(16px,2.6vh,30px); }
+.film-scene.footer.ft { justify-content: center; }        /* centred as the film finale */
+/* [hidden] must win over .footer p{display:block} + .ft-lang{display:flex} (the
+   same UA-[hidden] cascade trap as the lang-menu) — else the thank-you note and
+   the language dropdown show at rest. */
+.footer.ft [hidden] { display: none; }
+
+/* info row: the intro block on the LEFT (fixed ~400px), four columns filling the rest */
+.ft-top { display: flex; align-items: flex-start; gap: clamp(40px,5vw,80px); }
+.ft-intro { flex: 0 0 clamp(280px,30vw,400px); display: flex; flex-direction: column; gap: clamp(30px,4vh,48px); }
+.ft-cols { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(18px,2.4vw,40px); }
+
+/* one heading style for every section (Subscribe · Follow us · the four column
+   heads) — Miu Miu: 12px / 700 / uppercase / normal tracking, 24px to the list.
+   Gold, our single accent. */
+.footer.ft .ft-col__h, .ft-news__h, .ft-social__h {
+  font-family: var(--sans); font-size: 12px; font-weight: 700; line-height: 1.1;
+  letter-spacing: normal; text-transform: uppercase; color: var(--hot); margin: 0 0 24px; }
+.ft-col__h { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; background: none; border: 0; padding: 0; cursor: default; text-align: left; }
+.ft-col__chev { display: none; }
+.ft-col__links { display: flex; flex-direction: column; }
+/* links — Miu Miu: 12px / 400 / uppercase / normal tracking, 20px rhythm */
+.footer.ft .ft-link { font-family: var(--sans); font-size: 12px; font-weight: 400; line-height: 1.25;
+  letter-spacing: normal; text-transform: uppercase; color: var(--dim-inv); margin-bottom: 20px; transition: color .3s; }
+.footer.ft .ft-link:last-child { margin-bottom: 0; }
+.footer.ft .ft-link:hover { color: var(--hot); }
+
+/* newsletter — an underlined email field + a text "Subscribe" (Miu Miu) */
+.ft-news__row { display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,.35); }
+.ft-news__row:has(.ft-news__input[aria-invalid="true"]) { border-bottom-color: var(--hot); }
+.ft-news__input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--white);
+  font-family: var(--sans); font-size: 14px; letter-spacing: normal; padding: 10px 0; }
+.ft-news__input::placeholder { color: rgba(255,255,255,.45); }
+.ft-news__btn { background: none; border: 0; cursor: pointer; color: var(--white); white-space: nowrap;
+  font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: uppercase;
+  padding: 10px 0 10px 16px; transition: color .3s; }
+.ft-news__btn:hover { color: var(--hot); }
+.footer.ft .ft-news__note { font-family: var(--sans); font-size: 11px; color: rgba(255,255,255,.42);
+  line-height: 1.6; margin-top: 16px; max-width: 400px; }
+.footer.ft .ft-news__ok { font-family: var(--sans); font-size: 13px; color: var(--hot); margin-top: 16px; }
+
+/* follow us — a compact row of platform marks (Chinese platforms → a name-mark,
+   not an icon font), stacked under the newsletter inside the intro block */
+.ft-social__row { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.footer.ft .ft-social__a { display: inline-flex; align-items: baseline; gap: 5px; color: var(--dim-inv);
+  font-family: var(--sans); transition: color .3s; }
+.footer.ft .ft-social__a:hover { color: var(--hot); }
+.ft-social__cn { font-size: 13px; letter-spacing: .02em; }
+.ft-social__en { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.4); }
+
+/* the giant wordmark — STRETCHED edge-to-edge across the footer like Miu Miu's
+   full-width logo. 都一处 is only 3 glyphs, so justify-content spreads them the
+   full width (glyph size alone can't fill it the way a 6-letter word does); the
+   romanised name sits beneath. A small negative inset lets it bleed a little
+   wider than the columns (Miu Miu's logo is more full-bleed than its link grid).
+   Char height is vh-bounded so it still fits the home film's centred finale. */
+.ft-wordmark { display: flex; justify-content: space-between; align-items: flex-start;
+  margin: clamp(56px,8.5vh,104px) calc(16px - var(--ft-pad-x)) 0;   /* 都/处 sit ~16px from the very edges */
+  -webkit-user-select: none; user-select: none; }
+/* each glyph + its romanised syllable, stacked and centred — so the pinyin
+   spreads with the characters (Du under 都, Yi under 一, Chu under 处) */
+.ft-wm-cell { display: flex; flex-direction: column; align-items: center; gap: clamp(10px,1.5vh,20px); }
+.ft-wm-char { font-family: var(--song); color: var(--white); line-height: .82;
+  font-size: clamp(72px, min(19vw,22vh), 240px); }
+.ft-wm-py { font-family: var(--sans); font-size: clamp(11px,.85vw,13px); font-weight: 500;
+  letter-spacing: .34em; text-indent: .34em; text-transform: uppercase; color: var(--dim-inv); }
+
+/* copyright bar — Miu Miu: tiny copyright left, region/language selector right,
+   a hairline above */
+.ft-bar { display: flex; align-items: center; gap: 14px 24px; flex-wrap: wrap;
+  margin-top: clamp(26px,3.6vh,42px); border-top: 1px solid var(--hair-inv); padding-top: clamp(16px,2.4vh,22px); }
+.footer.ft .ft-copy { font-family: var(--sans); font-size: 10px; letter-spacing: .02em; color: var(--dim-inv); }
+.ft-region { position: relative; margin-left: auto; }
+.ft-region__btn { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer;
+  color: var(--dim-inv); font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: normal;
+  text-transform: uppercase; transition: color .3s; }
+.ft-region__btn:hover { color: var(--white); }
+.ft-region__globe { font-size: 13px; }
+.ft-lang { position: absolute; right: 0; bottom: calc(100% + 10px); background: #14100a;
+  border: 1px solid var(--hair-inv); padding: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 168px; z-index: 3;
+  box-shadow: 0 24px 50px -24px rgba(0,0,0,.7); }
+.ft-lang__b { background: none; border: 0; cursor: pointer; text-align: left; padding: 9px 10px;
+  font-family: var(--sans); font-size: 13px; color: var(--dim-inv); transition: color .2s, background .2s; }
+.ft-lang__b:hover { color: var(--white); background: rgba(255,255,255,.06); }
+
+/* tablet / phone: the intro stacks on top, columns collapse to accordions
+   (Miu Miu collapses its footer the same way) */
+@media (max-width: 900px) {
+  .ft-top { flex-direction: column; align-items: stretch; gap: 4px; }
+  .ft-intro { flex: none; width: 100%; gap: 30px; margin-bottom: 10px; }
+  .ft-cols { grid-template-columns: 1fr; gap: 0; }
+  .ft-col { border-top: 1px solid var(--hair-inv); }
+  .ft-col__h { cursor: pointer; padding: 16px 0; margin-bottom: 0; }
+  .ft-col__chev { display: block; width: 8px; height: 8px; border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .3s ease; }
+  .ft-col.open .ft-col__chev { transform: rotate(-135deg); }
+  .ft-col__links { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+  .ft-col.open .ft-col__links { max-height: 360px; padding-bottom: 16px; }
+  .footer.ft .ft-link { margin-bottom: 0; padding: 9px 0; }
+  .ft-bar { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ft-region { margin-left: 0; }
+}
+/* short viewports (the home film's footer finale on a laptop): tighten so one
+   scene still holds it */
+@media (max-height: 780px) and (min-width: 901px) {
+  .footer.ft { padding-top: clamp(28px,4vh,44px); }
+  .ft-wordmark { margin-top: clamp(30px,4.5vh,52px); }
+  .ft-news__note { display: none; }
+}
+
 /* =========================================================================
    LOADER · CURSOR
    ========================================================================= */
@@ -434,18 +917,36 @@ html { scroll-padding-top: 90px; }
    MOTION LAYER — the things that keep the page alive between the photos
    ========================================================================= */
 
-/* 1 · the cursor-following dish image on the menu — hover a row, the dish
-   appears and tracks you. Pure image; no extra copy. */
+/* 1 · the cursor-following dish shaomai on the menu — hover a row, its hand-drawn
+   pixel shaomai (the row's filling shown at the open 石榴嘴) appears and tracks you. */
 #hover-img {
   position: fixed; top: 0; left: 0; z-index: 240; pointer-events: none;
-  width: 22vw; max-width: 320px; aspect-ratio: 3 / 2; overflow: hidden;
-  border: var(--rule) solid var(--black); background: #111;
+  width: 17vw; max-width: 250px; aspect-ratio: 1 / 1; overflow: hidden;
+  border: var(--rule) solid var(--black); background: #1a140e;
   opacity: 0; will-change: transform;
 }
-#hover-img img { width: 100%; height: 100%; object-fit: cover; }
+#hover-img img { width: 100%; height: 100%; object-fit: contain; padding: 12%;
+  image-rendering: pixelated; image-rendering: crisp-edges; }
 #hover-img .mark { position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--song); font-size: 3vw; color: rgba(255,255,255,.35); }
 @media (hover: none), (pointer: coarse) { #hover-img { display: none; } }
+/* ambient shaomai scattered in the menu's side-margins — a shallow 3D field behind the panel,
+   depth via translateZ (near = big/sharp, far = small/soft), a slow tumble, cursor-parallax tilt */
+#menu-sprinkle { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; perspective: 1000px; }
+.sprinkle-stage { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform;
+  transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.sprinkle-item { position: absolute; transform-style: preserve-3d; transform: translateZ(var(--z, 0px)); }
+.sprinkle-sm { display: block; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform;
+  transform: rotate(var(--rot, 0deg)); animation: sprinkle-tumble var(--dur, 8s) ease-in-out infinite; }
+@keyframes sprinkle-tumble {
+  0%, 100% { transform: rotate(var(--rot,0deg)) translateY(0)     rotateY(0deg); }
+  25%      { transform: rotate(var(--rot,0deg)) translateY(-8px)  rotateY(var(--spin, 30deg)); }
+  50%      { transform: rotate(var(--rot,0deg)) translateY(-13px) rotateY(0deg); }
+  75%      { transform: rotate(var(--rot,0deg)) translateY(-8px)  rotateY(calc(-1 * var(--spin, 30deg))); }
+}
+#menu .menu-col, #menu .panel { position: relative; z-index: 1; }   /* keep the reading column above the sprinkle */
+@media (max-width: 960px) { #menu-sprinkle { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sprinkle-sm { animation: none; } }
 .menu-row { cursor: pointer; transition: padding-left .35s ease, background .35s ease; }
 @media (hover: hover) {                          /* don't latch the hover state on a tap (touch) */
   .menu-row:hover { padding-left: 12px; background: rgba(255,90,20,.07); }
@@ -488,19 +989,66 @@ html { scroll-padding-top: 90px; }
 .numrow .lbl { font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
   color: var(--dim-inv); margin-top: 6px; }
 
+/* ── restructured home: hero scroll-cue · the four-doorway tile row · scene CTAs ── */
+.home-scroll { position: absolute; z-index: 6; left: 0; right: 0; bottom: 2.6vh; margin: 0 auto;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 6px; width: max-content;
+  text-decoration: none; font-family: var(--sans); font-size: 11px; letter-spacing: .22em;
+  text-transform: uppercase; color: rgba(255,255,255,.72); pointer-events: auto; }
+.home-scroll:hover { color: #fff; }
+.home-scroll__mark { font-size: 15px; letter-spacing: 0; animation: home-bob 2s ease-in-out infinite; }
+@keyframes home-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* the four doorways — a Miu Miu category row of pixel tiles */
+.home-explore { text-align: center; }
+.home-explore__head { margin-bottom: clamp(18px, 3vw, 52px); }
+.home-explore__head .eyebrow { color: var(--hot); }
+.home-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px,.8vw,14px);
+  margin: 0 calc(var(--gutter) * -1); }
+/* tiles sized by viewport HEIGHT (not a fixed 4:5) so the scene always fits and
+   never overlaps the heading — full-bleed width, height capped to the viewport */
+.home-tile { position: relative; display: block; overflow: hidden; height: clamp(190px, 42vh, 460px);
+  background: #14100b; text-decoration: none; }
+.home-tile__img { position: absolute; inset: 0; }
+.home-tile__img img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
+  display: block; image-rendering: pixelated; transition: transform .9s cubic-bezier(.16,1,.3,1); }
+.home-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(8,6,4,.74), rgba(8,6,4,.06) 46%, transparent 70%); }
+.home-tile:hover .home-tile__img img { transform: scale(1.06); }
+.home-tile__label { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(14px,1.6vw,22px);
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--sans);
+  font-size: clamp(13px,1.05vw,16px); letter-spacing: .08em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 12px rgba(0,0,0,.72); }
+.home-tile__go { color: var(--hot); opacity: 0; transform: translateX(-6px);
+  transition: opacity .35s ease, transform .35s ease; }
+.home-tile:hover .home-tile__go { opacity: 1; transform: none; }
+
+/* the editorial-scene link ("Read the story →", "Find us →") */
+.scene-cta { display: inline-block; margin-top: clamp(3vh,4vw,5vh); font-family: var(--sans);
+  font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-inv);
+  text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.42); padding-bottom: 3px;
+  transition: color .3s ease, border-color .3s ease; }
+.scene-cta:hover { color: var(--hot); border-color: var(--hot); }
+
+@media (max-width: 760px) {
+  .home-scroll { display: none; }
+  .home-tiles { grid-template-columns: repeat(2, 1fr); }
+  .home-tile { height: clamp(150px, 26vh, 300px); }   /* 2 rows on phones — keep them short */
+}
+@media (prefers-reduced-motion: reduce) { .home-scroll__mark { animation: none; } }
+
 /* 6 · gift + house cards lift on hover */
 .gift, .house { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease; }
 @media (hover: hover) { .gift:hover, .house:hover { transform: translateY(-8px); } }
 
 /* reveals (hidden only once JS is present, so no-JS stays readable) */
-.js-ready .reveal { opacity: 0; transform: translateY(20px); }
+.js-ready .reveal { opacity: 0; transform: translateY(14px); }   /* Miu Miu reveal offset */
 @media (prefers-reduced-motion: reduce) { .js-ready .reveal { opacity: 1; transform: none; } }
 
 /* =========================================================================
    THE ONE BREAKPOINT — 960px
    ========================================================================= */
 @media screen and (max-width: 960px) {
-  :root { --t-mega: 20vw; --t-huge: 12vw; --t-big: 9vw; --t-mid: 5.5vw; --t-body: 15px; }
+  /* type tokens are now a continuous clamp() in :root — no breakpoint jump here */
   .col-4, .col-5, .col-6, .col-7, .col-12 { width: 100%; float: none; }
   .tile.w5, .tile.w7 { width: 78vw; }        /* one tile at a time, a sliver of the next */
   .header .nav-links { display: none; }
@@ -534,27 +1082,265 @@ html { scroll-padding-top: 90px; }
    Shows below 960px, where the desktop nav-links hide; gives every page its
    navigation at the top on a phone.
    ========================================================================= */
-.nav-toggle { display: none; flex-direction: column; justify-content: center; gap: 5px;
-  width: 42px; height: 42px; padding: 9px; background: none; border: 0; cursor: pointer; }
-.nav-toggle span { display: block; width: 100%; height: 2px; background: var(--white); }
+/* the trigger = a hamburger box + a "Menu" label beside it (Miu Miu: "☰ Menu", 8px apart) */
+.nav-toggle { display: none; flex-direction: row; align-items: center; gap: 8px;
+  height: 42px; padding: 9px 0; background: none; border: 0; cursor: pointer; color: inherit; }
+.nav-toggle__bars { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 22px; height: 16px; }
+.nav-toggle__bars span { display: block; width: 100%; height: 2px; background: var(--white); }
+.nav-toggle__label { color: var(--fg-inv); transition: color .3s; }   /* Work Sans 12px set in the shared header rule */
+@media (max-width: 600px) { .nav-toggle__label { display: none; } }   /* icon only on small phones (matches Search) */
 
-.nav-overlay { position: fixed; inset: 0; z-index: 210; background: var(--black);
-  opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s ease; }
-.nav-overlay.on { opacity: 1; visibility: visible; }
-.nav-overlay-inner { position: absolute; inset: 0; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; gap: 2.4vh; padding: 12vh 8vw; text-align: center; }
-.nav-ov-link { font-family: var(--song); font-size: clamp(30px, 9vw, 54px); line-height: 1.04;
-  letter-spacing: .06em; color: var(--white); }
-.nav-ov-link:active, .nav-ov-link:hover { color: var(--hot); }
-.nav-ov-reserve { color: var(--hot); }
-.nav-ov-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px;
-  margin-top: 3vh; max-width: 92vw; }
+/* ───────────────────────────────────────────────────────────────────────────
+   Navigation — a WHITE LEFT PANEL over the dimmed page (after Miu Miu). A column
+   of categories; CLICK one (never hover) to slide out a panel of sub-pages + a
+   featured pixel picture. Quiet sans on white; the page stays dimmed to the right.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* the dim scrim — Miu Miu timing: fades to .7 over .25s linear on OPEN; on CLOSE
+   (base) fades out .2s linear after a .2s hold, then goes invisible at .4s. */
+.nav-overlay { position: fixed; inset: 0; z-index: 210; background: rgba(14,11,8,0);
+  visibility: hidden; transition: background .2s linear .2s, visibility 0s .4s;
+  /* Work Sans, MENU ONLY — every menu element uses var(--sans), so overriding it here
+     swaps just the overlay's type to Miu Miu's face (the rest of the site stays Helvetica). */
+  --sans: 'Work Sans Variable', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  /* FLUID SCALE DRIVER: the whole menu is sized in em off this one base. CEILING = 16px =
+     EXACTLY Miu Miu's menu font, reached once our panel matches Miu Miu's size (~1440px+ wide)
+     — that's the "right scale" check. It only fluid-SHRINKS below 16px on smaller/shorter
+     screens (min(width,height) term) so everything still fits with no scrollbar. Never grows
+     past Miu Miu's 16px. */
+  font-size: clamp(13px, min(1.15vw, 1.95vh), 16px); }
+.nav-overlay.on { visibility: visible; background: rgba(14,11,8,.7); transition: background .25s linear; }
+
+/* the ✕ overlaps the header's ☰ (same spot); Search sits beside it. Its exact
+   top/left are set to match .nav-toggle by JS (--navx-top / --navx-left). */
+.nav-bar { position: absolute; top: var(--navx-top, 30px); left: var(--navx-left, 20px); z-index: 4;
+  display: flex; align-items: center; gap: 16px; opacity: 0; transition: opacity .2s linear; }
+.nav-overlay.on .nav-bar { opacity: 1; transition: opacity .2s linear .3s; }   /* in with the content group; out first on close */
+.nav-x { background: none; border: 0; cursor: pointer; color: #14110c; font-size: 20px; line-height: 1;
+  width: 42px; height: 42px; display: grid; place-items: center; }
+.nav-x:hover { opacity: .55; }
+.nav-bar-search { display: inline-flex; align-items: center; gap: 9px; background: none; border: 0; cursor: pointer;
+  color: #14110c; font-family: var(--sans); font-size: 14px; letter-spacing: .01em; }
+.nav-bar-search:hover { opacity: .55; }
+
+/* menu open -> force the header's cursor-hover TOP BAR on (paper band + ink content),
+   but leave the header at its normal z UNDER the overlay, so the whole bar shows
+   DIMMED beneath the scrim: the same top bar that appears on hover, just tinted and
+   sitting behind the menu. Mirrors the .header:hover reveal above. Hero pages only. */
+body:not(.subpage):not(.shop-page).nav-menu-open .header::before { opacity: 1; }
+body:not(.subpage):not(.shop-page).nav-menu-open .header .nav-toggle__bars span { background: #17130c; }
+body:not(.subpage):not(.shop-page).nav-menu-open .header .logo { text-shadow: none; }
+body:not(.subpage):not(.shop-page).nav-menu-open .header .logo .plaque-logo { filter: none; }
+body:not(.subpage):not(.shop-page).nav-menu-open .header .nav-toggle__label,
+body:not(.subpage):not(.shop-page).nav-menu-open .header .hd-search,
+body:not(.subpage):not(.shop-page).nav-menu-open .header .hd-contact,
+body:not(.subpage):not(.shop-page).nav-menu-open .header .hd-ico,
+body:not(.subpage):not(.shop-page).nav-menu-open .header .hd-cart { color: #17130c; }
+
+/* the Customer-Service (Contact us) drawer forces the same top-bar reveal, so the
+   header shows dimmed behind it — exactly like the menu and the cart drawers. */
+body:not(.subpage):not(.shop-page).cs-open .header::before { opacity: 1; }
+body:not(.subpage):not(.shop-page).cs-open .header .nav-toggle__bars span { background: #17130c; }
+body:not(.subpage):not(.shop-page).cs-open .header .logo { text-shadow: none; }
+body:not(.subpage):not(.shop-page).cs-open .header .logo .plaque-logo { filter: none; }
+body:not(.subpage):not(.shop-page).cs-open .header .nav-toggle__label,
+body:not(.subpage):not(.shop-page).cs-open .header .hd-search,
+body:not(.subpage):not(.shop-page).cs-open .header .hd-contact,
+body:not(.subpage):not(.shop-page).cs-open .header .hd-ico,
+body:not(.subpage):not(.shop-page).cs-open .header .hd-cart { color: #17130c; }
+
+/* the white menu: a left primary column + an expand (sub-links + picture) that
+   slides out from behind it when a category is chosen */
+/* the bar — Miu Miu: OPEN slides in .25s linear (first); CLOSE (base) retracts
+   .18s linear after a .22s hold (i.e. after the content has left). --nav-close-x
+   (set by JS = the bar's right edge) lets our WIDER expanded bar clear the screen;
+   fallback 100% = the primary column's own width. */
+.nav-mm { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: stretch;
+  transform: translateX(calc(-1 * var(--nav-close-x, 100%)));
+  transition: transform .18s linear .22s; }
+.nav-overlay.on .nav-mm { transform: none; transition: transform .25s linear; }
+/* PROPORTIONAL widths matched to Miu Miu's ratio (measured live @2560: 3 equal columns of
+   500px = 19.5vw each; menu total 58.6%, scrim 41.4%). We hold that ratio at EVERY size:
+   primary 19.5vw + expand 39vw (= 2 columns) = a menu always ~58.5% of the width, so the dim
+   page always shows to the right. Top padding clears the ✕/Search bar. */
+.nav-mm-primary { position: relative; z-index: 2; flex: none; width: 19.5vw;
+  background: #fff; display: flex; flex-direction: column; border-right: 1px solid rgba(20,17,12,.16);
+  padding: clamp(90px,10.5vh,128px) 2em clamp(20px,2.5vh,32px); overflow: hidden; }
+.nav-mm-expand { position: absolute; top: 0; bottom: 0; left: 19.5vw; z-index: 1;
+  width: 39vw; background: #fff; overflow: hidden; border-right: 1px solid rgba(20,17,12,.16);
+  transform: translateX(-100%); transition: transform .4s ease-in-out; }
+.nav-overlay.mm-open .nav-mm-expand { transform: none; }
+
+/* ── content group motion — EXACTLY Miu Miu (measured from miumiu.com). ONE GROUP,
+   no per-item stagger. OPEN: after the bar has slid in, the group rises
+   translateY(15px)→0 + fades in, .2s ease-in-out, delay .3s (just after the .25s
+   bar). CLOSE (base): the reverse, delay 0 — content leaves FIRST, then the bar
+   retracts. Plain translateY + opacity, no blur; colour stays instant (no delay). */
+.nav-mm-primary .nav-cat,
+.nav-mm-primary .nav-deck,
+.nav-mm-primary .nav-utils {
+  opacity: 0; transform: translateY(15px);
+  transition: transform .2s ease-in-out, opacity .2s ease-in-out, color .2s ease;
+}
+.nav-overlay.on .nav-cat,
+.nav-overlay.on .nav-deck,
+.nav-overlay.on .nav-utils {
+  opacity: 1; transform: none;
+  transition: transform .2s ease-in-out .3s, opacity .2s ease-in-out .3s, color .2s ease;
+}
+
+/* categories */
+.nav-cats { display: flex; flex-direction: column; align-items: flex-start; }
+.nav-cat { background: none; border: 0; cursor: pointer; appearance: none; padding: .875em 0; position: relative;
+  font-family: var(--sans); font-size: 1em; letter-spacing: normal; line-height: 1.25;   /* Miu Miu 16px/400 lh20 48px-pitch, in em so it scales fluidly */
+  color: #14110c; text-decoration: none; transition: color .3s ease; }
+.nav-cat span { position: relative; }
+.nav-cat[aria-current="true"] span::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px;
+  height: 1px; background: currentColor; }
+.nav-overlay.mm-open .nav-cat:not([aria-current="true"]) { color: rgba(20,17,12,.42); }
+.nav-cat:hover { color: #14110c; }
+
+/* featured "slide dec" — a small auto-advancing carousel (Miu Miu's mosaic-carousel):
+   a 3:2, 6px-rounded media viewport that slides through a muted looping video + stills,
+   with a play/pause control (bottom-left) + prev/next arrows (sides, on hover) and one
+   caption below. Pinned low in the column (margin-top:auto). */
+/* deck floats CENTRED in the whitespace between the categories (top) and the utils (foot):
+   its two auto margins split the free gap equally, so it sits comfortably between them —
+   equal space above and below — at every height (mobile too), not pinned high or low. */
+.nav-deck { margin-top: auto; margin-bottom: auto; padding-top: 0; }
+/* width capped by viewport-height too, so the 3:2 deck never grows tall enough to force a
+   scrollbar on short screens (its height stays ≤ ~29vh) */
+/* 16:9 to match the video's native aspect — so the film shows in full (was 3:2, which
+   cover-cropped the sides of the 16:9 clip, most visible full-width on mobile). The stills
+   cover-crop into 16:9 gracefully (centred). */
+.nav-deck-vp { position: relative; overflow: hidden; width: min(100%, 56vh); aspect-ratio: 16/9; border-radius: 6px; background: #0e0a06; }
+.nav-deck-track { display: flex; height: 100%; will-change: transform; transition: transform .45s cubic-bezier(.4,.01,.2,1); }
+.nav-deck-slide { flex: 0 0 100%; min-width: 0; height: 100%; display: block; text-decoration: none; color: inherit; }
+.nav-deck-slide > img, .nav-deck-slide > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nav-deck-slide > img.is-px { image-rendering: pixelated; }
+.nav-deck-cap { display: block; margin-top: .7em; font-family: var(--sans); font-size: 1em; font-weight: 400;
+  letter-spacing: normal; color: #14110c; text-decoration: none; }
+.nav-deck-cap:hover { opacity: .6; }
+
+/* controls over the media — measured from miumiu.com: 32px circles, chevron/▶∥ icons */
+.nav-deck-toggle, .nav-deck-arrow { position: absolute; z-index: 2; width: 32px; height: 32px; border: 0;
+  border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #14110c; padding: 0;
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); transition: background .2s ease, opacity .2s ease; }
+.nav-deck-toggle svg, .nav-deck-arrow svg { display: block; }
+/* play/pause — bottom-left, translucent white, always visible (Miu Miu's loop-controller) */
+.nav-deck-toggle { left: 8px; bottom: 8px; background: rgba(255,255,255,.7); }
+.nav-deck-toggle:hover { background: rgba(255,255,255,.92); }
+.nav-deck-toggle[hidden] { display: none; }   /* only on the video slide (display:grid would beat UA [hidden]) */
+/* prev/next — vertically centred at the sides, solid white, revealed on hover of the deck */
+.nav-deck-arrow { top: 50%; transform: translateY(-50%); background: #fff; opacity: 0;
+  box-shadow: 0 1px 5px rgba(20,17,12,.16); }
+.nav-deck-arrow--prev { left: 12px; }
+.nav-deck-arrow--next { right: 12px; }
+.nav-deck:hover .nav-deck-arrow { opacity: 1; }
+.nav-deck-arrow:hover { background: #f4f0e8; }
+.nav-deck-arrow:disabled { opacity: 0 !important; pointer-events: none; }   /* Miu Miu: disabled at the ends */
+/* touch / no-hover: show the arrows (unless disabled) since there's no hover to reveal them */
+@media (hover: none) { .nav-deck-arrow:not(:disabled) { opacity: 1; } }
+
+/* utilities + languages — sit under the featured deck at the foot of the column
+   (the deck now claims the flex `margin-top:auto`, so these follow it) */
+/* margin-top:0 (not auto) so the deck's two auto margins alone split the free gap → the deck
+   centres exactly between the categories and these utils, which hold the foot */
+.nav-utils { margin-top: 0; display: flex; flex-direction: column; gap: .7em; }
+.nav-util { display: inline-flex; align-items: center; gap: .7em; text-decoration: none; color: #14110c;
+  font-family: var(--sans); font-size: .875em; letter-spacing: normal; }
+.nav-util svg { flex: none; opacity: .8; }
+.nav-util:hover { opacity: .6; }
+.nav-ov-langs { display: flex; flex-wrap: wrap; gap: .4em .9em; margin-top: .5em; }
 .nav-ov-langs button { background: none; border: 0; cursor: pointer; font-family: var(--sans);
-  font-size: 15px; letter-spacing: .04em; color: rgba(255,255,255,.55); }
-.nav-ov-langs button:hover, .nav-ov-langs button:active { color: var(--hot); }
-.nav-x { position: absolute; top: 18px; right: 22px; z-index: 2; background: none; border: 0;
-  cursor: pointer; color: var(--white); font-size: 26px; line-height: 1; }
-.nav-x:hover { color: var(--hot); }
+  font-size: .75em; letter-spacing: .04em; color: rgba(20,17,12,.45); }
+.nav-ov-langs button:hover, .nav-ov-langs button:active { color: #14110c; }
+
+/* the expand panels: sub-links column + featured picture. The panels stack;
+   only the active one's CONTENT is raised in. The content rises as ONE GROUP
+   exactly like the primary column (Miu Miu): translateY(15px)+opacity, .2s
+   ease-in-out — keyed on .on, so drilling in AND closing both play the drop
+   (before, sub-panels only opacity-crossfaded and never dropped, and on close
+   they just slid away with the bar). */
+.nav-mm-panel { position: absolute; inset: 0; display: flex; align-items: flex-start;
+  padding: clamp(90px,10.5vh,128px) 0 clamp(20px,2.5vh,32px);   /* no h-padding: the 2 columns split it flush + equal */
+  pointer-events: none; }
+.nav-mm-panel[hidden] { display: flex; }              /* keep laid out; the content is what shows/hides */
+.nav-mm-panel:not([hidden]) { pointer-events: auto; }
+/* content drop-in group — mirrors .nav-mm-primary's items (same 15px, same ease,
+   same .3s delay so it lands just after the .25s bar / with the .4s panel slide) */
+.nav-mm-panel .nav-mm-links,
+.nav-mm-panel .nav-mm-mosaic {
+  opacity: 0; transform: translateY(15px);
+  transition: transform .2s ease-in-out, opacity .2s ease-in-out;
+}
+.nav-overlay.on .nav-mm-panel:not([hidden]) .nav-mm-links,
+.nav-overlay.on .nav-mm-panel:not([hidden]) .nav-mm-mosaic {
+  opacity: 1; transform: none;
+  transition: transform .2s ease-in-out .3s, opacity .2s ease-in-out .3s;
+}
+/* sub-links + mosaic are equal flex halves of the expand → each a flush 19.5vw column
+   (matches Miu Miu's 3 equal 500px slots), with their own inner inset like Miu Miu */
+.nav-mm-links { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex;
+  flex-direction: column; align-items: flex-start; padding: 0 2em;
+  border-right: 1px solid rgba(20,17,12,.12); }
+.nav-sublink { font-family: var(--sans); font-size: 1em; letter-spacing: normal; line-height: 1.25;
+  color: #14110c; text-decoration: none; padding: .875em 0; transition: opacity .25s ease; }   /* Miu Miu 16/400 lh20 48px-pitch, em-fluid */
+.nav-sublink:hover { opacity: .5; }
+/* the picture side — a Miu Miu "mosaic": a titled 2-column grid of square tiles, each
+   a picture with a name underneath (16px col-gap / 24px row-gap, exactly Miu Miu). */
+.nav-mm-mosaic { flex: 1 1 0; min-width: 0; padding: 0 2em; align-self: stretch; }
+.nav-mosaic-title { margin: 0 0 1.5em; font-family: var(--sans); font-size: 1em; font-weight: 600;
+  line-height: 1.25; letter-spacing: normal; color: #14110c; }   /* Miu Miu 16/600, 24px below — em-fluid */
+.nav-mosaic-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1em; row-gap: 1.5em; }
+.nav-mosaic-item { display: block; text-decoration: none; color: inherit; transition: opacity .2s ease-in-out; }
+.nav-mosaic-item:hover { opacity: .78; }
+.nav-mosaic-media { display: block; overflow: hidden; aspect-ratio: 1/1; border-radius: 6px; background: #ece5d8; }
+.nav-mosaic-media img { display: block; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .8s cubic-bezier(.16,1,.3,1); }
+.nav-mosaic-media img.is-px { image-rendering: pixelated; }
+.nav-mosaic-item:hover .nav-mosaic-media img { transform: scale(1.04); }
+.nav-mosaic-cap { display: block; margin-top: .625em; font-family: var(--sans); font-size: 1em; font-weight: 400;
+  line-height: 1.15; letter-spacing: normal; color: #14110c; }   /* Miu Miu 16/400 lh18 — em-fluid */
+
+/* the mobile Back — hidden on desktop (click another category or ✕ instead) */
+.nav-sub-back { display: none; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(20,17,12,.5); margin-bottom: 16px; }
+.nav-sub-back:hover { color: #14110c; }
+
+/* narrow screens: primary fills the width; the panel slides OVER it (drill-down + Back) */
+@media (max-width: 760px) {
+  /* phones: a full-width drawer with a fixed readable base (the vw/vh fluid base would
+     compute too small here) and normal scrolling — the no-scroll fit is a desktop goal */
+  .nav-overlay { font-size: 16px; }
+  .nav-mm-primary { width: min(88vw, 420px); overflow-y: auto; padding: clamp(84px,11vh,104px) 24px 28px; }
+  .nav-mm-expand { left: 0; width: min(88vw, 420px); z-index: 3; transform: translateX(-100%); }
+  .nav-mm-panel { flex-direction: column; padding: clamp(84px,11vh,104px) clamp(20px,6vw,26px) clamp(20px,4vh,30px); overflow-y: auto; }
+  .nav-mm-links { width: 100%; padding-right: 0; margin-bottom: 20px; }
+  .nav-mm-mosaic { flex: none; margin-left: 0; width: 100%; }
+  .nav-deck-vp { width: 100%; }
+  .nav-sub-back { display: inline-flex; }
+}
+
+/* reduced motion: keep the open/close legible but drop the travel (opacity only) */
+@media (prefers-reduced-motion: reduce) {
+  .nav-mm-primary .nav-cat, .nav-mm-primary .nav-deck, .nav-mm-primary .nav-utils,
+  .nav-mm-panel .nav-mm-links, .nav-mm-panel .nav-mm-mosaic {
+    transform: none; transition: opacity .2s linear, color .2s ease; }
+  .nav-overlay.on .nav-cat, .nav-overlay.on .nav-deck, .nav-overlay.on .nav-utils,
+  .nav-overlay.on .nav-mm-panel:not([hidden]) .nav-mm-links,
+  .nav-overlay.on .nav-mm-panel:not([hidden]) .nav-mm-mosaic {
+    transform: none; transition: opacity .2s linear, color .2s ease; }
+  .nav-deck-track { transition: none; }
+}
+
+/* progressive enhancement: once the panel is wired (JS adds .js-nav), it becomes the
+   navigation on every width — the inline desktop links defer to it. Without JS, the
+   inline links stay exactly as before, so nothing breaks. */
+.js-nav .nav-toggle { display: flex; }
+.js-nav .header .nav-links { display: none; }
+/* the language switch moves into the panel; Reserve stays visible in the header (right) */
+.js-nav .header .col-3-end .lang-switch { display: none; }
 
 @media (max-width: 960px) {
   .nav-toggle { display: flex; }
@@ -566,3 +1352,460 @@ html { scroll-padding-top: 90px; }
    inverted (heritage/visit) pages so there are no white gaps. */
 .subpage .header { position: sticky; top: 0; z-index: 200; background: var(--black); }
 .subpage-dark { background: var(--bg-inv); }
+
+/* ============================================================
+   HERITAGE STORY  (heritage.html) — a scrolling, illustrated
+   narrative. UI accents stay on --hot; a representational
+   --hz-gold is used only inside the drawn gilded objects
+   (the imperial plaque, the shaomai diagram), never as chrome.
+   ============================================================ */
+:root { --hz-gold: #c9a05a; --hz-gold-dim: rgba(201,160,90,.42); --hz-gold-faint: rgba(201,160,90,.18); }
+
+/* opening lede beside the "Since 1738" statement */
+.hz-openlede { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1vh; }
+.hz-body { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.8; color: var(--dim-inv); max-width: 46ch; }
+.hz-openlede .hz-body { font-size: clamp(16px, 1.3vw, 20px); max-width: 40ch; }
+.hz-scroll { margin-top: 3.4vh; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--faint-inv); display: flex; align-items: center; gap: .8em; }
+.hz-scroll-mark { animation: hzbob 2.2s var(--ease, ease) infinite; color: var(--hot); }
+@keyframes hzbob { 0%,100% { transform: translateY(0); opacity: .7; } 50% { transform: translateY(5px); opacity: 1; } }
+
+/* chapter scenes */
+.hz-scene { border-top: 1px solid var(--hair-inv); }
+.hz-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--hot); margin-bottom: 1.6vh; }
+.hz-title { font-family: var(--song); font-weight: 600; font-size: clamp(30px, 4.4vw, 62px); line-height: 1.04; letter-spacing: .01em; color: var(--fg-inv); margin-bottom: 2.6vh; }
+.hz-title-lg { font-size: clamp(36px, 6vw, 84px); }
+.hz-scene .hz-body { margin-top: 0; }
+
+/* Chapter III craft header spans full width above the two columns */
+.hz-craft-head { margin-bottom: 4vh; }
+.hz-craft-side { display: flex; flex-direction: column; justify-content: center; }
+
+/* ---- DRAWING SLOT (placeholder for hand-drawn scene art) ---- */
+.hz-slot { margin: 0; }
+.hz-slot-frame { position: relative; aspect-ratio: 7 / 5; border: 1px solid var(--hz-gold-faint);
+  border-radius: 3px; background: linear-gradient(160deg, rgba(255,255,255,.025), rgba(255,255,255,0));
+  display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hz-slot-frame::after { content: ""; position: absolute; inset: 9px; border: 1px solid var(--hair-inv); border-radius: 2px; pointer-events: none; }
+.hz-slot-sketch { width: 54%; height: auto; opacity: .9; }
+.hz-slot-sketch .sk { fill: none; stroke: var(--hz-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.hz-slot-sketch .sk-dim { fill: var(--hz-gold-dim); }
+.hz-slot-cap { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--faint-inv); display: flex; flex-wrap: wrap; gap: .7em; align-items: baseline; }
+.hz-slot-tag { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--hot); border: 1px solid var(--hair-inv); border-radius: 999px; padding: .28em .8em; }
+
+/* ---- IMPERIAL PLAQUE (authored SVG) ---- */
+.hz-plaque-col { display: flex; flex-direction: column; justify-content: center; }
+.hz-plaque { padding-right: clamp(0px, 3vw, 60px); }
+.hz-plaque-svg { width: 100%; height: auto; max-width: 560px; filter: drop-shadow(0 24px 60px rgba(0,0,0,.6)); }
+.plq-field { fill: #140f09; }
+.plq-frame { fill: none; stroke: var(--hz-gold); stroke-width: 3; }
+.plq-frame-in { fill: none; stroke: var(--hz-gold-dim); stroke-width: 1.2; }
+.plq-corner { fill: none; stroke: var(--hz-gold); stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+.plq-han { fill: var(--hz-gold); font-family: var(--song); font-weight: 600; font-size: 118px; letter-spacing: 20px; text-anchor: middle; }
+.plq-seal { fill: #9e3627; }
+.plq-seal-han { fill: #efe7d6; font-family: var(--song); font-weight: 600; font-size: 30px; text-anchor: middle; }
+.hz-plaque-cap { margin-top: 3vh; font-family: var(--song); font-size: clamp(13px, 1vw, 16px); line-height: 1.7; color: var(--dim-inv); font-style: italic; }
+
+/* ---- SHAOMAI DIAGRAM (authored SVG) ---- */
+.hz-diagram-col { display: flex; align-items: center; justify-content: center; }
+.hz-diagram-svg { width: 100%; height: auto; max-width: 480px; }
+.sm-ring { fill: none; stroke: var(--hz-gold-faint); stroke-width: 1; }
+.sm-tick { stroke: var(--hz-gold-dim); stroke-width: 1.4; }
+.sm-fold { fill: none; stroke: var(--hz-gold); stroke-width: 1.7; stroke-linejoin: round; opacity: .92; }
+.sm-crease { fill: none; stroke: var(--hz-gold-dim); stroke-width: 1; }
+.sm-mouth-out { fill: #140f09; stroke: var(--hz-gold); stroke-width: 2; }
+.sm-mouth-in { fill: none; stroke: var(--hz-gold-dim); stroke-width: 1; }
+.sm-fill { fill: var(--hz-gold-dim); }
+.sm-season { fill: var(--hz-gold); opacity: .5; font-family: var(--song); font-weight: 600; font-size: 30px; text-anchor: middle; }
+
+/* craft legend */
+.hz-legend { list-style: none; margin: 3vh 0 0; padding: 0; }
+.hz-legend li { display: flex; gap: 16px; align-items: baseline; padding: 1.2vh 0; border-bottom: 1px solid var(--hair-inv); }
+.hz-lg-cn { font-family: var(--song); font-size: 18px; color: var(--fg-inv); min-width: 4.4em; }
+.hz-lg-en { font-size: 13px; line-height: 1.55; color: var(--dim-inv); }
+.hz-legend-note { margin-top: 2.4vh; font-size: 13px; letter-spacing: .04em; color: var(--dim-inv); }
+.hz-legend-note .hot { font-family: var(--display); font-size: 30px; color: var(--hot); vertical-align: -4px; margin-right: .2em; }
+
+/* closing mark under the timeline */
+.hz-close { margin-top: 6vh; padding-top: 4vh; border-top: 1px solid var(--hair-inv); }
+.hz-close-plaque { width: 120px; height: 44px; opacity: .8; margin-bottom: 2vh; }
+.hz-close-line { font-family: var(--song); font-size: clamp(15px, 1.4vw, 20px); color: var(--dim-inv); letter-spacing: .02em; }
+
+@media (max-width: 900px) {
+  .hz-plaque { padding-right: 0; margin-bottom: 3vh; }
+  .hz-craft-side { margin-top: 4vh; }
+  .hz-diagram-svg, .hz-plaque-svg { max-width: 420px; margin: 0 auto; display: block; }
+  .hz-openlede { margin-top: 3vh; }
+}
+
+/* ============================================================
+   CINEMATIC PIXEL SCENE-BANDS (heritage.html)
+   Full-bleed wide pixel scenes composed from the 《墨线》 kit
+   (tools/gen_heritage.py). Narrative text is overlaid by the
+   page over a scrim, so the art stays language-agnostic.
+   ============================================================ */
+/* each cinematic band fills the viewport, so a scene owns the screen and the scroll
+   from one chapter to the next reads as a clear, immersive scene change */
+.hz-band { position: relative; width: 100%; min-height: 100vh; min-height: 100svh;
+  overflow: hidden; background: var(--bg-inv); display: flex; }
+.hz-band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 36% 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.hz-band-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(8,10,20,0) 32%, rgba(8,10,20,.5) 60%, rgba(8,10,20,.88) 100%); }
+.hz-band-text { position: relative; margin-left: auto; align-self: center; width: min(48ch, 46vw);
+  padding: clamp(4vh,6vw,9vh) clamp(1.5rem,5vw,5.5rem); }
+.hz-band-text .hz-kicker { color: var(--hot); }
+.hz-band-text .hz-title { color: var(--fg-inv); text-shadow: 0 2px 26px rgba(6,8,16,.92); }
+.hz-band-text .hz-body { color: rgba(255,255,255,.84); text-shadow: 0 1px 14px rgba(6,8,16,.96); max-width: 42ch; }
+.hz-band-cap { margin-top: 2.4vh; font-family: var(--song); font-style: italic;
+  font-size: clamp(12px,1vw,15px); color: rgba(255,255,255,.6); }
+
+@media (max-width: 760px) {
+  .hz-band { min-height: 0; display: block; }
+  .hz-band-img { position: relative; height: 60vh; object-position: 38% 100%; }
+  .hz-band-scrim { display: none; }
+  .hz-band-text { width: auto; margin: 0; padding: 6vh 16px 7vh; }
+}
+
+/* opening band — a full-height hero establishing shot (the scroll cue still peeks at the base) */
+.hz-band-open { min-height: 100vh; min-height: 100svh; }
+.hz-open-stmt { font-family: var(--display); font-size: clamp(52px, 8vw, 132px); line-height: .9;
+  color: var(--fg-inv); text-shadow: 0 3px 30px rgba(6,8,16,.95); }
+.hz-open-stmt .hot { color: var(--hot); }
+.hz-band-open .decree q { font-size: clamp(20px,2.4vw,34px); }
+
+/* plain full-bleed band image (craft, living-heritage): the scene as a hero strip, text below it */
+.hz-band-plain { display: block; width: 100%; height: auto; background: var(--bg-inv);
+  image-rendering: pixelated; image-rendering: crisp-edges; }
+.hz-craft-body { }
+
+/* plain hero-band frame — clips the parallax drift (heritage-scroll.js) */
+.hz-band-plain-wrap { display: block; width: 100%; overflow: hidden; background: var(--bg-inv); line-height: 0; }
+.hz-band-plain-wrap .hz-band-plain { width: 100%; height: auto; }
+
+/* ── tall craft band: the full scene shown, narrative overlaid on its open middle ── */
+.hz-band-tall { position: relative; background: var(--bg-inv); overflow: hidden; }
+.hz-band-tall > .hz-band-plain { display: block; width: 100%; height: auto;
+  image-rendering: pixelated; image-rendering: crisp-edges; }
+.hz-band-tall .hz-band-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,6,2,0) 48%, rgba(8,6,2,.42) 62%, rgba(8,6,2,.44) 86%, rgba(8,6,2,.15) 100%); }
+/* centred with auto margins (NOT transform) so the .reveal animation, which drives
+   transform, can't knock the block off-centre */
+.hz-band-text-center { position: absolute; top: 62%; left: 0; right: 0; margin: 0 auto;
+  width: min(66ch, 90vw); text-align: center; padding: 0 16px; }
+.hz-band-text-center .hz-kicker { color: var(--hot); }
+.hz-band-text-center .hz-title, .hz-band-text-center .hz-title-lg {
+  color: var(--fg-inv); text-shadow: 0 2px 30px rgba(6,8,16,.96);
+  font-size: clamp(2rem, 4.8vw, 3.5rem); line-height: 1.03; margin-bottom: 2vh; }
+.hz-band-text-center .hz-body { margin: 0 auto; max-width: 50ch;
+  color: rgba(255,255,255,.9); text-shadow: 0 1px 16px rgba(6,8,16,.98); }
+/* — the four craft terms, folded INTO the card as gilt museum-labels (1×4, wraps to 2×2) — */
+.hz-craft-terms { list-style: none; margin: 3vh auto 0; padding: 0; display: flex; flex-wrap: wrap;
+  justify-content: center; gap: 1.4vh 2.4vw; max-width: 100%; }
+.hz-craft-terms li { display: flex; flex-direction: column; align-items: center; gap: 5px;
+  flex: 0 1 auto; max-width: 24ch; text-align: center; }
+.hz-craft-terms .hz-lg-cn { font-family: var(--song); font-size: clamp(17px, 1.55vw, 22px);
+  letter-spacing: .08em; color: #EAC978; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+.hz-craft-terms .hz-lg-en { font-size: clamp(11px, .82vw, 13px); line-height: 1.45;
+  color: rgba(255,255,255,.74); max-width: 22ch; text-shadow: 0 1px 12px rgba(6,8,16,.9); }
+.hz-c3-note { margin: 3vh auto 0; font-size: clamp(12px, .9vw, 14px); letter-spacing: .04em;
+  color: rgba(255,255,255,.66); text-shadow: 0 1px 12px rgba(6,8,16,.95); }
+.hz-c3-note .hot { font-family: var(--display); font-size: clamp(26px, 2.4vw, 34px);
+  color: var(--hot); vertical-align: -5px; margin-right: .18em; }
+/* the craft legend laid horizontally below the band */
+.hz-craft-legend .hz-legend { display: flex; flex-wrap: wrap; gap: 16px 44px; }
+.hz-craft-legend .hz-legend li { border: 0; padding: 0; flex: 1 1 210px; }
+.hz-craft-legend .hz-legend-note { margin-top: 3vh; }
+/* below desktop the image's fixed aspect leaves too little open middle for the whole card,
+   so switch the tall band to a cover-fit backdrop with the card in normal flow — it always fits */
+@media (max-width: 900px) {
+  /* the tall scene can't hold the whole card in its open apron on a narrow screen, so show the
+     counter/food as a short banner and drop the caption directly beneath it — text under the table */
+  .hz-band-tall { display: block; background: #17100A; }
+  .hz-band-tall > .hz-band-plain { position: relative; inset: auto; width: 100%; height: 34vh;
+    min-height: 210px; object-fit: cover; object-position: 50% 41%; }
+  .hz-band-tall .hz-band-scrim { display: none; }
+  .hz-band-text-center { position: relative; top: auto; left: auto; right: auto; margin: 0 auto;
+    width: min(60ch, 92vw); padding: 6vh 18px 9vh; }
+  .hz-craft-terms { gap: 1.8vh 8vw; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   shaomai.html — "The Shaomai" · the printed dumpling shown as one spotlit
+   object you can turn (Three.js STL viewer in src/shaomai3d.js). A dark warm
+   vitrine: light defines the object, type is signage, the model is the hero.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sm-main { color: var(--fg-inv); background: #060402; }
+
+/* ── the scroll wrapper: a sticky vitrine + a tall track the facets ride up ── */
+.sm-scroll { position: relative; }
+.sm-stage-sticky {
+  position: sticky; top: 0; height: 100svh; z-index: 1; overflow: hidden;
+  background: radial-gradient(125% 100% at 50% 40%, #2a1c11 0%, #140d07 46%, #060402 100%);
+}
+.sm-viewer { position: absolute; inset: 0; z-index: 1; }
+.sm-glow {                                   /* soft golden bloom behind the model */
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(34% 30% at 50% 48%, rgba(255,183,96,.30), rgba(255,142,60,.05) 48%, transparent 72%);
+  mix-blend-mode: screen;
+}
+.sm-floor {                                  /* warm pool of light the contact shadow falls into */
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(30% 15% at 50% 82%, rgba(255,176,92,.44), rgba(255,140,58,.12) 55%, transparent 80%);
+  mix-blend-mode: screen;
+}
+/* vignette: the edges fall to near-black so the object emerges from warm light */
+.sm-stage-sticky::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(122% 88% at 50% 46%, transparent 52%, rgba(4,3,1,.55) 84%, rgba(2,1,0,.9) 100%);
+}
+/* a gentle bottom scrim so the lede + cue read over the model's base */
+.sm-stage-sticky::after {
+  content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 32vh;
+  background: linear-gradient(to top, rgba(6,4,2,.85), rgba(6,4,2,.30) 46%, transparent);
+  pointer-events: none;
+}
+#sm-canvas {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%; display: block;
+  cursor: grab; touch-action: pan-y;         /* let the page still scroll on touch */
+  opacity: 0; transition: opacity 1.2s ease .1s;
+}
+#sm-canvas.ready { opacity: 1; }
+#sm-canvas:active { cursor: grabbing; }
+
+/* the fallback — a quiet branded note, shown ONLY when WebGL is unavailable. An
+   ID rule's display would otherwise beat the UA [hidden], so re-assert it (the
+   same cascade trap as the lang-menu). No imagery: the model is the whole point. */
+#sm-fallback { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
+#sm-fallback[hidden] { display: none; }
+.sm-fallback-note { display: grid; justify-items: center; gap: 12px; text-align: center;
+  font-family: var(--sans); font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--dim-inv); }
+.sm-fallback-cn { font-family: var(--song); font-size: clamp(52px, 9vw, 96px); letter-spacing: .06em; color: #f4dcae; text-transform: none; }
+
+/* ── the hero copy: quiet signage over the object; fades as you descend ────── */
+.sm-hero { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.sm-hero::before {                           /* soft top scrim keeps the mark legible */
+  content: ""; position: absolute; z-index: -1;
+  left: 50%; top: -6vh; transform: translateX(-50%);
+  width: 150vw; height: 54vh;
+  background: radial-gradient(56% 100% at 50% 24%, rgba(6,4,2,.66), rgba(6,4,2,.26) 46%, transparent 74%);
+}
+.sm-hero > * { position: absolute; left: 0; right: 0; margin: 0; text-align: center; padding: 0 6vw; }
+.sm-eyebrow {
+  font-family: var(--sans); font-size: 11px; letter-spacing: .34em; text-transform: uppercase;
+  color: var(--hot);
+}
+.sm-hero .sm-eyebrow { top: 9vh; }
+.sm-mark { top: 13vh; }
+.sm-mark-cn {
+  display: block; font-family: var(--song); font-weight: 600;
+  font-size: clamp(40px, 6.6vw, 104px); line-height: .98; letter-spacing: .06em;
+  color: #f4dcae; text-shadow: 0 2px 40px rgba(0,0,0,.5);
+}
+.sm-mark-en {
+  display: block; margin-top: 1.8vh; font-family: var(--sans); font-weight: 400;
+  font-size: clamp(11px, 1.15vw, 15px); letter-spacing: .46em; text-transform: uppercase;
+  color: var(--dim-inv);
+}
+.sm-cue {
+  bottom: 3.6vh; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  opacity: 0; transition: opacity 1s ease .6s;
+}
+.sm-cue.on { opacity: 1; }
+.sm-cue-rail { position: relative; width: 1px; height: 40px; background: var(--hair-inv); overflow: hidden; }
+.sm-cue-rail i {                             /* a thin gold drop falls down the rail */
+  position: absolute; left: 0; top: 0; width: 100%; height: 45%;
+  background: linear-gradient(to bottom, transparent, var(--hz-gold));
+  animation: sm-cue-fall 2s cubic-bezier(.5,0,.2,1) infinite;
+}
+@keyframes sm-cue-fall { 0% { transform: translateY(-110%); } 65%, 100% { transform: translateY(320%); } }
+
+/* ── the carousel: four filling-shaomai swipe through, each with its label ──── */
+.sm-track { height: 340vh; }                  /* the scroll length behind the pinned stage */
+.sm-labels { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sm-label {                                   /* JS drives translateX (the swipe) + opacity (the fade) */
+  position: absolute; left: 50%; bottom: 13vh; width: min(40ch, 86vw);
+  transform: translate(-50%, 0); text-align: center; opacity: 0; will-change: transform, opacity;
+}
+.sm-fx-idx {
+  display: block; margin-bottom: 1.4vh;
+  font-family: var(--sans); font-size: 11px; letter-spacing: .3em; color: var(--hot);
+}
+.sm-fx-cn {
+  display: block; font-family: var(--song); font-weight: 600;
+  font-size: clamp(30px, 4.4vw, 56px); line-height: 1.04; letter-spacing: .05em; color: #f4dcae;
+}
+.sm-fx-en {
+  display: block; margin: 1.4vh auto 0; max-width: 34ch; font-family: var(--sans);
+  font-size: clamp(13px, 1.15vw, 16px); line-height: 1.5; color: var(--dim-inv);
+}
+
+/* ── the close: craft · provenance · the six fillings · the table ─────────── */
+.sm-close { background: #060402; border-top: 1px solid var(--hair-inv); padding: 14vh 24px 16vh; }
+.sm-close-wrap { width: min(66rem, 92vw); margin: 0 auto; display: grid; gap: clamp(7vh, 10vh, 13vh); }
+
+/* 1 · craft head */
+.sm-close-head { text-align: center; }
+.sm-close-title {
+  font-family: var(--display); font-size: clamp(40px, 7vw, 96px); line-height: .95;
+  text-transform: uppercase; letter-spacing: .01em; color: var(--white); margin: 1.4vh 0 2.6vh;
+}
+.sm-close-lede { max-width: 48ch; margin: 0 auto; color: var(--dim-inv); line-height: 1.7; font-size: clamp(14px, 1.25vw, 17px); }
+
+/* 2 · provenance — a four-fact ledger on hairline rules */
+.sm-facts {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--hair-inv); border: 1px solid var(--hair-inv);
+}
+.sm-fact { background: #0b0705; padding: 4.4vh clamp(14px, 1.6vw, 26px); display: grid; gap: 1.1vh; align-content: start; text-align: center; }
+.sm-fact-n {
+  font-family: var(--display); font-size: clamp(36px, 4.6vw, 66px); line-height: 1;
+  color: #f4dcae; letter-spacing: .01em;
+}
+.sm-fact-n--hot { color: var(--hot); }
+.sm-fact-n--cn { font-family: var(--song); font-weight: 600; font-size: clamp(30px, 3.8vw, 54px); }
+.sm-fact-cn { font-family: var(--song); font-size: clamp(13px, 1.15vw, 16px); color: #d9b892; letter-spacing: .05em; }
+.sm-fact-l { font-family: var(--sans); font-size: clamp(11px, .92vw, 13px); line-height: 1.5; color: var(--faint-inv); }
+
+/* 3 · the six fillings, colour-coded by ingredient */
+.sm-fillings { text-align: center; }
+.sm-fill-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--hot); margin: 0 0 4.4vh; }
+.sm-fill-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.2vw, 16px); }
+.sm-fill {
+  display: grid; gap: 1vh; justify-items: center; align-content: start; padding: 3.4vh .6vw 3vh;
+  border: 1px solid var(--hair-inv); border-radius: 2px; background: linear-gradient(#0d0906, #0a0604);
+  transition: border-color .35s ease, transform .35s ease;
+}
+.sm-fill:hover { border-color: var(--fill); transform: translateY(-4px); }
+.sm-fill-cn { font-family: var(--song); font-weight: 600; font-size: clamp(28px, 3vw, 46px); line-height: 1; color: var(--fill); }
+.sm-fill-en { font-family: var(--sans); font-size: clamp(11px, .95vw, 13px); color: var(--dim-inv); letter-spacing: .02em; }
+.sm-fill-zh { font-family: var(--song); font-style: normal; font-size: clamp(11px, .9vw, 13px); color: var(--faint-inv); }
+
+/* 4 · to the table */
+.sm-close-cta { display: flex; gap: 1.4rem 2.4rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.sm-close-cta .btn { color: var(--white); }
+
+@media (max-width: 760px) {
+  .sm-mark-cn { font-size: clamp(38px, 12vw, 72px); }
+  .sm-label { bottom: 11vh; }
+  .sm-fx-cn { font-size: clamp(28px, 8vw, 44px); }
+  .sm-close-title { font-size: clamp(34px, 11vw, 62px); }
+  .sm-facts { grid-template-columns: repeat(2, 1fr); }
+  .sm-fill-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+}
+/* cramped/landscape viewports: lift the copy clear of the object */
+@media (max-height: 640px) {
+  .sm-hero .sm-eyebrow { top: 6.5vh; }
+  .sm-mark { top: 10vh; }
+  .sm-label { bottom: 9vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sm-canvas { transition: none; opacity: 1; }
+  .sm-cue-rail i { animation: none; }
+  .sm-hero { opacity: 1 !important; }
+}
+/* reduced-motion: the carousel can't play, so stack the labels as a readable column */
+.sm-static .sm-labels { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%);
+  display: grid; gap: 2.4vh; width: min(40ch, 88vw); }
+.sm-static .sm-label { position: static; left: auto; bottom: auto; width: auto;
+  transform: none !important; opacity: 1 !important; }
+.sm-static .sm-fx-cn { font-size: clamp(22px, 4vw, 32px); }
+
+/* Heritage → Shaomai 3D entry (sits under the Chapter Three craft card, on dark) */
+.hz-c3-3d { display: inline-block; margin-top: 3.2vh; color: var(--white); }
+
+/* ============================================================
+   EXPANDED HERITAGE STORY (2026-08-16) — chapter dividers, band
+   text-position variants, the craft diptych, the plaque wordmark,
+   and the closing milestone timeline. Builds on the .hz-band system
+   above; nothing here changes the five original bands' look.
+   ============================================================ */
+.hz-act { min-height: 60vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-inv); text-align: center; padding: 12vh 24px; }
+.hz-act-inner { max-width: 42ch; }
+.hz-act-num { font-family: var(--song); font-weight: 600; font-size: clamp(52px, 8.5vw, 108px);
+  line-height: 1; color: var(--hot); display: block; }
+.hz-act-cn { font-family: var(--song); font-weight: 600; font-size: clamp(26px, 3.4vw, 46px);
+  color: var(--fg-inv); margin: 1.8vh 0 1.4vh; letter-spacing: .1em; }
+.hz-act-en { font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: var(--faint-inv); }
+.hz-act-yr { display: block; margin-top: 1vh; font-family: var(--display); font-size: 15px;
+  letter-spacing: .12em; color: var(--dim-inv); }
+
+/* text-position modifiers for compositional variety across a long scroll */
+.hz-band--left .hz-band-text { margin-left: 0; margin-right: auto; }
+.hz-band--low .hz-band-text { align-self: flex-end; margin-bottom: 8vh; }
+.hz-band--high .hz-band-text { align-self: flex-start; margin-top: 12vh; }
+
+/* the plaque wordmark scene — text centred low, the image is the hero */
+.hz-band--plaque .hz-band-text { margin: 0 auto; align-self: flex-end; margin-bottom: 9vh;
+  width: min(50ch, 92vw); text-align: center; }
+.hz-band--plaque .hz-band-text .hz-body { margin-left: auto; margin-right: auto; }
+
+/* the craft close-up diptych — two columns of narration over one scene */
+.hz-diptych { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw;
+  width: min(78ch, 84vw); margin: 0 auto; }
+.hz-diptych .hz-col { }
+.hz-diptych .hz-lg-cn { font-family: var(--song); font-size: clamp(20px, 2vw, 30px);
+  color: var(--fg-inv); display: block; margin-bottom: 1.2vh; text-shadow: 0 2px 22px rgba(6,8,16,.9); }
+.hz-diptych .hz-body { max-width: 34ch; }
+@media (max-width: 820px) { .hz-diptych { grid-template-columns: 1fr; gap: 2.4vh; } }
+
+/* the closing milestone timeline (verified dates only) */
+.hz-timeline { background: var(--bg-inv); padding: 13vh 24px 15vh; }
+.hz-timeline-inner { max-width: 56ch; margin: 0 auto; text-align: center; }
+.hz-timeline .hz-kicker { display: block; }
+.hz-tl { list-style: none; max-width: 54ch; margin: 5vh auto 0; padding: 0; text-align: left; }
+.hz-tl li { display: grid; grid-template-columns: 6em 1fr; gap: 1.6em; align-items: baseline;
+  padding: 1.9vh 0; border-top: 1px solid rgba(255,255,255,.12); }
+.hz-tl li:last-child { border-bottom: 1px solid rgba(255,255,255,.12); }
+.hz-tl .yr { font-family: var(--display); color: var(--hot); font-size: 16px; letter-spacing: .06em; }
+.hz-tl .ev { font-size: 14px; color: var(--dim-inv); line-height: 1.55; }
+.hz-tl .ev b { color: var(--fg-inv); font-weight: 600; }
+.hz-timeline .hz-tl-note { margin-top: 5vh; font-size: 12px; color: var(--faint-inv); line-height: 1.7; }
+.hz-timeline .hz-tl-note a { color: var(--dim-inv); text-decoration: underline; text-underline-offset: 3px; }
+
+/* scrim directions + width for the band variants (default scrim is right-biased) */
+.hz-band--left .hz-band-scrim { background: linear-gradient(90deg, rgba(8,10,20,.9) 0%, rgba(8,10,20,.5) 40%, rgba(8,10,20,0) 70%); }
+.hz-band--plaque .hz-band-scrim,
+.hz-band--diptych .hz-band-scrim { background: linear-gradient(0deg, rgba(8,10,20,.92) 0%, rgba(8,10,20,.5) 34%, rgba(8,10,20,0) 66%); }
+.hz-band--diptych .hz-band-text { width: min(80ch, 86vw); margin: 0 auto; align-self: flex-end; margin-bottom: 8vh; }
+.hz-band--center .hz-band-text { text-align: center; }
+.hz-band--center .hz-band-text .hz-body { margin-left: auto; margin-right: auto; }
+
+/* ══════════ SLIDE 0 · the opening film (full-screen hero video) ══════════ */
+.film-intro { position: relative; overflow: hidden; background: #0b0906; }
+.film-intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.film-intro__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(6,4,3,.5) 0%, transparent 22%); }
+.film-intro__cue { z-index: 2; }
+/* viewer controls for the immersive video — play/pause + mute/unmute, low in the corner */
+.film-intro__controls { position: absolute; z-index: 3; right: clamp(18px,3vw,40px); bottom: clamp(18px,3.4vh,40px);
+  display: flex; gap: 10px; }
+.fivc-btn { width: 42px; height: 42px; border: 0; border-radius: 50%; cursor: pointer; padding: 0;
+  display: grid; place-items: center; color: #fff; background: rgba(18,14,10,.42);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 1px 8px rgba(0,0,0,.28); transition: background .2s ease, transform .2s ease; }
+.fivc-btn:hover { background: rgba(18,14,10,.68); }
+.fivc-btn:active { transform: scale(.94); }
+.fivc-btn svg { display: block; }
+/* IMMERSIVE — while a data-immersive scene is active, the header + film chrome melt away
+   so the video fills the whole screen with nothing over it. */
+body.film-immersive .header,
+body.film-immersive .film-counter,
+body.film-immersive .film-progress { opacity: 0 !important; visibility: hidden; transition: opacity .5s ease, visibility .5s; }
+.film-intro__mark { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 0 6vw; }
+.film-intro__mark .han { font-family: var(--song); font-weight: 700; color: #f6ecd6;
+  font-size: clamp(3rem, 9vw, 7.5rem); letter-spacing: .12em; text-shadow: 0 4px 44px rgba(0,0,0,.6); }
+.film-intro__sub { font-family: var(--sans); font-size: clamp(11px, 1.2vw, 15px); letter-spacing: .3em;
+  text-transform: uppercase; color: var(--dim-inv); margin-top: 2.4vh; }
+
+/* ══════════ RECOGNITION scene — the national plaques on black ══════════ */
+.film-recognition { display: flex; align-items: center; justify-content: center; text-align: center; background: #0b0906; }
+.recognition-inner { width: min(1040px, 92vw); }
+.recognition-plaques { width: 100%; max-width: 920px; height: auto; margin: 5vh auto 0; display: block;
+  filter: drop-shadow(0 30px 70px rgba(0,0,0,.5)); }
+.recognition-cap { font-family: var(--song); font-size: clamp(13px, 1.4vw, 18px); color: var(--dim-inv);
+  margin-top: 4.4vh; letter-spacing: .04em; }
+.recognition-cap .han { color: #f2c98a; }

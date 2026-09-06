@@ -1,14 +1,17 @@
 {
-  // Cloudflare Worker config for `npx wrangler deploy` (git-connected Workers build).
-  // Duyichu is a PURE STATIC site (no backend) → it only serves ./dist as static
-  // assets; there is no worker.js / no `main`, no KV, no runtime secrets.
-  // `name` must match the Worker's name in the Cloudflare dashboard.
-  "name": "duyichu-heritage",
+  // Cloudflare PAGES config for the duyichu-v3 project.
+  // Adding `pages_build_output_dir` is what makes `wrangler pages deploy` READ this
+  // file (without it, Pages ignores the config). It brings two things to every deploy:
+  //   1. the /functions Pages Functions (the account backend at /api/auth/*)
+  //   2. the D1 database binding `env.DB` (duyichu-db) those functions use
+  // Deploy (build first, then strip the big unused glbs IN dist — keep detail.glb):
+  //   npx wrangler pages deploy --project-name=duyichu-v3 --branch=main --commit-dirty=true
+  // (config-driven → deploys ./dist + bundles /functions + attaches DB). Old backup
+  // of the pre-backend Worker config is in wrangler.jsonc.bak.
+  "name": "duyichu-v3",
+  "pages_build_output_dir": "./dist",
   "compatibility_date": "2025-01-01",
-  "assets": {
-    "directory": "./dist",
-    // Serve the branded dist/404.html for unknown routes.
-    "not_found_handling": "404-page"
-  },
-  "observability": { "enabled": true }
+  "d1_databases": [
+    { "binding": "DB", "database_name": "duyichu-db", "database_id": "b81aef7e-dc39-4ed9-906b-8e8f417319a5" }
+  ]
 }

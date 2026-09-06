@@ -45,14 +45,20 @@
     </div>
   </header>
 
-  <main>
+  <main data-pagefind-body>
     <section class="shop-hero">
       <p class="shop-eyebrow" id="shop-eyebrow">Take a piece home</p>
       <h1 class="shop-title" id="shop-title">Carry the tradition home</h1>
       <p class="shop-intro" id="shop-intro">Hand-folded shaomai, keepsakes, and the house tea — packed to travel from the Qianmen kitchen to your table.</p>
     </section>
 
-    <div class="shop-filter" id="shop-filter" aria-label="Categories"></div>
+    <div class="shop-toolbar">
+      <div class="shop-filter" id="shop-filter" aria-label="Categories"></div>
+      <div class="shop-sort">
+        <label class="shop-sort-label" id="shop-sort-label" for="shop-sort-sel">Sort by</label>
+        <select class="shop-sort-sel" id="shop-sort-sel" aria-label="Sort products"></select>
+      </div>
+    </div>
     <div class="shop-grid" id="shop-grid"></div>
   </main>
 

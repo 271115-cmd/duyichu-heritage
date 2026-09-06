@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>都一处 · Account</title>
+  <meta name="description" content="Sign in to your 都一处 Duyichu account — manage your reservations, saved dishes and gift orders." />
+  <meta name="theme-color" content="#000000" />
+  <!-- Turnstile bot protection for the account forms. Paste your Cloudflare Turnstile
+       SITE key here to turn it on (and set the TURNSTILE_SECRET server secret to match).
+       Empty = off: no widget renders and the forms work normally. -->
+  <meta name="turnstile-sitekey" content="" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
+  <link rel="stylesheet" href="/src/site/site.css" />
+  <link rel="stylesheet" href="/src/shop/shop.css" />
+  <link rel="stylesheet" href="/src/shop/account-pages.css" />
+</head>
+<body class="shop-page acctpage focus-page" data-title-key="title.account">
+
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- focused-flow chrome (Miu Miu login): a slim bar with the wordmark only —
+       no menu, no search, no icons, no footer -->
+  <header class="focus-header">
+    <a href="/experience-v4.html" class="focus-logo" aria-label="都一处 Duyichu — home">都一处</a>
+  </header>
+
+  <main>
+    <div class="ap-wrap" id="acct-root"></div>
+  </main>
+
+  <script type="module">
+    import { initSite } from '/src/site/site.js';
+    import { mountAccount } from '/src/shop/account.js';
+    initSite();
+    mountAccount();
+  </script>
+</body>
+</html>

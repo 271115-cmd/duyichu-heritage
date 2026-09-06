@@ -1,0 +1,125 @@
+/* ============================================================
+   craft-library.css — 《手艺》 The Craft Library
+   A storytelling catalogue in the register of a research dossier
+   (studied from Kartik Research): ONE monospaced face for the
+   documentation layer, Songti for the Chinese, warm paper ground,
+   a 1px ledger grid of NUMBERED SPECIMENS — each shaomai element
+   traced to its 手法 (technique) and 源 (origin).
+
+   Self-contained: loads on top of site.css, adds only .cl-* rules,
+   overrides nothing. The dark cinematic pages are untouched — this
+   is the paper "study" to their lacquer "experience".
+   ============================================================ */
+
+:root{
+  --cl-paper:  #f4efe2;          /* warm research paper */
+  --cl-paper2: #efe8d6;
+  --cl-ink:    #1c1710;          /* documentation ink */
+  --cl-dim:    rgba(28,23,16,.56);
+  --cl-faint:  rgba(28,23,16,.40);
+  --cl-line:   rgba(28,23,16,.30);   /* the ledger rule — crisp, near-black */
+  --cl-line-2: rgba(28,23,16,.14);
+  --cl-seal:   #a83518;          /* a single cinnabar — the only colour, used only on the number/seal */
+  --cl-mono:   "SF Mono", ui-monospace, "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+
+/* ---- the page ground -------------------------------------------------- */
+.cl-page{ background:var(--cl-paper); color:var(--cl-ink); min-height:100vh; }
+.cl-page ::selection{ background:var(--cl-seal); color:var(--cl-paper); }
+.cl-wrap{ max-width:1280px; margin:0 auto; padding:0 clamp(1rem,3vw,2.4rem); }
+.cl-mono{ font-family:var(--cl-mono); font-variant-numeric:tabular-nums; }
+
+/* ---- masthead --------------------------------------------------------- */
+.cl-masthead{ padding:clamp(15vh,20vh,24vh) 0 clamp(4vh,6vw,8vh); }
+.cl-eyebrow{ font-family:var(--cl-mono); font-size:12px; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--cl-dim); margin:0 0 2.2vh; display:flex; gap:1.2em; flex-wrap:wrap; }
+.cl-eyebrow .sep{ color:var(--cl-faint); }
+.cl-title{ font-family:var(--song); font-weight:600; letter-spacing:.04em; margin:0; line-height:.98;
+  font-size:clamp(3.4rem,12vw,8rem); }
+.cl-title .en{ display:block; font-family:var(--cl-mono); font-weight:400; font-size:.13em; letter-spacing:.4em;
+  text-transform:uppercase; color:var(--cl-ink); margin-top:2.6vh; }
+.cl-lede{ font-family:var(--cl-mono); font-size:13px; line-height:1.85; letter-spacing:.02em; color:var(--cl-dim);
+  max-width:64ch; margin:5vh 0 0; }
+.cl-lede b{ color:var(--cl-ink); font-weight:400; }
+
+/* the running-header row above the grid — like a document heading */
+.cl-sectionbar{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
+  border-top:1px solid var(--cl-line); padding:14px 0 12px; margin-top:2vh; }
+.cl-sectionbar h2{ font-family:var(--cl-mono); font-size:13px; letter-spacing:.24em; text-transform:uppercase;
+  font-weight:400; margin:0; }
+.cl-sectionbar .count{ font-family:var(--cl-mono); font-size:12px; letter-spacing:.14em; color:var(--cl-dim); }
+
+/* ---- the ledger grid -------------------------------------------------- */
+.cl-grid{ display:grid; grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--cl-line); border-left:1px solid var(--cl-line); }
+@media(max-width:900px){ .cl-grid{ grid-template-columns:repeat(2,1fr); } }
+@media(max-width:520px){ .cl-grid{ grid-template-columns:1fr; } }
+
+.cl-cell{ border-right:1px solid var(--cl-line); border-bottom:1px solid var(--cl-line);
+  background:none; text-align:left; cursor:pointer; display:flex; flex-direction:column; padding:0;
+  font:inherit; color:inherit; -webkit-appearance:none; appearance:none; position:relative;
+  transition:background .3s ease; }
+.cl-cell:hover{ background:var(--cl-paper2); }
+.cl-cell:focus-visible{ outline:2px solid var(--cl-seal); outline-offset:-2px; }
+
+.cl-swatch{ position:relative; aspect-ratio:1/1; overflow:hidden; display:grid; place-items:center;
+  background:
+    repeating-linear-gradient(45deg, rgba(28,23,16,.03) 0 6px, transparent 6px 12px),
+    var(--cl-paper2); }
+.cl-swatch img{ width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+.cl-swatch .han{ font-family:var(--song); font-size:clamp(2.4rem,4vw,3.6rem); color:rgba(28,23,16,.22); }
+.cl-swatch .await{ position:absolute; bottom:10px; left:0; right:0; text-align:center;
+  font-family:var(--cl-mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--cl-faint); }
+
+.cl-cap{ border-top:1px solid var(--cl-line-2); padding:11px 12px 13px; display:flex; flex-direction:column; gap:3px; }
+.cl-cap .no{ font-family:var(--cl-mono); font-size:10.5px; letter-spacing:.14em; color:var(--cl-seal); font-variant-numeric:tabular-nums; }
+.cl-cap .nm{ font-family:var(--cl-mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--cl-ink); }
+.cl-cap .cn{ font-family:var(--song); font-size:14px; color:var(--cl-ink); letter-spacing:.04em; }
+
+/* ---- an opened specimen: the cell spans the row and reveals its card --- */
+.cl-cell.is-open{ grid-column:1 / -1; background:var(--cl-paper); cursor:default; }
+.cl-cell.is-open .cl-body{ display:grid; }
+.cl-cell.is-open::after{ content:"×"; position:absolute; top:12px; right:14px; font-family:var(--cl-mono);
+  font-size:18px; color:var(--cl-dim); }
+.cl-body{ display:none; grid-template-columns:minmax(240px,1fr) 2fr; gap:clamp(1.4rem,3vw,3rem);
+  padding:clamp(1.4rem,3vw,2.6rem); border-top:1px solid var(--cl-line); }
+@media(max-width:760px){ .cl-body{ grid-template-columns:1fr; } .cl-cell.is-open .cl-swatch{ display:none; } }
+.cl-body .cl-figure{ aspect-ratio:4/5; background:var(--cl-paper2); border:1px solid var(--cl-line-2);
+  display:grid; place-items:center; overflow:hidden; }
+.cl-body .cl-figure img{ width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+.cl-body .cl-figure .han{ font-family:var(--song); font-size:4rem; color:rgba(28,23,16,.2); }
+
+/* the specimen record — the catalogue card metadata */
+.cl-record{ display:grid; gap:1.4rem; align-content:start; }
+.cl-meta{ display:flex; flex-wrap:wrap; gap:1.6rem 2.4rem; border-bottom:1px solid var(--cl-line); padding-bottom:1.2rem; }
+.cl-meta .field{ display:flex; flex-direction:column; gap:5px; }
+.cl-meta .k{ font-family:var(--cl-mono); font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--cl-faint); }
+.cl-meta .v{ font-family:var(--cl-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--cl-ink); }
+.cl-meta .v .cn{ font-family:var(--song); font-size:15px; text-transform:none; letter-spacing:.03em; margin-right:.5em; }
+.cl-meta .field--no .v{ color:var(--cl-seal); }
+.cl-record h3{ font-family:var(--song); font-weight:600; font-size:clamp(1.5rem,2.6vw,2rem); margin:0; letter-spacing:.02em; }
+.cl-record .desc{ font-family:var(--cl-mono); font-size:12.5px; line-height:1.9; letter-spacing:.02em; color:var(--cl-ink); margin:0; max-width:58ch; }
+.cl-record .origin{ font-family:var(--cl-mono); font-size:11.5px; line-height:1.85; letter-spacing:.02em; color:var(--cl-dim);
+  margin:0; max-width:60ch; border-left:1px solid var(--cl-seal); padding-left:1.1rem; }
+.cl-record .origin .lbl{ display:block; font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--cl-seal); margin-bottom:.7em; }
+.cl-record .origin b{ color:var(--cl-ink); font-weight:400; }
+
+/* ---- colophon / marquee (Kartik's document-footer register) ----------- */
+.cl-colophon{ border-top:1px solid var(--cl-line); margin-top:12vh; padding:clamp(6vh,9vw,12vh) 0 8vh; }
+.cl-colophon p{ font-family:var(--cl-mono); font-size:12px; line-height:1.9; letter-spacing:.03em; color:var(--cl-dim);
+  max-width:56ch; margin:0; }
+.cl-colophon p b{ color:var(--cl-ink); font-weight:400; }
+.cl-colophon .sig{ margin-top:3vh; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--cl-faint); }
+
+.cl-ticker{ border-block:1px solid var(--cl-line); overflow:hidden; white-space:nowrap; padding:11px 0; margin-top:9vh; }
+.cl-ticker .run{ display:inline-block; font-family:var(--cl-mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--cl-ink); animation:cl-marquee 34s linear infinite; }
+.cl-ticker .run span{ padding:0 2.2em; }
+.cl-ticker .run span::before{ content:"—"; margin-right:2.2em; color:var(--cl-seal); }
+@keyframes cl-marquee{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+@media(prefers-reduced-motion:reduce){ .cl-ticker .run{ animation:none; } }
+
+@media(prefers-reduced-motion:no-preference){
+  .js .cl-cell{ opacity:0; transform:translateY(10px); transition:opacity .6s ease, transform .6s ease, background .3s ease; }
+  .js .cl-cell.in{ opacity:1; transform:none; }
+}

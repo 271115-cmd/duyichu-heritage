@@ -37,147 +37,85 @@
       <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
         <span id="lang-label">English</span>
       </button>
-      <a href="#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
+      <a href="/reserve.html" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
     </div>
   </header>
 
-  <main>
+  <main data-pagefind-body>
     <section class="slide slide-pad inv" id="visit">
       <p class="eyebrow" data-i18n="h.map.tag">Three houses · Beijing</p>
       <h2 class="section-title reveal" style="margin-bottom:3vh; color:var(--fg-inv)" data-i18n="h.map.title">One name, three tables</h2>
 
-      <div class="split-2 reveal">
-        <div class="col-houses">
-          <button type="button" class="blockbtn active" data-house="0" data-i18n="loc.1.name">Qianmen</button>
-          <button type="button" class="blockbtn" data-house="1" data-i18n="loc.2.name">Yongdingmen</button>
-          <button type="button" class="blockbtn" data-house="2" data-i18n="loc.3.name">Fangzhuang</button>
-          <p class="subnote" data-i18n="v.lg.hint">Choose a house to see its details.</p>
-        </div>
-
-        <div class="col-detail">
-          <div class="house" data-house-panel="0">
-            <div class="ph-sm" data-photo="house-qianmen" data-shot="Qianmen · the flagship house"><span class="mark">前门</span></div>
-            <div class="house-body">
+      <div class="houses reveal">
+        <p class="houses-hint" data-i18n="v.lg.hint">Swipe through the three houses</p>
+        <div class="houses-rail" data-rail role="list">
+          <article class="house-card" role="listitem">
+            <div class="house-card__photo ph-sm" data-photo="house-qianmen" data-shot="Qianmen · the flagship house"><span class="mark">前门</span></div>
+            <div class="house-card__body">
               <div class="num">01</div>
-              <div class="name" data-i18n="loc.1.name">Qianmen</div>
-              <div class="addr">前门大街 36 号</div>
-              <div class="desc" data-i18n="loc.1.desc">36 Qianmen St · Since 1738</div>
-              <p class="subnote"><span data-i18n="v.metro.label">Nearest subway</span> · <span data-i18n="v.metro.value">Qianmen Station, Lines 2 &amp; 8 · about 5 min walk</span></p>
+              <h3 class="house-card__name">前门店 <span class="en" data-i18n="loc.1.name">Qianmen</span></h3>
+              <div class="house-card__addr">前门大街 36 号</div>
+              <p class="house-card__metro"><span data-i18n="v.metro.label">Nearest subway</span> · Qianmen Station · Lines 2 &amp; 8 · 5 min</p>
+              <a class="house-card__dir" href="https://uri.amap.com/search?keyword=%E9%83%BD%E4%B8%80%E5%A4%84%E7%83%A7%E9%BA%A6%E9%A6%86%20%E5%89%8D%E9%97%A8%E5%BA%97&amp;src=duyichu" target="_blank" rel="noopener" data-i18n="v.directions">Directions →</a>
             </div>
-          </div>
-          <div class="house" data-house-panel="1" hidden>
-            <div class="ph-sm" data-photo="house-yongdingmen" data-shot="Yongdingmen house"><span class="mark">永定门</span></div>
-            <div class="house-body">
+          </article>
+          <article class="house-card" role="listitem">
+            <div class="house-card__photo ph-sm" data-photo="master-hero" data-shot="Duyichu's living craft — official restaurant photography"><span class="mark">永定门</span></div>
+            <div class="house-card__body">
               <div class="num">02</div>
-              <div class="name" data-i18n="loc.2.name">Yongdingmen</div>
-              <div class="addr">永定门内东街中里 15 号</div>
-              <div class="desc" data-i18n="loc.2.desc">Yongdingmen Inner East St</div>
+              <h3 class="house-card__name">永定门店 <span class="en" data-i18n="loc.2.name">Yongdingmen</span></h3>
+              <div class="house-card__addr">永定门内东街中里 15 号</div>
+              <p class="house-card__metro" data-i18n="loc.2.desc">Yongdingmen Inner East St</p>
+              <a class="house-card__dir" href="https://uri.amap.com/search?keyword=%E9%83%BD%E4%B8%80%E5%A4%84%E7%83%A7%E9%BA%A6%E9%A6%86%20%E6%B0%B8%E5%AE%9A%E9%97%A8%E5%BA%97&amp;src=duyichu" target="_blank" rel="noopener" data-i18n="v.directions">Directions →</a>
             </div>
-          </div>
-          <div class="house" data-house-panel="2" hidden>
-            <div class="ph-sm" data-photo="house-fangzhuang" data-shot="Fangzhuang house"><span class="mark">方庄</span></div>
-            <div class="house-body">
+          </article>
+          <article class="house-card" role="listitem">
+            <div class="house-card__photo ph-sm" data-photo="proc-zoumu" data-shot="The 走槌 rolling craft — official Duyichu menu photography"><span class="mark">方庄</span></div>
+            <div class="house-card__body">
               <div class="num">03</div>
-              <div class="name" data-i18n="loc.3.name">Fangzhuang</div>
-              <div class="addr">蒲芳路 1-6 号</div>
-              <div class="desc" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</div>
+              <h3 class="house-card__name">方庄店 <span class="en" data-i18n="loc.3.name">Fangzhuang</span></h3>
+              <div class="house-card__addr">蒲芳路 1-6 号</div>
+              <p class="house-card__metro" data-i18n="loc.3.desc">Fangzhuang · Pufang Rd</p>
+              <a class="house-card__dir" href="https://uri.amap.com/search?keyword=%E9%83%BD%E4%B8%80%E5%A4%84%E7%83%A7%E9%BA%A6%E9%A6%86%20%E6%96%B9%E5%BA%84%E5%BA%97&amp;src=duyichu" target="_blank" rel="noopener" data-i18n="v.directions">Directions →</a>
+            </div>
+          </article>
+        </div>
+        <div class="houses-nav" aria-hidden="true">
+          <button type="button" data-rail-prev aria-label="Previous house">←</button>
+          <button type="button" data-rail-next aria-label="Next house">→</button>
+        </div>
+      </div>
+
+      <div class="visit-info reveal">
+
+        <!-- WHEN + GETTING HERE — the two things a visitor needs first -->
+        <div class="vi-top">
+          <div class="vi-when">
+            <div class="vi-when__k" data-i18n="v.facts.open">Open</div>
+            <div class="vi-when__time" data-i18n="ct.hours">daily 10:00 – 21:00</div>
+            <p class="vi-when__sub"><span data-i18n="v.hours.last">Last seating 20:15</span>. <span data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</span></p>
+          </div>
+          <div class="vi-getting">
+            <div class="vi-getting__k" data-i18n="v.taxi.label2">Getting here</div>
+            <div class="taxi-card">
+              <div class="lbl" data-i18n="v.taxi.label">Show this to your taxi driver</div>
+              <div class="nm">都一处</div>
+              <div class="ad" id="taxi-addr">北京市东城区前门大街 36 号</div>
+              <button class="taxi-copy" id="taxi-copy" type="button" data-i18n="v.taxi.copy">Copy address</button>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="split-2 reveal" style="margin-top:4vh">
-        <div>
-          <p class="facts"><span class="hot" data-i18n="v.facts.open">Open</span> <span data-i18n="ct.hours">daily 10:00 – 21:00</span></p>
-          <p class="subnote" data-i18n="v.hours.last">Last seating 20:15</p>
-          <p class="subnote" data-i18n="v.hours.note">Open daily, including most public holidays. Hours may shift during Spring Festival (春节).</p>
-        </div>
-        <div>
-          <div class="taxi-card">
-            <div class="lbl" data-i18n="v.taxi.label">Show this to your taxi driver</div>
-            <div class="nm">都一处</div>
-            <div class="ad" id="taxi-addr">北京市东城区前门大街 36 号</div>
-            <button class="taxi-copy" id="taxi-copy" type="button" data-i18n="v.taxi.copy">Copy address</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="gtk reveal" style="margin-top:6vh">
-        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.diet.l">Diet</div><div class="gtk-v" data-i18n="gk.diet.v">Six fillings, each labelled by allergen. Please tell us about any allergy when you book.</div></div>
-        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.pay.l">Payment</div><div class="gtk-v" data-i18n="gk.pay.v">Cash (RMB) and UnionPay always welcome. Alipay & WeChat Pay accept foreign cards in-app; a physical Visa/Mastercard may not be accepted.</div></div>
-        <div class="gtk-item" data-hide-lang="zh"><div class="gtk-l" data-i18n="gk.visa.l">Visa</div><div class="gtk-v"><span data-i18n="gk.visa.v">Many nationalities may now visit China visa-free for up to 30 days; citizens of 55 countries — including the US and Canada — can transit visa-free for up to 10 days when travelling onward to a third country. Beijing is a valid entry point. Rules change — please confirm with your nearest Chinese embassy before you travel.</span> <a class="gtk-src" href="https://en.nia.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="gk.visa.src">Check the official rules →</a></div></div>
-        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tax.l">Tax</div><div class="gtk-v" data-i18n="gk.tax.v">Included — the price you see is the price you pay.</div></div>
-        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.tip.l">Tipping</div><div class="gtk-v" data-i18n="gk.tip.v">Not expected. There is no tipping in China, and no service charge is added.</div></div>
-        <div class="gtk-item"><div class="gtk-l" data-i18n="gk.lang.l">Language</div><div class="gtk-v" data-i18n="gk.lang.v">Our front desk will help you in English. Show this page or your booking on arrival.</div></div>
-      </div>
-    </section>
-
-    <section class="slide slide-pad inv" id="faq">
-      <div class="menu-col">
-        <h2 class="section-title reveal" data-i18n="faq.title">Common questions</h2>
-        <div class="faq-list reveal">
-          <details class="faq-item"><summary data-i18n="faq.q1">Do I need to book, or can I walk in?</summary><p data-i18n="faq.a1">Walk-ins are welcome. For weekends, holidays, or a group, we recommend booking ahead — use the form above, WeChat (duyichu1738), or call +86 10 6301 2841.</p></details>
-          <details class="faq-item"><summary data-i18n="faq.q2">I've never had shaomai — what should I order?</summary><p data-i18n="faq.a2">Shaomai are open-topped steamed dumplings, pleated by hand into 24 folds. First-timers love the classic pork; fresh-shrimp and three-delicacies are house favourites. Order a few kinds and share.</p></details>
-          <details class="faq-item"><summary data-i18n="faq.q3">Do you have vegetarian or allergen-friendly options?</summary><p data-i18n="faq.a3">Yes — one of the six fillings is vegetable, and every filling is labelled by allergen (all contain wheat). Please tell us about any allergy when you book.</p></details>
-          <details class="faq-item"><summary data-i18n="faq.q4">Can you seat a group or host a private event?</summary><p data-i18n="faq.a4">Yes — a private room is available (choose it in the reservation form). For a larger party or a special occasion, note the size and date in your request and we'll confirm the arrangements.</p></details>
-          <details class="faq-item"><summary data-i18n="faq.q5">Can I take shaomai home, or have it shipped?</summary><p data-i18n="faq.a5">Yes — frozen shaomai and gift boxes are in our shop, packed to travel; steam from frozen in about 8 minutes. Beijing cold-chain delivery is available; for shipping further afield, please ask the house.</p></details>
-          <details class="faq-item"><summary data-i18n="faq.q6">I don't speak Chinese — will that be a problem?</summary><p data-i18n="faq.a6">Not at all. Our front desk can help you in English, this site is in eight languages, and the menu is allergen-labelled. Show this page or your booking when you arrive.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section class="slide slide-pad inv" id="reserve">
-      <div class="menu-col">
-        <div class="panel reveal">
-          <p class="eyebrow" data-i18n="ct.tag">Qianmen · Beijing</p>
-          <h2 class="section-title" style="margin-bottom:1.2vw" data-i18n="v.book.title">Book a table</h2>
-
-          <!-- Reservation request — works with no Chinese SIM/app: composes an
-               email or copyable details (no server; the restaurant confirms). -->
-          <form id="reservation-form" class="rform" novalidate>
-            <div class="rform-row">
-              <div class="rfield"><label for="r-name" data-i18n="ct.f.name">Name</label><input id="r-name" name="name" type="text" required placeholder="Your name" data-i18n-ph="ct.f.namePh" autocomplete="name"></div>
-              <div class="rfield"><label for="r-phone" data-i18n="ct.f.phone">Phone / Email</label><input id="r-phone" name="phone" type="text" required placeholder="+86 … / you@email.com" autocomplete="tel"></div>
-            </div>
-            <div class="rform-row">
-              <div class="rfield"><label for="r-date" data-i18n="ct.f.date">Date</label><input id="r-date" name="date" type="date" required></div>
-              <div class="rfield"><label for="r-time" data-i18n="ct.f.time">Time</label><input id="r-time" name="time" type="time" required value="18:00"></div>
-            </div>
-            <div class="rform-row">
-              <div class="rfield"><label for="r-guests" data-i18n="ct.f.guests">Guests</label>
-                <select id="r-guests" name="guests" required>
-                  <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
-                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-                  <option value="8">8</option><option value="10+">10+</option>
-                </select>
-              </div>
-              <div class="rfield"><label for="r-room" data-i18n="ct.f.room">Seating</label>
-                <select id="r-room" name="room">
-                  <option value="Main hall" data-i18n="ct.room.hall">Main hall</option>
-                  <option value="Private room" data-i18n="ct.room.private">Private room</option>
-                  <option value="Window" data-i18n="ct.room.window">Window</option>
-                </select>
-              </div>
-            </div>
-            <div class="rfield"><label for="r-notes" data-i18n="ct.f.notes">Requests</label><textarea id="r-notes" name="notes" placeholder="Allergies, occasion, preferences…" data-i18n-ph="ct.f.notesPh"></textarea></div>
-            <button class="blockbtn" type="submit" data-i18n="ct.submit">Confirm reservation</button>
-          </form>
-
-          <div class="reserve-confirm" id="r-confirm" role="status" aria-live="polite" hidden>
-            <div class="rc-status"><strong data-i18n="v.book.confirmTitle">Request ready</strong> · <span data-i18n="v.book.status">Awaiting confirmation</span></div>
-            <p class="rc-body" data-i18n="v.book.confirmBody">We will confirm within 2 hours. Send the details by email, or copy them to book through your preferred channel.</p>
-            <pre class="rc-details" id="rc-details"></pre>
-            <div class="rc-actions">
-              <a class="blockbtn" id="rc-email" href="#"><span data-i18n="v.book.sendEmail">Send by email</span></a>
-              <button type="button" class="blockbtn blockbtn--plain" id="rc-copy" data-i18n="v.book.copy">Copy details</button>
-            </div>
-          </div>
-
-          <p class="subnote" style="margin-top:1.4vw" data-i18n="v.book.response">We confirm every request within 2 hours, by email or phone.</p>
-          <a class="blockbtn blockbtn--plain" href="tel:+861063012841">+86 10 6301 2841</a>
-          <a class="blockbtn blockbtn--plain" href="mailto:reservations@duyichu.com">reservations@duyichu.com</a>
-          <div class="blockbtn blockbtn--plain">WeChat · duyichu1738</div>
-        </div>
+        <!-- GOOD TO KNOW — a clean, ordered reference (money first, then practical) -->
+        <h3 class="vi-defs__head" data-i18n="gk.title">Good to know</h3>
+        <dl class="vi-defs">
+          <div class="vi-def"><dt class="vi-def__k" data-i18n="gk.pay.l">Payment</dt><dd class="vi-def__v" data-i18n="gk.pay.v">Cash (RMB) and UnionPay always welcome. Alipay &amp; WeChat Pay accept foreign cards in-app; a physical Visa/Mastercard may not be accepted.</dd></div>
+          <div class="vi-def"><dt class="vi-def__k" data-i18n="gk.tax.l">Tax</dt><dd class="vi-def__v" data-i18n="gk.tax.v">Included — the price you see is the price you pay.</dd></div>
+          <div class="vi-def"><dt class="vi-def__k" data-i18n="gk.tip.l">Tipping</dt><dd class="vi-def__v" data-i18n="gk.tip.v">Not expected. There is no tipping in China, and no service charge is added.</dd></div>
+          <div class="vi-def"><dt class="vi-def__k" data-i18n="gk.lang.l">Language</dt><dd class="vi-def__v" data-i18n="gk.lang.v">Our front desk will help you in English. Show this page or your booking on arrival.</dd></div>
+          <div class="vi-def"><dt class="vi-def__k" data-i18n="gk.diet.l">Diet</dt><dd class="vi-def__v" data-i18n="gk.diet.v">Six fillings, each labelled by allergen. Please tell us about any allergy when you book.</dd></div>
+          <div class="vi-def" data-hide-lang="zh"><dt class="vi-def__k" data-i18n="gk.visa.l">Visa</dt><dd class="vi-def__v"><span data-i18n="gk.visa.v">Many nationalities can now enter China visa-free for short tourist stays, and citizens of many more countries can transit visa-free when travelling onward to a third country. Beijing is a valid entry point. These rules change often — please confirm the current policy with the China National Immigration Administration or your nearest Chinese embassy before you travel.</span> <a class="gtk-src" href="https://en.nia.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="gk.visa.src">Check the official rules →</a></dd></div>
+        </dl>
       </div>
     </section>
   </main>
@@ -201,7 +139,7 @@
       <a href="/tour.html" data-i18n="nav.tour">Tour</a>
       <a href="/visit.html" data-i18n="nav.contact">Visit Us</a>
       <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
-      <a href="/visit.html#faq" data-i18n="faq.title">Common questions</a>
+      <a href="/faq.html" data-i18n="faq.title">Common questions</a>
     </div>
     <div class="col-12 legal">
       <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>

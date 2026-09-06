@@ -9,6 +9,13 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
+  <!-- preload the hand-drawn shaomai so the hover (and sprinkle) are instant -->
+  <link rel="preload" as="image" href="/images/dish-shrimp.webp" type="image/webp" />
+  <link rel="preload" as="image" href="/images/dish-crab.webp" type="image/webp" />
+  <link rel="preload" as="image" href="/images/dish-three.webp" type="image/webp" />
+  <link rel="preload" as="image" href="/images/dish-veg.webp" type="image/webp" />
+  <link rel="preload" as="image" href="/images/dish-lamb.webp" type="image/webp" />
+  <link rel="preload" as="image" href="/images/dish-pork.webp" type="image/webp" />
   <link rel="stylesheet" href="/src/site/site.css" />
 </head>
 <body class="subpage" data-title-key="title.menu">
@@ -20,6 +27,8 @@
   </div>
   <div id="cursor" aria-hidden="true"></div>
   <div id="hover-img" aria-hidden="true"></div>
+  <!-- ambient shaomai scattered in the page's negative space (desktop only; JS-filled) -->
+  <div id="menu-sprinkle" aria-hidden="true"></div>
 
   <header class="header clearafter">
     <div class="col-4">
@@ -38,11 +47,11 @@
       <button class="lang-switch" id="lang-btn" type="button" aria-label="Change language" aria-expanded="false" data-i18n-aria="aria.changeLang">
         <span id="lang-label">English</span>
       </button>
-      <a href="/visit.html#reserve" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
+      <a href="/reserve.html" class="btn btn-hot" data-i18n="nav.reserve">Reserve</a>
     </div>
   </header>
 
-  <main>
+  <main data-pagefind-body>
     <section class="slide slide-pad" id="menu">
       <div class="menu-col">
         <div class="panel reveal">
@@ -61,7 +70,7 @@
             <b data-i18n="c.menu.allergens">Allergens</b>
             <span data-i18n="c.menu.note">Every shaomai wrapper is wheat, folded fresh to order. Please tell us about any allergy when you book — the kitchen will guide you.</span>
           </div>
-          <a href="/visit.html#reserve" class="blockbtn" style="margin-top:1.6vw" data-i18n="nav.reserve">Reserve</a>
+          <a href="/reserve.html" class="blockbtn" style="margin-top:1.6vw" data-i18n="nav.reserve">Reserve</a>
         </div>
       </div>
     </section>

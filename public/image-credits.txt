@@ -1,29 +1,30 @@
-DUYICHU DEMO — PLACEHOLDER IMAGE CREDITS
-Freely-licensed stand-in photos for the demo. Replace with real Duyichu photography;
-while any remain public, keep the attribution below (CC-BY / CC-BY-SA require it; CC0 does not).
+DUYICHU IMAGE CREDITS
+Runtime imagery is Duyichu's own/authorized menu and process photography except where
+an external source is explicitly credited below.
 
 - shop/frozen-shaomai-classic — "都一处.jpg" · AddisWang · CC BY-SA 3.0  (the actual Duyichu shaomai — authentic)
     https://commons.wikimedia.org/wiki/File%3A%E9%83%BD%E4%B8%80%E5%A4%84.jpg
-- shop/frozen-shaomai-assorted — "Homemade fish and octopus shumai.jpg" · Peachyeung316 · CC BY-SA 4.0
-    https://commons.wikimedia.org/wiki/File%3AHomemade_fish_and_octopus_shumai.jpg
-- shop/imperial-gift-box — "Homemade style pork shumai in Hong Kong.jpg" · Peachyeung316 · CC BY-SA 4.0
-    https://commons.wikimedia.org/wiki/File%3AHomemade_style_pork_shumai_in_Hong_Kong.jpg
-- shop/mid-autumn-box — "Jade Seafood Shumai from THW Dim Sum Restaurant in Olympian City.jpg" · Peachyeung316 · CC BY-SA 4.0
-    https://commons.wikimedia.org/wiki/File%3AJade_Seafood_Shumai_from_THW_Dim_Sum_Restaurant_in_Olympian_City.jpg
-- shop/bamboo-steamer — "Three dim sum in steamer basket.jpg" · Mshuang2 · CC0
+- shop/imperial-gift-box (蟹黄), shop/mid-autumn-box (彩炫海鲜), shop/frozen-shaomai-assorted (什锦), shop/bamboo-steamer (三鲜)
+    — crops from 都一处's OWN official menu (《都一处前门大街》 dish pages), owner-authorized. REPLACED generic Cantonese
+    dim-sum stand-ins (Peachyeung316 / Mshuang2) 2026-08-16.
 - shop/house-tea — "A Teapot and A Cup of Puer Tea and Salted Chicken Rice at TKL Chinese restaurant.jpg" · Peachyeung316 · CC BY-SA 4.0
     https://commons.wikimedia.org/wiki/File%3AA_Teapot_and_A_Cup_of_Puer_Tea_and_Salted_Chicken_Rice_at_TKL_Chinese_restaurant.jpg
 - shop/osmanthus-tea — "Dried osmanthus.jpg" · Fumikas Sagisavas · CC0  ((file: Dried osmanthus🌼.jpg))
 - shop/plaque-replica — "— the site's own 匾额 wordmark —" · (Duyichu) · own
-- images/house-qianmen — "Beijing Qianmen Tongrentang.JPG" · Gisling · CC BY 3.0  (historic Qianmen storefront)
-    https://commons.wikimedia.org/wiki/File%3ABeijing_Qianmen_Tongrentang.JPG
-- images/house-yongdingmen — "永定门 - Yongding Gate - 2012.05 - panoramio.jpg" · rheins · CC BY 3.0
-    https://commons.wikimedia.org/wiki/File%3A%E6%B0%B8%E5%AE%9A%E9%97%A8_-_Yongding_Gate_-_2012.05_-_panoramio.jpg
-- images/house-fangzhuang — "BJ 北京 Tour Beijing 嵗吉府餐廳 restaurant Chinese interior Ceiling Lamp Lantern Aug-2010.JPG" · Borra Jiangs · CC BY-SA 3.0  (Beijing restaurant interior)
-    https://commons.wikimedia.org/wiki/File%3ABJ_%E5%8C%97%E4%BA%AC_Tour_Beijing_%E5%B5%97%E5%90%89%E5%BA%9C%E9%A4%90%E5%BB%B3_restaurant_Chinese_interior_Ceiling_Lamp_Lantern_Aug-2010.JPG
+- images/house-qianmen — "Duyichu.JPG" (都一处烧卖 前门大街店 — the REAL Qianmen storefront, with the 王瑞福/乾隆 naming bronze) · Galaxyharrylion · CC BY-SA 3.0
+    https://commons.wikimedia.org/wiki/File:Duyichu.JPG   [REPLACED a photo of 同仁堂, a different shop, 2026-08-16]
+    NB the 永定门 + 方庄 branches have NO licensed Commons photo — still stand-ins (a city gate / a generic interior); need owner-provided photos.
+# replaced demo stand-ins
+- The Yongdingmen city-gate, generic Fangzhuang restaurant interior, generic Hong Kong
+  steam basket, and generic dumpling-kitchen handwork are no longer referenced at runtime.
+  Their slots now use owner-authorized Duyichu master/process photography.
 
-# home-hero filmstrip tiles (were video placeholders)
-- images/mosaic-steam — "Dim Sum Steam Baskets by tracyhunter in HK.jpg" · tracyhunter · CC BY 2.0
-    https://commons.wikimedia.org/wiki/File:Dim_Sum_Steam_Baskets_by_tracyhunter_in_HK.jpg
-- images/mosaic-hands — "Mama Yali's Dumpling Kitchen - December 2023 - Sarah Stierch 02.jpg" · Sarah Stierch · CC BY 4.0
-    https://commons.wikimedia.org/wiki/File:Mama_Yali%27s_Dumpling_Kitchen_-_December_2023_-_Sarah_Stierch_02.jpg
+# Process page beats (process.html) — AUTHENTIC Duyichu photography, 2026-08-16
+- images/proc-wrapper, proc-zoumu, proc-fold, proc-mouth, proc-steam — crops from 都一处's OWN official menu
+    (《都一处前门大街》, the "烧麦技艺·匠心手作" making spread + the hand-held hero). Used on the owner-authorized
+    site with permission. Prefer the photographer's hi-res originals where available (the four step crops are ~500px).
+# Home filmstrip stand-ins (site.js PHOTO_FILES) — cleaned 2026-08-16
+- images/mosaic-closeup — a derived crop of the authentic Duyichu shaomai ("都一处.jpg" · AddisWang · CC BY-SA 3.0);
+    REPLACED a watermarked third-party travel-blog image ("A Plane Ticket & Reservations℠") that must not return.
+- images/mosaic-craft, images/mosaic-folding — cropped from Duyichu's own photography for the owner-authorized site
+    (carousel UI stripped); interim until official hi-res originals; not for reuse elsewhere.
