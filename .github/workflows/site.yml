@@ -41,3 +41,84 @@ jobs:
           if-no-files-found: error
           retention-days: 2
           compression-level: 1
+
+  preview:
+    needs: check
+    if: >-
+      vars.CF_PREVIEWS_ENABLED == 'true' &&
+      github.repository == '271115-cmd/duyichu-heritage' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: cloudflare-preview
+      url: ${{ steps.verify.outputs.url }}
+    steps:
+      # No checkout, project scripts, server functions or production bindings in this job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install the Pages uploader outside the site
+        run: npm install --prefix "$RUNNER_TEMP/uploader" --ignore-scripts --no-audit --no-fund wrangler@4.174.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-preview
+          path: site
+      - name: Check the artifact again before granting upload access
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s site/index.html
+          test "$(cat site/preview-revision.txt)" = "$GITHUB_SHA"
+          test -z "$(find site \( -type l -o -name '_worker.js' -o -name '_routes.json' -o -name '.*' \) -print -quit)"
+      - name: Upload only to the isolated Pages project
+        id: upload
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_PREVIEW_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PREVIEW_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+          PROJECT: kw-heritage-main-preview-271115
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || exit 1
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          info="$RUNNER_TEMP/pages-project.json"
+          status=$(curl -sS -o "$info" -w '%{http_code}' -H "$auth" "$api/$PROJECT")
+          if [[ "$status" == 404 ]] || { [[ "$status" == 400 ]] && jq -e '.errors[]? | .code == 8000007' "$info" >/dev/null; }; then
+            payload=$(jq -nc --arg name "$PROJECT" '{name:$name,production_branch:"production-disabled"}')
+            curl -fsS -H "$auth" -H 'Content-Type: application/json' -d "$payload" "$api" >/dev/null
+            curl -fsS -H "$auth" "$api/$PROJECT" > "$info"
+          elif [[ "$status" != 200 ]]; then
+            echo "::error::Cloudflare project lookup failed with HTTP $status"
+            exit 1
+          fi
+          jq -e --arg name "$PROJECT" '.success and .result.name == $name and
+            .result.production_branch == "production-disabled" and .result.source == null' "$info" >/dev/null
+          host=$(jq -er '.result.subdomain' "$info")
+          [[ "$host" =~ ^[a-z0-9-]+\.pages\.dev$ ]] || exit 1
+          "$RUNNER_TEMP/uploader/node_modules/.bin/wrangler" pages deploy site \
+            --project-name "$PROJECT" --branch review --commit-hash "$GITHUB_SHA"
+          echo "url=https://review.$host" >> "$GITHUB_OUTPUT"
+      - name: Verify the revision over HTTPS
+        id: verify
+        shell: bash
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..18}; do
+            if [[ "$(curl --max-time 8 -fsS "$URL/preview-revision.txt?rev=$GITHUB_SHA")" == "$GITHUB_SHA" ]] &&
+              curl --max-time 10 -fsS "$URL/" -o "$RUNNER_TEMP/home.html" && test -s "$RUNNER_TEMP/home.html"; then
+              echo "url=$URL" >> "$GITHUB_OUTPUT"
+              echo "[Open verified static preview]($URL) for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Preview did not return the tested revision"
+          exit 1
