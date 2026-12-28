@@ -1,0 +1,19 @@
+#loader,.hd-cart,.cart-checkout,.hd-ico:not(.hd-saved),.cookie-banner,.cs-hours,.pdp-qty,.pdp-add,a[href^="mailto:"]{display:none!important}
+.cn-info{margin:auto;width:min(90%,720px);padding:clamp(110px,14vh,180px) 0 64px;line-height:1.6;font-size:17px;color:#221f1b;background:#fff}
+.cn-info h1{font-size:clamp(30px,5vw,56px);line-height:1.2;margin-bottom:20px}
+.cn-info h2{font-size:21px}.cn-info article{padding:22px 0;border-bottom:1px solid #ddd;scroll-margin-top:100px}
+.cn-info nav,.cn-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.cn-info a,.cn-info button{display:inline-block;color:#962c13;font:inherit;padding:10px 0;text-decoration:underline;cursor:pointer}
+footer.cn-foot{background:#151413;color:white;justify-content:center;padding:36px 16px;font-size:15px}
+.cn-foot a{color:inherit;padding:8px 0}
+html[data-quality=still] .reveal{visibility:visible!important;opacity:1!important}
+html[data-quality=still] video{display:none!important}
+body:has(.cn-info),body:has(.cn-info) main{background:#fff;color:#201e1a}
+body:has(.cn-info) main{padding:0}
+.cn-info{width:auto;max-width:760px;padding:clamp(94px,12vh,145px) 6vw 56px;box-sizing:content-box;margin:0 auto}
+.cn-info h1,.cn-info h2{font-weight:600;letter-spacing:0}
+.cn-info nav button{background:transparent;border:0}
+.cn-info a[href^="tel:"]{font-size:21px;font-weight:600;text-decoration:none}
+.cn-info article{scroll-margin-top:88px}
+.cn-info p{line-height:1.6}
+html[data-quality="still"] .film-intro{background: #211914 url('./images/mosaic-steamer.webp') center / cover}

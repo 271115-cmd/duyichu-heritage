@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/stamp-sw.mjs && SITE_URL=${SITE_URL:-https://duyichu-v3.pages.dev} node scripts/prerender-i18n.mjs && pagefind --site dist",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:cn": "node scripts/china/build.mjs",
+    "test:cn": "node scripts/china/verify.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8",

@@ -49,3 +49,7 @@ refs/
 __pycache__/
 *.bak
 duyichu plaque copy.jpg
+
+.cn-stage-*/
+dist-cn*/
+dist-cn*.png
