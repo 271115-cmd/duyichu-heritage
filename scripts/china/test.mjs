@@ -109,6 +109,8 @@ try{
   await scene.waitForFunction(()=>window.__sceneReady||window.__scError,null,{timeout:65000});
   assert.equal(await scene.evaluate(()=>window.__scError||window.__sceneReady),true);
   await scene.waitForSelector('#sc-loader.done',{state:'attached',timeout:60000});
+  await scene.waitForFunction(()=>typeof window.cnFrameVisible==='boolean',null,{timeout:60000});
+  assert.equal(await scene.evaluate(()=>window.cnFrameVisible),true,'blank WebGL frame');
   await scene.screenshot({path:dir+'-scene.png',timeout:60000});
  });
 }finally{await b.close();server.close()}

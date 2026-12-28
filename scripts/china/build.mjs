@@ -65,6 +65,37 @@ try {
  ["if (!canvas || !webglOK())","if (window.cnQuality==='still' || !canvas || !webglOK())"],
  ["coarse ? 1.5 : 2","window.cnQuality==='standard'?1:(coarse ? 1.5 : 2)"],
  ["function frame(now) {","function frame(now) {\n    if(window.cnQuality==='standard' && now-lastNow<32){raf=requestAnimationFrame(frame);return}"],
+ ["function refreshEnv() {","function refreshEnv() { if(window.cnQuality==='standard')return;"],
+ ["  function frame(now) {",`  let direct=window.cnQuality==='standard', checked=false;
+  function visibleFrame(){
+    const preview=document.createElement('canvas');
+    preview.width=24;preview.height=24;
+    const ctx=preview.getContext('2d');
+    if(!ctx)return true;
+    ctx.drawImage(canvas,0,0,24,24);
+    const pixels=ctx.getImageData(0,0,24,24).data;
+    let light=0;
+    for(let i=0;i<pixels.length;i+=4)if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>24)light++;
+    return light>14;
+  }
+  function drawExterior(){
+    if(!direct)composer.render();
+    if(!checked && window.__sceneReady && !direct && !visibleFrame())direct=true;
+    if(direct){
+      scene.environment=null;
+      hemi.intensity=Math.max(hemi.intensity,2.4);
+      renderer.toneMappingExposure=Math.max(renderer.toneMappingExposure,0.85);
+      renderer.render(scene,camera);
+    }
+    if(!checked && window.__sceneReady){
+      checked=true;
+      window.cnFrameVisible=visibleFrame();
+      if(!window.cnFrameVisible){showFallback();return false}
+    }
+    return true;
+  }
+  function frame(now) {`],
+ ["    composer.render();\n    raf =", "    if(!drawExterior())return;\n    raf ="],
  ["renderer.shadowMap.enabled = true;","renderer.shadowMap.enabled = window.cnQuality!=='standard';"]
  ]);
  edit('src/shaomai3d.js',[
@@ -153,6 +184,7 @@ try {
  }
  const scene=join(out,'scene.html');
  const sceneHTML=get(scene).replace('<html lang="en">','<html lang="zh-CN">')
+  .replace('</head>','<style>@media(max-width:720px){.hint{display:none}.sc-title{top:8vh}.sc-clock{display:none}.sc-solar{background:rgba(0,0,0,.48);border-radius:50%}.cap,.sc-title{text-shadow:0 1px 6px #000}.sc-home{bottom:2.4rem}}</style></head>')
   .replaceAll('zh-Hant','zh-Hans').replace(/[門臉臺燈]/g,c=>({門:'门',臉:'脸',臺:'台',燈:'灯'})[c])
   .replace('a short film is playing','短片播放中 · Film playing').replace('press <kbd>Enter</kbd> to step inside','按回车键入内 · Enter')
   .replace(/<link rel="preload"[^>]+as="fetch"[^>]*>/g,'').replace('<head>','<head><script src="'+base+'/cn.js"></script>').replace('href="/"','href="'+base+'/"').replace('A lantern-lit miniature of the historic Duyichu storefront at Qianmen — founded 1738. Enable a modern browser to step inside the scene.','前门店三维模型预览 · Qianmen storefront');
