@@ -36,7 +36,7 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     if (!_orig.has(el)) _orig.set(el, el.innerHTML);
     const row = T[el.dataset.i18n];
-    const val = lang === 'en' && !el.closest('#pleats') ? null : row?.[lang];
+    const val = lang === 'en' && !el.dataset.i18n.startsWith('pleats.') ? null : row?.[lang];
     el.innerHTML = val != null ? fillTokens(val) : _orig.get(el);
   });
   const attr = (sel, dsKey, name) => document.querySelectorAll(sel).forEach((el) => {

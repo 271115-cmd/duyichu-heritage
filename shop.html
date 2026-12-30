@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>都一处 · Gifts — Twenty Four Pleats</title>
-  <meta name="description" content="Discover Twenty Four Pleats, two keepsakes inspired by Duyichu shaomai. Make a solar term card for the day you shared a table." />
+  <title>都一处 · Gifts</title>
+  <meta name="description" content="Browse our shaomai, Beijing snacks and signature dishes, alongside two keepsakes inspired by the twenty four folds of a shaomai." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
   <link rel="stylesheet" href="/src/site/site.css" />
   <link rel="stylesheet" href="/src/shop/shop.css" />
-  <link rel="stylesheet" href="/src/shop/pleats.css" />
 </head>
 <body class="shop-page" data-title-key="title.gifts">
 
@@ -47,106 +46,10 @@
   </header>
 
   <main data-pagefind-body>
-    <div class="pleats" id="pleats">
-      <section class="pleats-hero" aria-labelledby="pleats-title">
-        <div class="pleats-gallery" tabindex="0" role="group" aria-labelledby="pleats-title">
-          <img src="/shop/pleats/felt.webp" width="1536" height="1024" alt="Felt bag charm" data-i18n-alt="pleats.charm" fetchpriority="high" />
-          <img src="/shop/pleats/press.webp" width="1536" height="1024" alt="Shaomai squishy" data-i18n-alt="pleats.toy" aria-hidden="true" />
-          <button type="button" class="pleats-open" data-i18n-aria="pleats.inspect" aria-label="View detail" aria-haspopup="dialog"></button>
-          <div class="pleats-controls" data-pagefind-ignore>
-            <span id="pleats-count">01 / 02</span>
-            <span class="pleats-name" aria-live="polite" data-i18n="pleats.charm">Felt bag charm</span>
-            <button type="button" data-step="-1" data-i18n-aria="pleats.prev" aria-label="Previous image">←</button>
-            <button type="button" data-step="1" data-i18n-aria="pleats.next" aria-label="Next image">→</button>
-          </div>
-        </div>
-        <div class="pleats-intro">
-          <div class="pleats-emblem" aria-hidden="true"></div>
-          <h1 id="pleats-title" lang="zh">二十四褶</h1>
-          <span class="pleats-edition" lang="en">Twenty Four Pleats</span>
-          <p data-i18n="pleats.intro">One pleat for each solar term. A keepsake from the table you shared.</p>
-          <a class="pleats-link" href="#keepsake"><span data-i18n="pleats.card">Make a keepsake card</span> <span aria-hidden="true">↘</span></a>
-          <div class="pleats-switch">
-            <button type="button" aria-pressed="true" data-i18n="pleats.charm">Felt bag charm</button>
-            <button type="button" aria-pressed="false" data-i18n="pleats.toy">Shaomai squishy</button>
-            <a href="#gift-boxes" data-i18n="pleats.boxes">Gift boxes</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="pleats-craft">
-        <div class="pleats-story reveal">
-          <h2 data-i18n="pleats.craft">Where the folds begin</h2>
-          <div>
-            <p data-i18n="pleats.story">In the Qianmen kitchen, a wooden roller thins the rim of the wrapper. As the cook gathers it around the filling, the edge opens like a flower. Look down at either gift and you’ll see that same rim.</p>
-            <a class="pleats-link" href="/process.html"><span data-i18n="pleats.process">Follow all eight steps</span> <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div class="pleats-steps">
-          <img src="/images/proc-s2.webp" alt="" loading="lazy" />
-          <img src="/images/proc-s3.webp" alt="" loading="lazy" />
-          <img src="/images/proc-s8.webp" alt="" loading="lazy" />
-        </div>
-      </section>
-
-      <section id="gift-boxes" class="pleats-boxes">
-        <article>
-          <button type="button" class="pleats-open" aria-haspopup="dialog">
-            <img src="/shop/pleats/case.webp" alt="Cinnabar gift box" data-i18n-alt="pleats.red" width="1536" height="1024" loading="lazy" />
-          </button>
-          <div class="reveal">
-            <span class="pleats-label" data-i18n="pleats.red">Cinnabar gift box</span>
-            <h2 data-i18n="pleats.charm">Felt bag charm</h2>
-            <p data-i18n="pleats.feltCopy">A silver clasp, a small red centre and a hint of green at the base. Pull the red ribbon to find the charm and a card tucked beneath it.</p>
-          </div>
-        </article>
-        <article>
-          <button type="button" class="pleats-open" aria-haspopup="dialog">
-            <img src="/shop/pleats/honey.webp" alt="Apricot gift box" data-i18n-alt="pleats.gold" width="1536" height="1024" loading="lazy" />
-          </button>
-          <div class="reveal">
-            <span class="pleats-label" data-i18n="pleats.gold">Apricot gift box</span>
-            <h2 data-i18n="pleats.toy">Shaomai squishy</h2>
-            <p data-i18n="pleats.toyCopy">A soft squeeze at the waist and the folds slowly take shape again. The red flower on the sleeve is the view from above. For play only. Do not eat.</p>
-          </div>
-        </article>
-        <p class="pleats-status" data-i18n="pleats.preview">Design preview only</p>
-      </section>
-
-      <dialog class="pleats-detail" aria-labelledby="detail-name" data-lenis-prevent data-pagefind-ignore>
-        <div class="pleats-detail-bar">
-          <span id="detail-name" aria-live="polite"></span>
-          <button type="button" data-i18n-aria="pleats.prev" aria-label="Previous image" data-step="-1">←</button>
-          <button type="button" data-i18n-aria="pleats.next" aria-label="Next image" data-step="1">→</button>
-          <button type="button" data-i18n-aria="aria.close" aria-label="Close" autofocus>×</button>
-        </div>
-        <div class="pleats-magnify">
-          <button type="button" aria-label="Zoom" data-i18n-aria="pleats.zoom" aria-pressed="false"><img alt="" /></button>
-        </div>
-      </dialog>
-
-      <section id="keepsake" class="pleats-keepsake" aria-labelledby="pleats-question">
-        <div class="pleats-write">
-          <span class="pleats-label">北京 · 2026 / 2027</span>
-          <h2 id="pleats-question" data-i18n="pleats.who">Who shared your table?</h2>
-          <p data-i18n="pleats.write">Choose the day you visited. One of the 24 folds turns red to mark its season. Names stay on your device.</p>
-          <form autocomplete="off">
-            <label><span data-i18n="pleats.day">Visit date</span><input id="visit-day" type="date" required min="2026-01-01" max="2027-12-31" /></label>
-            <label><span data-i18n="pleats.people">Names (optional)</span><input id="visit-names" type="text" maxlength="24" /></label>
-            <button type="submit"><span data-i18n="pleats.save">Save card</span><span aria-hidden="true">↓</span></button>
-          </form>
-        </div>
-        <div class="pleats-souvenir">
-          <canvas width="1440" height="1440" role="img" aria-label="Keepsake card" aria-describedby="season-label"></canvas>
-          <output id="season-label" for="visit-day" aria-live="polite"></output>
-        </div>
-      </section>
-    </div>
-
     <section class="shop-hero" id="table">
-      <p class="shop-eyebrow" id="shop-eyebrow">Take a piece home</p>
-      <h2 class="shop-title" id="shop-title">The signature table</h2>
-      <p class="shop-intro" id="shop-intro">Hand-folded shaomai, keepsakes, and the house tea — packed to travel from the Qianmen kitchen to your table.</p>
+      <p class="shop-eyebrow" id="shop-eyebrow">From the Qianmen kitchen</p>
+      <h1 class="shop-title" id="shop-title" data-i18n="pleats.table">From our table</h1>
+      <p class="shop-intro" id="shop-intro" data-i18n="pleats.shop">Browse our shaomai, Beijing snacks and signature dishes, alongside two keepsakes inspired by the twenty four folds of a shaomai.</p>
     </section>
 
     <div class="shop-toolbar">
@@ -156,7 +59,19 @@
         <select class="shop-sort-sel" id="shop-sort-sel" aria-label="Sort products"></select>
       </div>
     </div>
-    <div class="shop-grid" id="shop-grid"></div>
+    <!-- Indexable entries before the shop renders the complete, filtered list. -->
+    <div class="shop-grid" id="shop-grid">
+      <a class="gtile" href="/product.html?slug=shaomai-felt-charm">
+        <div class="gtile-media"><img class="media-img" src="/shop/pleats/felt.webp" alt="" /></div>
+        <div class="gtile-body"><h2 class="gtile-name" data-i18n="pleats.charm">Felt bag charm</h2>
+          <div class="gtile-price" data-i18n="pleats.preview">Design preview only</div></div>
+      </a>
+      <a class="gtile" href="/product.html?slug=shaomai-squishy">
+        <div class="gtile-media"><img class="media-img" src="/shop/pleats/press.webp" alt="" /></div>
+        <div class="gtile-body"><h2 class="gtile-name" data-i18n="pleats.toy">Shaomai squishy</h2>
+          <div class="gtile-price" data-i18n="pleats.preview">Design preview only</div></div>
+      </a>
+    </div>
   </main>
 
   <footer class="footer clearafter">
@@ -187,9 +102,7 @@
   <script type="module">
     import { initSite } from '/src/site/site.js';
     import { initShop } from '/src/shop/shop.js';
-    import { initPleats } from '/src/shop/pleats.js';
     initSite();
-    initPleats();
     initShop();
   </script>
 </body>

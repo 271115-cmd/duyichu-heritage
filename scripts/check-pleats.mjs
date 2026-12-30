@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
+import { keepsakes } from '../src/shop/keepsakes.js';
+import { productBySlug } from '../src/shop/catalog.js';
 import { terms, term } from '../src/shop/solar-terms.js';
 import { pleatsCopy } from '../src/shop/pleats-copy.js';
 import { CODES } from '../src/i18n.js';
@@ -21,11 +23,21 @@ assert.equal(read('shop/pleats/flower.svg').match(/class="pleat"/g).length, 24);
 for (const locale of CODES) {
   const prefix = locale === 'en' ? '' : locale + '/';
   const shop = parse(read(prefix + 'shop.html'));
-  assert(shop.querySelector('#shop-grid'));
-  assert(shop.querySelector('#pleats #keepsake'));
-  assert(shop.querySelector('#pleats a[href="/' + prefix + 'process.html"]'));
-  assert.equal(shop.querySelectorAll('#pleats .pleats-boxes img').length, 2);
-  for (const el of shop.querySelectorAll('#pleats [data-i18n]')) {
+  for (const gift of keepsakes) {
+    const tile = shop.querySelector('#shop-grid a[href="/' + prefix + 'product.html?slug=' + gift.slug + '"]');
+    assert(tile, gift.slug + ' missing for ' + locale);
+    assert.equal(tile.querySelector('h2').textContent, gift.name[locale]);
+    assert.equal(tile.querySelector('img').getAttribute('src'), '/shop/' + gift.img + '.webp');
+    assert.equal(productBySlug(gift.slug), null);
+    assert.equal(gift.price, undefined);
+    assert(gift.preview);
+  }
+  assert(!shop.querySelector('#pleats'));
+  const page = parse(read(prefix + 'product.html'));
+  assert(page.querySelector('#gift-template #keepsake'));
+  assert(page.querySelector('#pleats a[href="/' + prefix + 'process.html"]'));
+  assert.equal(page.querySelectorAll('#pleats .pleats-gallery img').length, 2);
+  for (const el of shop.querySelectorAll('.shop-hero [data-i18n]')) {
     const key = el.getAttribute('data-i18n');
     assert.equal(el.textContent, pleatsCopy[key][locale], locale + ' ' + key);
   }

@@ -4,6 +4,7 @@
  * + add-to-bag; a details disclosure, a trust row, and a small cross-sell.
  * ==========================================================================*/
 import { PRODUCTS, CATEGORIES, productBySlug, t, yuan } from './catalog.js';
+import { backToShop } from './keepsakes.js';
 import { tr } from './shop-i18n.js';
 import { fillMedia } from './media.js';
 import { cart, mountCart, openCart } from './cart.js';
@@ -31,11 +32,11 @@ export function initProduct() {
 
     if (!p) {
       root.append(txt('p', 'pdp-missing', tr('pdp.missing')));
-      root.append(link('/shop.html#table', 'link-hot', tr('pdp.back')));
+      root.append(link(backToShop(), 'link-hot', tr('pdp.back')));
       return;
     }
     document.title = `都一处 · ${t(p.name)}`;
-    root.append(link('/shop.html#table', 'pdp-back', tr('pdp.back')));
+    root.append(link(backToShop(), 'pdp-back', tr('pdp.back')));
 
     const wrap = el('div', 'pdp-wrap');
 

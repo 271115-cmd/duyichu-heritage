@@ -1,10 +1,14 @@
+import './pleats.css';
+import { keepsakes, backToShop, shopRoute } from './keepsakes.js';
+import { UI } from './shop-i18n.js';
+import { mountSaved } from './saved.js';
 import { T } from '../i18n.js';
 import { lang, t } from './catalog.js';
 import { pleatsCopy } from './pleats-copy.js';
 import { terms, english, term } from './solar-terms.js';
 
 // Register before the shared site translates the markup. Only Gifts loads this copy.
-Object.assign(T, pleatsCopy);
+Object.assign(T, pleatsCopy, { 'pleats.back': UI['pdp.back'] });
 
 function setupGallery(root) {
   const gallery = root.querySelector('.pleats-gallery');
@@ -20,9 +24,18 @@ function setupGallery(root) {
     });
     label.dataset.i18n = choices[current].dataset.i18n;
     label.textContent = choices[current].textContent;
+    gallery.classList.toggle('show-box', current === 1);
     root.querySelector('#pleats-count').textContent = '0' + (current + 1) + ' / 02';
   }
-  choices.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  root.addEventListener('showbox', () => select(1));
+  choices.forEach((button, i) => button.addEventListener('click', () => {
+    select(i);
+    // On small screens the image may have scrolled away from the product choices.
+    const header = document.querySelector('.header').offsetHeight;
+    if (innerWidth <= 1024 && gallery.getBoundingClientRect().bottom < header + 140) {
+      gallery.scrollIntoView({ block: 'start' });
+    }
+  }));
   gallery.querySelectorAll('[data-step]').forEach(button => {
     button.addEventListener('click', () => select(current + Number(button.dataset.step)));
   });
@@ -50,9 +63,7 @@ function setupDetails(root) {
   const pane = dialog.querySelector('.pleats-magnify');
   const zoom = pane.querySelector('button');
   const picture = zoom.querySelector('img');
-  const [charm, toy] = root.querySelectorAll('.pleats-gallery img');
-  const [red, gold] = root.querySelectorAll('.pleats-boxes img');
-  const views = [charm, red, toy, gold];
+  const views = [...root.querySelectorAll('.pleats-gallery img')];
   let view = 0;
 
   function show(i) {
@@ -64,7 +75,7 @@ function setupDetails(root) {
   }
   for (const opener of root.querySelectorAll('.pleats-open')) {
     opener.addEventListener('click', () => {
-      const image = opener.querySelector('img') || root.querySelector('.pleats-gallery img:not([aria-hidden=true])');
+      const image = root.querySelector('.pleats-gallery img:not([aria-hidden=true])');
       show(views.indexOf(image));
       dialog.showModal();
     });
@@ -182,13 +193,57 @@ function setupCard(root) {
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 }
 
-export function initPleats() {
-  const root = document.getElementById('pleats');
-  setupGallery(root);
-  setupDetails(root);
-  setupCard(root);
-  const header = document.querySelector('.header');
-  const resize = () => root.style.setProperty('--shop-head', header.offsetHeight + 'px');
-  resize();
-  new ResizeObserver(resize).observe(header);
+// Insert before initSite so the existing navigation, language and motion systems
+// can register the same way as they do on a normal product page.
+export function prepareGift() {
+  const slug = new URLSearchParams(location.search).get('slug');
+  const gift = keepsakes.find(item => item.slug === slug);
+  if (!gift) return null;
+  const other = keepsakes.find(item => item !== gift);
+  const root = document.getElementById('gift-template').content.firstElementChild.cloneNode(true);
+  const find = selector => root.querySelector(selector);
+  function label(node, key) {
+    node.dataset.i18n = 'pleats.' + key;
+    node.textContent = pleatsCopy[node.dataset.i18n].en;
+  }
+  find('.pdp-back').href = backToShop();
+  label(find('#gift-name'), gift.item);
+  label(find('.gift-description'), gift.item + 'Line');
+  label(find('.gift-detail'), gift.description);
+  label(find('.pleats-name'), gift.item);
+  const buttons = root.querySelectorAll('.pleats-switch button');
+  const images = root.querySelectorAll('.pleats-gallery img');
+  [gift.item, gift.colour].forEach((key, index) => {
+    label(buttons[index], key);
+    const img = images[index];
+    img.dataset.i18nAlt = 'pleats.' + key;
+    img.alt = pleatsCopy[img.dataset.i18nAlt].en;
+    img.src = '/shop/pleats/' + (index ? gift.box : gift.image) + '.webp';
+  });
+  const companion = find('.gift-companion');
+  const params = new URLSearchParams(new URL(backToShop(), location.origin).search);
+  params.set('slug', other.slug);
+  companion.href = shopRoute('product.html?' + params);
+  companion.querySelector('img').src = '/shop/' + other.img + '.webp';
+  label(companion.querySelector('h2'), other.item);
+  find('.pdp-acc:last-of-type').addEventListener('toggle', event => {
+    if (event.target.open) root.dispatchEvent(new Event('showbox'));
+  });
+  document.getElementById('pdp').append(root);
+  return () => {
+    mountSaved();
+    setupGallery(root);
+    setupDetails(root);
+    setupCard(root);
+    const header = document.querySelector('.header');
+    const resize = () => root.style.setProperty('--shop-head', header.offsetHeight + 'px');
+    const refresh = () => {
+      document.title = t(gift.name) + ' · ' + t(pleatsCopy['pleats.series']) + ' · 都一处';
+      find('.gift-contents').textContent = t(pleatsCopy['pleats.' + gift.colour]) + ' · ' + t(gift.name);
+    };
+    resize();
+    refresh();
+    new ResizeObserver(resize).observe(header);
+    new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  };
 }

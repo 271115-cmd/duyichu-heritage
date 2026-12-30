@@ -208,14 +208,114 @@ export const pleatsCopy = {
     "es": "Guardar tarjeta",
     "ru": "Сохранить открытку"
   },
+  "pleats.filter": {
+    "en": "Keepsakes",
+    "zh": "纪念品",
+    "ja": "記念品",
+    "ko": "기념품",
+    "fr": "Souvenirs",
+    "de": "Andenken",
+    "es": "Recuerdos",
+    "ru": "Сувениры"
+  },
+  "pleats.table": {
+    "en": "From our table",
+    "zh": "从前门带回家",
+    "ja": "食卓からのおみやげ",
+    "ko": "우리 식탁에서",
+    "fr": "À notre table",
+    "de": "Von unserem Tisch",
+    "es": "De nuestra mesa",
+    "ru": "С нашего стола"
+  },
+  "pleats.shop": {
+    "en": "Browse our shaomai, Beijing snacks and signature dishes, alongside two keepsakes inspired by the twenty four folds of a shaomai.",
+    "zh": "从一屉烧麦、京味小吃到招牌菜，还有两件取自烧麦二十四道花褶的纪念品。",
+    "ja": "焼売や北京のおやつ、看板料理とともに、焼売の二十四のひだから生まれた二つの記念品をご覧ください。",
+    "ko": "사오마이와 베이징 간식, 대표 요리, 그리고 사오마이의 스물네 주름에서 영감을 받은 기념품 두 가지를 만나보세요.",
+    "fr": "Découvrez nos shaomai, les spécialités de Pékin et deux souvenirs inspirés des vingt quatre plis du shaomai.",
+    "de": "Entdecken Sie unsere Shaomai, Pekinger Spezialitäten und zwei Andenken, inspiriert von den 24 Falten der Shaomai.",
+    "es": "Descubre nuestros shaomai, los platos típicos de Pekín y dos recuerdos inspirados en los veinticuatro pliegues del shaomai.",
+    "ru": "Шаомай, пекинские закуски, фирменные блюда и два сувенира по мотивам 24 складок шаомай."
+  },
+  "pleats.series": {
+    "en": "Twenty Four Pleats",
+    "zh": "二十四褶",
+    "ja": "二十四のひだ",
+    "ko": "스물네 주름",
+    "fr": "Les 24 plis",
+    "de": "24 Falten",
+    "es": "Veinticuatro pliegues",
+    "ru": "24 складки"
+  },
+  "pleats.other": {
+    "en": "Also in this collection",
+    "zh": "同系列",
+    "ja": "同じシリーズ",
+    "ko": "같은 컬렉션",
+    "fr": "Dans la même collection",
+    "de": "Aus derselben Serie",
+    "es": "En esta colección",
+    "ru": "Из этой же серии"
+  },
+  "pleats.detail": {
+    "en": "Product details",
+    "zh": "商品细节",
+    "ja": "商品詳細",
+    "ko": "제품 정보",
+    "fr": "Détails du produit",
+    "de": "Produktdetails",
+    "es": "Detalles del producto",
+    "ru": "Об изделии"
+  },
+  "pleats.inside": {
+    "en": "Inside the box",
+    "zh": "盒内有什么",
+    "ja": "箱の中身",
+    "ko": "상자 구성",
+    "fr": "Dans le coffret",
+    "de": "In der Schachtel",
+    "es": "Dentro de la caja",
+    "ru": "В коробке"
+  },
+  "pleats.insert": {
+    "en": "A card with 24 folds, one for each solar term. Mark the season of your visit and write the names of the people at your table.",
+    "zh": "一张节气卡，一褶一节气。圈出到店那天的节气，写下同桌人的名字。",
+    "ja": "二十四節気のカード。訪れた日の節気に印をつけ、一緒に食事をした人の名前を書きます。",
+    "ko": "절기 카드에 방문한 날의 절기를 표시하고 함께한 분들의 이름을 적어 보세요.",
+    "fr": "Une carte des 24 périodes solaires. Marquez la saison de votre visite et inscrivez les noms de vos convives.",
+    "de": "Eine Karte mit 24 Falten. Markieren Sie die Jahreszeit Ihres Besuchs und schreiben Sie die Namen Ihrer Tischgäste auf.",
+    "es": "Una tarjeta con los 24 periodos solares. Marca el de tu visita y escribe los nombres de tus acompañantes.",
+    "ru": "Карточка с 24 сезонами. Отметьте сезон вашего визита и впишите имена тех, кто был с вами за столом."
+  },
+  "pleats.charmLine": {
+    "en": "The fluted rim of a Qianmen shaomai, made soft in ivory felt. Clip it to a favourite bag by its silver coloured clasp.",
+    "zh": "把前门烧麦的一圈花褶做成柔软的米白色毛毡，用银色小扣挂在常背的包上。",
+    "ja": "前門の焼売のひだを柔らかなフェルトで表現。銀色の留め具でバッグに。",
+    "ko": "첸먼 사오마이의 주름을 부드러운 펠트에 담았습니다. 은빛 고리로 가방에 걸어 보세요.",
+    "fr": "Les plis du shaomai en feutre ivoire, à accrocher à votre sac avec son fermoir argenté.",
+    "de": "Die Falten der Shaomai aus weichem Filz. Der silberfarbene Haken hält den Anhänger an Ihrer Tasche.",
+    "es": "Los pliegues del shaomai en fieltro de color marfil, con cierre plateado para tu bolso.",
+    "ru": "Складки шаомай из мягкого светлого войлока. Серебристая застёжка крепится к сумке."
+  },
+  "pleats.toyLine": {
+    "en": "A palm sized shaomai with an apricot base. Squeeze the middle and watch its soft folds slowly open again.",
+    "zh": "掌心大小的烧麦，底下透着一抹杏黄。捏一下腰，看柔软的花褶慢慢舒展开。",
+    "ja": "手のひらサイズの焼売。そっと握ると、柔らかなひだがゆっくりと開きます。",
+    "ko": "손바닥 크기의 사오마이. 가운데를 누르면 부드러운 주름이 천천히 펴집니다.",
+    "fr": "Un shaomai au creux de la main. Pressez le centre et regardez ses plis se rouvrir doucement.",
+    "de": "Ein handgroßes Shaomai. Drücken Sie die Mitte und beobachten Sie, wie sich die Falten langsam wieder öffnen.",
+    "es": "Un shaomai en la palma de tu mano. Aprieta el centro y mira cómo se abren los pliegues.",
+    "ru": "Шаомай размером с ладонь. Сожмите середину и посмотрите, как медленно расправляются складки."
+  },
   "meta.gifts": {
-    "en": "Felt bag charm · Shaomai squishy · One pleat for each solar term. A keepsake from the table you shared.",
-    "zh": "毛毡挂件 · 烧麦捏捏 · 一褶一节气。把同桌的这一天，带回家。",
-    "ja": "フェルトチャーム · 焼売スクイーズ · ひだ一つに、一つの節気。食卓を囲んだ日の思い出をお手元に。",
-    "ko": "펠트 백 참 · 사오마이 스퀴시 · 주름 하나에 절기 하나. 함께한 식탁의 추억을 간직하세요.",
-    "fr": "Bijou de sac en feutre · Shaomai souple · Un pli pour chaque période solaire. Un souvenir de ce repas partagé.",
-    "de": "Filzanhänger · Shaomai zum Drücken · Eine Falte für jeden der 24 Abschnitte im Sonnenjahr. Eine Erinnerung an das gemeinsame Essen.",
-    "es": "Colgante de fieltro · Shaomai blandito · Un pliegue por cada periodo solar. Un recuerdo de la mesa compartida.",
-    "ru": "Подвеска из войлока · Сквиш шаомай · Каждая складка отвечает одному из 24 сезонов китайского календаря. На память о встрече за столом."
+    "en": "Browse our shaomai, Beijing snacks and signature dishes, alongside two keepsakes inspired by the twenty four folds of a shaomai.",
+    "zh": "从一屉烧麦、京味小吃到招牌菜，还有两件取自烧麦二十四道花褶的纪念品。",
+    "ja": "焼売や北京のおやつ、看板料理とともに、焼売の二十四のひだから生まれた二つの記念品をご覧ください。",
+    "ko": "사오마이와 베이징 간식, 대표 요리, 그리고 사오마이의 스물네 주름에서 영감을 받은 기념품 두 가지를 만나보세요.",
+    "fr": "Découvrez nos shaomai, les spécialités de Pékin et deux souvenirs inspirés des vingt quatre plis du shaomai.",
+    "de": "Entdecken Sie unsere Shaomai, Pekinger Spezialitäten und zwei Andenken, inspiriert von den 24 Falten der Shaomai.",
+    "es": "Descubre nuestros shaomai, los platos típicos de Pekín y dos recuerdos inspirados en los veinticuatro pliegues del shaomai.",
+    "ru": "Шаомай, пекинские закуски, фирменные блюда и два сувенира по мотивам 24 складок шаомай."
   }
 };

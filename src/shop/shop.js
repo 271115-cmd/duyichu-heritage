@@ -9,6 +9,13 @@ import { fillMedia } from './media.js';
 import { mountCart } from './cart.js';
 import { mountSaved, heartFor } from './saved.js';
 
+import { keepsakes, shopRoute } from './keepsakes.js';
+import { pleatsCopy as copy } from './pleats-copy.js';
+import { T } from '../i18n.js';
+
+Object.assign(T, copy);
+const filters = [CATEGORIES[0], { id: 'keepsakes', label: copy['pleats.filter'] }, ...CATEGORIES.slice(1)];
+
 export function initShop() {
   mountCart();
   mountSaved();
@@ -17,8 +24,16 @@ export function initShop() {
   const filterBar = document.getElementById('shop-filter');
   const sortSel = document.getElementById('shop-sort-sel');
   const sortLbl = document.getElementById('shop-sort-label');
-  let active = 'all';
+  const url = new URL(location.href);
+  let active = filters.find(c => c.id === url.searchParams.get('category'))?.id || 'all';
   let sortBy = 'suggested';
+  function remember() {
+    if (active === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', active);
+    if (sortBy === 'suggested') url.searchParams.delete('sort');
+    else url.searchParams.set('sort', sortBy);
+    history.replaceState(null, '', url);
+  }
 
   const SORTS = [
     { id: 'suggested', key: 'sort.suggested' },
@@ -26,10 +41,12 @@ export function initShop() {
     { id: 'price-desc', key: 'sort.priceDesc' },
   ];
 
+  sortBy = SORTS.find(s => s.id === url.searchParams.get('sort'))?.id || 'suggested';
+
   const chrome = () => {
     set('shop-eyebrow', tr('plp.eyebrow'));
-    set('shop-title', tr('plp.title'));
-    set('shop-intro', tr('plp.intro'));
+    set('shop-title', t(copy['pleats.table']));
+    set('shop-intro', t(copy['pleats.shop']));
   };
 
   const renderSort = () => {
@@ -43,34 +60,50 @@ export function initShop() {
       sortSel.append(o);
     });
   };
-  if (sortSel) sortSel.addEventListener('change', () => { sortBy = sortSel.value; renderGrid(); });
+  if (sortSel) sortSel.addEventListener('change', () => { sortBy = sortSel.value; remember(); renderGrid(); });
 
   const renderFilter = () => {
     if (!filterBar) return;
     filterBar.textContent = '';
-    CATEGORIES.forEach((c) => {
+    filters.forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip' + (c.id === active ? ' chip--on' : '');
       b.textContent = t(c.label);
-      b.addEventListener('click', () => { active = c.id; renderFilter(); renderGrid(); });
+      b.setAttribute('aria-pressed', String(c.id === active));
+      b.dataset.category = c.id;
+      b.addEventListener('click', () => {
+        active = c.id;
+        remember();
+        renderFilter();
+        filterBar.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        renderGrid();
+      });
       filterBar.append(b);
     });
   };
 
   const renderGrid = () => {
     grid.textContent = '';
-    let list = PRODUCTS.filter((p) => active === 'all' || p.category === active);
-    if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
-    else if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
-    list.forEach((p, i) => grid.append(tile(p, i)));
+    grid.classList.toggle('is-keepsakes', active === 'keepsakes');
+    const list = PRODUCTS.filter((p) => active === 'all' || p.category === active);
+    if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+    // Unpriced concepts stay together, after priced goods when sorting by price.
+    const gifts = active === 'all' || active === 'keepsakes' ? keepsakes : [];
+    sortSel.closest('.shop-sort').hidden = active === 'keepsakes';
+    const visible = sortBy === 'suggested' ? [...gifts, ...list] : [...list, ...gifts];
+    visible.forEach((p, i) => grid.append(tile(p, i)));
     revealIn(grid.querySelectorAll('.reveal-up'));
   };
 
   const tile = (p, i) => {
     const a = document.createElement('a');
     a.className = 'gtile reveal-up';
-    a.href = `/product.html?slug=${encodeURIComponent(p.slug)}`;
+    const params = new URLSearchParams({ slug: p.slug });
+    if (active !== 'all') params.set('category', active);
+    if (sortBy !== 'suggested') params.set('sort', sortBy);
+    a.href = shopRoute('product.html?' + params);
     if (p.featured) a.classList.add('gtile--big');
     a.style.setProperty('--i', i);
 
@@ -79,14 +112,15 @@ export function initShop() {
     fillMedia(media, p.img, p.mark, t(p.name));
     const view = document.createElement('span');
     view.className = 'gtile-view'; view.textContent = tr('ui.view');
-    media.append(view, heartFor(p.slug, 'gtile-heart'));
+    media.append(view);
+    if (!p.preview) media.append(heartFor(p.slug, 'gtile-heart'));
+    else a.classList.add('gtile-keepsake');
 
     const body = document.createElement('div');
     body.className = 'gtile-body';
     body.append(
-      txt('h3', 'gtile-name', t(p.name)),
-      txt('p', 'gtile-blurb', t(p.blurb)),
-      txt('div', 'gtile-price', yuan(p.price)),
+      txt('h2', 'gtile-name', t(p.name)),
+      txt('div', 'gtile-price', p.preview ? t(copy['pleats.preview']) : yuan(p.price)),
     );
     a.append(media, body);
     return a;

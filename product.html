@@ -49,6 +49,92 @@
     <div class="pdp" id="pdp"></div>
   </main>
 
+  <template id="gift-template">
+    <div class="pleats" id="pleats">
+      <a href="/shop.html" class="pdp-back" data-i18n="pleats.back">← All</a>
+      <section class="pdp-wrap">
+        <div class="pdp-gallery">
+          <div class="pleats-gallery" tabindex="0" role="group" aria-labelledby="gift-name">
+            <img width="1536" height="1024" alt="" fetchpriority="high" />
+            <img width="1536" height="1024" alt="" aria-hidden="true" />
+            <button type="button" class="pleats-open" data-i18n-aria="pleats.inspect" aria-label="View detail" aria-haspopup="dialog"></button>
+            <div class="pleats-controls">
+              <span id="pleats-count">01 / 02</span>
+              <span class="pleats-name" aria-live="polite"></span>
+              <button type="button" data-step="-1" data-i18n-aria="pleats.prev" aria-label="Previous image">←</button>
+              <button type="button" data-step="1" data-i18n-aria="pleats.next" aria-label="Next image">→</button>
+            </div>
+          </div>
+        </div>
+        <div class="pdp-info">
+          <div class="pleats-edition"><img src="/shop/pleats/flower.svg" width="54" height="54" alt="" /><span data-i18n="pleats.series">Twenty Four Pleats</span></div>
+          <h1 class="pdp-name" id="gift-name"></h1>
+          <p class="gift-description"></p>
+          <span class="gift-status" data-i18n="pleats.preview">Design preview only</span>
+          <div class="pleats-switch">
+            <button type="button" aria-pressed="true"></button>
+            <button type="button" aria-pressed="false"></button>
+          </div>
+          <a href="#keepsake" class="pdp-add" data-i18n="pleats.card">Make a keepsake card</a>
+          <div class="pdp-links">
+            <details class="pdp-acc"><summary data-i18n="pleats.detail">Product details</summary><div class="pdp-acc-body"><p class="gift-detail"></p></div></details>
+            <details class="pdp-acc"><summary data-i18n="pleats.inside">Inside the box</summary><div class="pdp-acc-body"><p class="gift-contents"></p><p data-i18n="pleats.insert">A card for your visit.</p></div></details>
+            <a href="#folds" class="pdp-link" data-i18n="pleats.craft">Where the folds begin</a>
+          </div>
+        </div>
+      </section>
+      <section class="pleats-craft" id="folds">
+        <div class="pleats-story reveal">
+          <h2 data-i18n="pleats.craft">Where the folds begin</h2>
+          <div>
+            <p data-i18n="pleats.story">In the Qianmen kitchen, a wooden roller thins the rim of the wrapper. As the cook gathers it around the filling, the edge opens like a flower. Look down at either gift and you’ll see that same rim.</p>
+            <a class="pleats-link" href="/process.html"><span data-i18n="pleats.process">Follow all eight steps</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="pleats-steps">
+          <img src="/images/proc-s2.webp" alt="" loading="lazy" />
+          <img src="/images/proc-s3.webp" alt="" loading="lazy" />
+          <img src="/images/proc-s8.webp" alt="" loading="lazy" />
+        </div>
+      </section>
+
+      <dialog class="pleats-detail" aria-labelledby="detail-name" data-lenis-prevent data-pagefind-ignore>
+        <div class="pleats-detail-bar">
+          <span id="detail-name" aria-live="polite"></span>
+          <button type="button" data-i18n-aria="pleats.prev" aria-label="Previous image" data-step="-1">←</button>
+          <button type="button" data-i18n-aria="pleats.next" aria-label="Next image" data-step="1">→</button>
+          <button type="button" data-i18n-aria="aria.close" aria-label="Close" autofocus>×</button>
+        </div>
+        <div class="pleats-magnify">
+          <button type="button" aria-label="Zoom" data-i18n-aria="pleats.zoom" aria-pressed="false"><img alt="" /></button>
+        </div>
+      </dialog>
+
+      <section id="keepsake" class="pleats-keepsake" aria-labelledby="pleats-question">
+        <div class="pleats-write">
+          <span class="pleats-label">北京 · 2026 / 2027</span>
+          <h2 id="pleats-question" data-i18n="pleats.who">Who shared your table?</h2>
+          <p data-i18n="pleats.write">Choose the day you visited. One of the 24 folds turns red to mark its season. Names stay on your device.</p>
+          <form autocomplete="off">
+            <label><span data-i18n="pleats.day">Visit date</span><input id="visit-day" type="date" required min="2026-01-01" max="2027-12-31" /></label>
+            <label><span data-i18n="pleats.people">Names (optional)</span><input id="visit-names" type="text" maxlength="24" /></label>
+            <button type="submit"><span data-i18n="pleats.save">Save card</span><span aria-hidden="true">↓</span></button>
+          </form>
+        </div>
+        <div class="pleats-souvenir">
+          <canvas width="1440" height="1440" role="img" aria-label="Keepsake card" aria-describedby="season-label"></canvas>
+          <output id="season-label" for="visit-day" aria-live="polite"></output>
+        </div>
+      </section>
+
+      <a class="gift-companion">
+        <img loading="lazy" width="1536" height="1024" alt="" />
+        <div><span class="pleats-label" data-i18n="pleats.other">Also in this collection</span><h2></h2></div>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </template>
+
   <footer class="footer clearafter">
     <div class="col-4 fcol">
       <div class="big" data-plaque="plaque-foot">都一处</div>
@@ -77,8 +163,11 @@
   <script type="module">
     import { initSite } from '/src/site/site.js';
     import { initProduct } from '/src/shop/product.js';
+    import { prepareGift } from '/src/shop/pleats.js';
+    const initGift = prepareGift();
     initSite();
-    initProduct();
+    if (initGift) initGift();
+    else initProduct();
   </script>
 </body>
 </html>

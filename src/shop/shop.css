@@ -327,3 +327,21 @@
   .shop-grid { grid-template-columns: repeat(2, 1fr); }  /* miumiu: phones stay 2-up */
   .pdp-related-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* Honour native hidden states for the shop drawers and category controls. */
+.shop-page .cart-drawer[hidden], .shop-page .cart-badge[hidden], .shop-sort[hidden] { display: none; }
+.gtile-keepsake .gtile-price { color: var(--dim); font-weight: 400; }
+.shop-filter .chip { color: var(--dim); }
+.shop-filter .chip--on, .shop-filter .chip:hover { color: var(--ink); }
+@media (max-width: 600px) {
+  .shop-page .shop-hero { padding-block: 36px 28px; }
+  .shop-toolbar { gap: 10px; }
+  .shop-filter { gap: 8px 16px; }
+  .shop-filter .chip { font-size: 13px; }
+}
+
+@media (min-width: 861px) {
+  .shop-grid.is-keepsakes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-keepsakes .gtile-media { aspect-ratio: 1.5; }
+}
+.shop-page .shop-intro { color: var(--dim); }
