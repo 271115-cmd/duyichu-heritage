@@ -54,47 +54,27 @@
       <a href="/shop.html" class="pdp-back" data-i18n="pleats.back">← All</a>
       <section class="pdp-wrap">
         <div class="pdp-gallery">
-          <div class="pleats-gallery" tabindex="0" role="group" aria-labelledby="gift-name">
-            <img width="1536" height="1024" alt="" fetchpriority="high" />
-            <img width="1536" height="1024" alt="" aria-hidden="true" />
+          <div class="pdp-media pleats-gallery">
+            <img class="media-img" width="1536" height="1024" alt="" fetchpriority="high" />
+            <img class="media-img" width="1536" height="1024" alt="" aria-hidden="true" />
             <button type="button" class="pleats-open" data-i18n-aria="pleats.inspect" aria-label="View detail" aria-haspopup="dialog"></button>
-            <div class="pleats-controls">
-              <span id="pleats-count">01 / 02</span>
-              <span class="pleats-name" aria-live="polite"></span>
-              <button type="button" data-step="-1" data-i18n-aria="pleats.prev" aria-label="Previous image">←</button>
-              <button type="button" data-step="1" data-i18n-aria="pleats.next" aria-label="Next image">→</button>
-            </div>
           </div>
         </div>
         <div class="pdp-info">
-          <div class="pleats-edition"><img src="/shop/pleats/flower.svg" width="54" height="54" alt="" /><span data-i18n="pleats.series">Twenty Four Pleats</span></div>
           <h1 class="pdp-name" id="gift-name"></h1>
-          <p class="gift-description"></p>
-          <span class="gift-status" data-i18n="pleats.preview">Design preview only</span>
-          <div class="pleats-switch">
-            <button type="button" aria-pressed="true"></button>
-            <button type="button" aria-pressed="false"></button>
+          <div class="pdp-price" data-i18n="pleats.preview">Preview</div>
+          <div class="pdp-hr"></div>
+          <div class="pdp-group">
+            <div class="pdp-variants pleats-switch">
+              <button type="button" class="vbtn vbtn--on" aria-pressed="true"><img alt="" /></button>
+              <button type="button" class="vbtn" aria-pressed="false"><img alt="" /></button>
+            </div>
           </div>
-          <a href="#keepsake" class="pdp-add" data-i18n="pleats.card">Make a keepsake card</a>
+          <button type="button" class="pdp-add" data-make-card aria-haspopup="dialog" data-i18n="pleats.card">Make a keepsake card</button>
           <div class="pdp-links">
             <details class="pdp-acc"><summary data-i18n="pleats.detail">Product details</summary><div class="pdp-acc-body"><p class="gift-detail"></p></div></details>
-            <details class="pdp-acc"><summary data-i18n="pleats.inside">Inside the box</summary><div class="pdp-acc-body"><p class="gift-contents"></p><p data-i18n="pleats.insert">A card for your visit.</p></div></details>
-            <a href="#folds" class="pdp-link" data-i18n="pleats.craft">Where the folds begin</a>
+            <a href="/process.html" class="pdp-link" data-i18n="nav.process">The Process</a>
           </div>
-        </div>
-      </section>
-      <section class="pleats-craft" id="folds">
-        <div class="pleats-story reveal">
-          <h2 data-i18n="pleats.craft">Where the folds begin</h2>
-          <div>
-            <p data-i18n="pleats.story">In the Qianmen kitchen, a wooden roller thins the rim of the wrapper. As the cook gathers it around the filling, the edge opens like a flower. Look down at either gift and you’ll see that same rim.</p>
-            <a class="pleats-link" href="/process.html"><span data-i18n="pleats.process">Follow all eight steps</span> <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div class="pleats-steps">
-          <img src="/images/proc-s2.webp" alt="" loading="lazy" />
-          <img src="/images/proc-s3.webp" alt="" loading="lazy" />
-          <img src="/images/proc-s8.webp" alt="" loading="lazy" />
         </div>
       </section>
 
@@ -110,28 +90,34 @@
         </div>
       </dialog>
 
-      <section id="keepsake" class="pleats-keepsake" aria-labelledby="pleats-question">
-        <div class="pleats-write">
-          <span class="pleats-label">北京 · 2026 / 2027</span>
-          <h2 id="pleats-question" data-i18n="pleats.who">Who shared your table?</h2>
-          <p data-i18n="pleats.write">Choose the day you visited. One of the 24 folds turns red to mark its season. Names stay on your device.</p>
-          <form autocomplete="off">
-            <label><span data-i18n="pleats.day">Visit date</span><input id="visit-day" type="date" required min="2026-01-01" max="2027-12-31" /></label>
-            <label><span data-i18n="pleats.people">Names (optional)</span><input id="visit-names" type="text" maxlength="24" /></label>
-            <button type="submit"><span data-i18n="pleats.save">Save card</span><span aria-hidden="true">↓</span></button>
-          </form>
-        </div>
-        <div class="pleats-souvenir">
-          <canvas width="1440" height="1440" role="img" aria-label="Keepsake card" aria-describedby="season-label"></canvas>
-          <output id="season-label" for="visit-day" aria-live="polite"></output>
+      <dialog class="gift-card-dialog" aria-labelledby="pleats-question" data-lenis-prevent data-pagefind-ignore>
+        <button type="button" class="gift-close" data-i18n-aria="aria.close" aria-label="Close">×</button>
+        <section id="keepsake" class="pleats-keepsake" aria-labelledby="pleats-question">
+          <div class="pleats-write">
+            <h2 id="pleats-question" data-i18n="pleats.who">Who shared your table?</h2>
+            <form autocomplete="off">
+              <label><span data-i18n="pleats.day">Visit date</span><input id="visit-day" type="date" required min="2026-01-01" max="2027-12-31" /></label>
+              <label><span data-i18n="pleats.people">Names (optional)</span><input id="visit-names" type="text" maxlength="24" /></label>
+              <button type="submit"><span data-i18n="pleats.save">Save card</span><span aria-hidden="true">↓</span></button>
+            </form>
+          </div>
+          <div class="pleats-souvenir">
+            <canvas width="1440" height="1440" role="img" aria-label="Keepsake card" aria-describedby="season-label"></canvas>
+            <output id="season-label" for="visit-day" aria-live="polite"></output>
+          </div>
+        </section>
+      </dialog>
+
+      <section class="pdp-related">
+        <h2 class="pdp-related-h" data-i18n="pleats.series">Twenty Four Pleats</h2>
+        <div class="pdp-related-row">
+          <a class="rtile gift-companion">
+            <div class="rtile-media"><img class="media-img" loading="lazy" width="1536" height="1024" alt="" /></div>
+            <div class="rtile-name"></div>
+            <div class="rtile-price" data-i18n="pleats.preview">Preview</div>
+          </a>
         </div>
       </section>
-
-      <a class="gift-companion">
-        <img loading="lazy" width="1536" height="1024" alt="" />
-        <div><span class="pleats-label" data-i18n="pleats.other">Also in this collection</span><h2></h2></div>
-        <span aria-hidden="true">→</span>
-      </a>
     </div>
   </template>
 

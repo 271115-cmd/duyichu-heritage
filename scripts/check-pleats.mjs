@@ -37,6 +37,13 @@ for (const locale of CODES) {
   assert(page.querySelector('#gift-template #keepsake'));
   assert(page.querySelector('#pleats a[href="/' + prefix + 'process.html"]'));
   assert.equal(page.querySelectorAll('#pleats .pleats-gallery img').length, 2);
+  const info = page.querySelector('#pleats .pdp-info');
+  assert.deepEqual(info.children.map(el => el.getAttribute("class").split(" ")[0]),
+    ['pdp-name', 'pdp-price', 'pdp-hr', 'pdp-group', 'pdp-add', 'pdp-links']);
+  assert.equal(info.querySelectorAll('.pdp-variants .vbtn img').length, 2);
+  assert(info.querySelector('details:not([open]) .gift-detail'));
+  assert(page.querySelector('#pleats dialog #keepsake'));
+  assert(page.querySelector('#pleats .pdp-related-row .rtile'));
   for (const el of shop.querySelectorAll('.shop-hero [data-i18n]')) {
     const key = el.getAttribute('data-i18n');
     assert.equal(el.textContent, pleatsCopy[key][locale], locale + ' ' + key);

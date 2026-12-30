@@ -8,26 +8,22 @@ import { pleatsCopy } from './pleats-copy.js';
 import { terms, english, term } from './solar-terms.js';
 
 // Register before the shared site translates the markup. Only Gifts loads this copy.
-Object.assign(T, pleatsCopy, { 'pleats.back': UI['pdp.back'] });
+Object.assign(T, pleatsCopy, { 'pleats.back': UI['pdp.back'], 'pleats.detail': UI['pdp.details'] });
 
 function setupGallery(root) {
   const gallery = root.querySelector('.pleats-gallery');
   const images = [...gallery.querySelectorAll('img')];
   const choices = [...root.querySelectorAll('.pleats-switch button')];
-  const label = root.querySelector('.pleats-name');
   let current = 0;
   function select(index) {
     current = (index + images.length) % images.length;
     images.forEach((image, i) => {
       image.setAttribute('aria-hidden', String(i !== current));
+      choices[i].classList.toggle('vbtn--on', i === current);
       choices[i].setAttribute('aria-pressed', String(i === current));
     });
-    label.dataset.i18n = choices[current].dataset.i18n;
-    label.textContent = choices[current].textContent;
     gallery.classList.toggle('show-box', current === 1);
-    root.querySelector('#pleats-count').textContent = '0' + (current + 1) + ' / 02';
   }
-  root.addEventListener('showbox', () => select(1));
   choices.forEach((button, i) => button.addEventListener('click', () => {
     select(i);
     // On small screens the image may have scrolled away from the product choices.
@@ -36,9 +32,6 @@ function setupGallery(root) {
       gallery.scrollIntoView({ block: 'start' });
     }
   }));
-  gallery.querySelectorAll('[data-step]').forEach(button => {
-    button.addEventListener('click', () => select(current + Number(button.dataset.step)));
-  });
   gallery.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
@@ -59,7 +52,7 @@ function setupGallery(root) {
 
 // Alternate between a keepsake and its box. Native dialog handles focus and Escape.
 function setupDetails(root) {
-  const dialog = root.querySelector('dialog');
+  const dialog = root.querySelector('.pleats-detail');
   const pane = dialog.querySelector('.pleats-magnify');
   const zoom = pane.querySelector('button');
   const picture = zoom.querySelector('img');
@@ -102,7 +95,10 @@ function setupDetails(root) {
 }
 
 function setupCard(root) {
-  const form = root.querySelector('form');
+  const dialog = root.querySelector('.gift-card-dialog');
+  root.querySelector('[data-make-card]').onclick = () => dialog.showModal();
+  dialog.querySelector('.gift-close').onclick = () => dialog.close();
+  const form = dialog.querySelector('form');
   const date = form.querySelector('#visit-day');
   const names = form.querySelector('#visit-names');
   const canvas = root.querySelector('canvas');
@@ -208,42 +204,35 @@ export function prepareGift() {
   }
   find('.pdp-back').href = backToShop();
   label(find('#gift-name'), gift.item);
-  label(find('.gift-description'), gift.item + 'Line');
   label(find('.gift-detail'), gift.description);
-  label(find('.pleats-name'), gift.item);
   const buttons = root.querySelectorAll('.pleats-switch button');
   const images = root.querySelectorAll('.pleats-gallery img');
   [gift.item, gift.colour].forEach((key, index) => {
-    label(buttons[index], key);
     const img = images[index];
     img.dataset.i18nAlt = 'pleats.' + key;
     img.alt = pleatsCopy[img.dataset.i18nAlt].en;
     img.src = '/shop/pleats/' + (index ? gift.box : gift.image) + '.webp';
+    const thumb = buttons[index].querySelector('img');
+    thumb.dataset.i18nAlt = img.dataset.i18nAlt;
+    thumb.alt = img.alt;
+    thumb.src = img.src;
   });
   const companion = find('.gift-companion');
   const params = new URLSearchParams(new URL(backToShop(), location.origin).search);
   params.set('slug', other.slug);
   companion.href = shopRoute('product.html?' + params);
   companion.querySelector('img').src = '/shop/' + other.img + '.webp';
-  label(companion.querySelector('h2'), other.item);
-  find('.pdp-acc:last-of-type').addEventListener('toggle', event => {
-    if (event.target.open) root.dispatchEvent(new Event('showbox'));
-  });
+  label(companion.querySelector('.rtile-name'), other.item);
   document.getElementById('pdp').append(root);
   return () => {
     mountSaved();
     setupGallery(root);
     setupDetails(root);
     setupCard(root);
-    const header = document.querySelector('.header');
-    const resize = () => root.style.setProperty('--shop-head', header.offsetHeight + 'px');
     const refresh = () => {
       document.title = t(gift.name) + ' · ' + t(pleatsCopy['pleats.series']) + ' · 都一处';
-      find('.gift-contents').textContent = t(pleatsCopy['pleats.' + gift.colour]) + ' · ' + t(gift.name);
     };
-    resize();
     refresh();
-    new ResizeObserver(resize).observe(header);
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   };
 }
