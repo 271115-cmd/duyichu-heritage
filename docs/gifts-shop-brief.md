@@ -123,3 +123,11 @@ seo.ai; vervaunt luxury PDP. Cart: ecommerceguide mini-cart; vervaunt cart drawe
 Checkout: baymard; centra (5 pillars + best fashion checkouts); BoF frictionless; designstudiouiux.
 Payments: stripe (global launch CN methods + Alipay guide); pay.weixin.qq.com Native docs; adyen
 WeChat desktop QR; silkpay; alphapay; sesamedisk; wiredcraft cross-border.
+
+## Twenty Four Pleats · local integration
+
+The existing Gifts tile opens shop.html. The two keepsakes are proposals. They have no price, inventory, wishlist entry or purchase path. The original food catalogue remains at shop.html#table and the product pages return there. The Menu and Process pages keep their own routes.
+
+The kitchen sequence borrows the three close views from Process. The gallery uses the same generous image area and quiet controls as the existing shop. Songti carries the Chinese collection name, Work Sans the controls, with the site orange for actions. Ivory is the box stock. Lacquer red marks the writing surface and active fold. The drawer artwork is represented by concept images. Use approved photographs before claiming a physical fold count.
+
+Select a product, tap the image for detail, tap again to magnify, or use the arrows to compare the item and box. Escape closes the viewer. Swipe and keyboard controls move between products. The printed and digital card begin with 立春 at the top. Names are drawn locally without storage. Dates cover Beijing civil days in 2026 and 2027. Extend the source tables and input limits before using another year. Run node scripts/check-pleats.mjs after npm run build.

@@ -19,6 +19,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { T, CODES, FOUNDED } from '../src/i18n.js';
+import { pleatsCopy } from '../src/shop/pleats-copy.js';
+Object.assign(T, pleatsCopy);
 
 const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').replace(/\/$/, '');
 const YEAR = new Date().getFullYear();

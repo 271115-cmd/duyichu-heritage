@@ -31,11 +31,11 @@ export function initProduct() {
 
     if (!p) {
       root.append(txt('p', 'pdp-missing', tr('pdp.missing')));
-      root.append(link('/shop.html', 'link-hot', tr('pdp.back')));
+      root.append(link('/shop.html#table', 'link-hot', tr('pdp.back')));
       return;
     }
     document.title = `都一处 · ${t(p.name)}`;
-    root.append(link('/shop.html', 'pdp-back', tr('pdp.back')));
+    root.append(link('/shop.html#table', 'pdp-back', tr('pdp.back')));
 
     const wrap = el('div', 'pdp-wrap');
 

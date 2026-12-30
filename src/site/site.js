@@ -36,7 +36,7 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     if (!_orig.has(el)) _orig.set(el, el.innerHTML);
     const row = T[el.dataset.i18n];
-    const val = lang === 'en' ? null : (row && row[lang] != null ? row[lang] : null);
+    const val = lang === 'en' && !el.closest('#pleats') ? null : row?.[lang];
     el.innerHTML = val != null ? fillTokens(val) : _orig.get(el);
   });
   const attr = (sel, dsKey, name) => document.querySelectorAll(sel).forEach((el) => {
@@ -523,7 +523,7 @@ const SEARCH_INDEX = [
   { cat:'page', l:'Heritage',        lz:'传承',       s:'The story, since 1738',      sz:'始于 1738 的故事',    h:'/heritage.html', kw:'heritage history story 1738 qianlong chuancheng lishi 传承 历史 故事 老字号 御赐' },
   { cat:'page', l:'The Process',     lz:'工序',       s:'手工 · how it is made',       sz:'手工制作的工序',      h:'/process.html', kw:'process craft handmade making shougong gongxu 工序 手工 制作 24 folds 二十四褶 走槌' },
   { cat:'page', l:'The Shaomai',     lz:'烧麦',       s:'Turn one in 3D',             sz:'3D 立体查看',         h:'/shaomai.html', kw:'shaomai shao mai 3d model 烧麦 烧卖 石榴嘴 荷叶边' },
-  { cat:'page', l:'Gifts',           lz:'礼物',       s:'The shop',                   sz:'礼品商店',            h:'/shop.html',    kw:'gifts shop store buy products liwu shangdian 礼物 礼品 商店 购买 礼盒 gift' },
+  { cat:'page', l:'Gifts',           lz:'礼物',       s:'Twenty Four Pleats',         sz:'二十四褶',            h:'/shop.html',    kw:'gifts shop store buy products liwu shangdian 礼物 礼品 商店 购买 礼盒 gift shaomai felt bag charm squishy twenty four pleats keepsake 二十四褶 毛毡 挂件 捏捏 节气卡' },
   { cat:'page', l:'Archive',         lz:'档案',       s:'档案 · the vault',            sz:'典藏档案',            h:'/archives.html', kw:'archive vault records dangan 档案 典藏 史料' },
   { cat:'page', l:'FAQ',             lz:'常见问题',   s:'Common questions',           sz:'常见问题解答',        h:'/faq.html',     kw:'faq questions help support wenti bangzhu 常见问题 帮助 疑问' },
   { cat:'page', l:'Tour',            lz:'导览',       s:'Step inside in 3D',          sz:'3D 场景导览',         h:'/tour.html',    kw:'tour 3d scene daolan 导览 参观 场景' },
@@ -623,7 +623,7 @@ const _sThumbMap = {
   '/menu': '/images/dish-crab.png', '/shaomai': '/images/dish-three.png',
   '/heritage': '/images/mosaic-craft.webp', '/process': '/images/mosaic-folding.png',
   '/visit': '/images/house-qianmen.webp', '/reserve': '/images/house-qianmen.webp',
-  '/shop': '/shop/shaomai-crab.webp', '/archives': '/images/mosaic-steamer.webp',
+  '/shop': '/shop/pleats/felt.webp', '/archives': '/images/mosaic-steamer.webp',
   '/tour': '/heritage/pixel/band_dining_full.png',
 };
 function _sCleanUrl(u) { if (!u) return '/'; if (u[0] !== '/' && !/^https?:/.test(u)) u = '/' + u; return u; }
@@ -1670,7 +1670,11 @@ function setupMotion() {
       a.addEventListener('click', (e) => {
         const id = a.getAttribute('href');
         const target = id.length > 1 && document.querySelector(id);
-        if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+        if (target) {
+          e.preventDefault();
+          const margin = parseFloat(getComputedStyle(target).getPropertyValue('--anchor-offset'));
+          lenis.scrollTo(target, { offset: -(margin || 70) });
+        }
       });
     });
   }
