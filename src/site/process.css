@@ -199,3 +199,7 @@ body.js-conv .pr-conveyor{ overflow:hidden; }                 /* GSAP owns the m
 .pr-mark-en { line-height: 1.25; }
 .pr-master-role { font-size: 15px; }
 .pr-coda-row a { line-height: 1.25; }
+.pr-coda-title, .pr-intro-t, .pr-eyebrow, .pr-mark-en { overflow-wrap: anywhere; }
+@media (max-width: 370px) {
+  html:lang(de) .pr-coda-title { font-size: 9vw; }
+}
