@@ -1,0 +1,104 @@
+name: Duyichu production
+on:
+  push:
+    branches: [production, release-check]
+permissions:
+  contents: read
+concurrency:
+  group: duyichu-release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  SITE_URL: https://duyichu-v3.pages.dev
+  WRANGLER_SEND_METRICS: 'false'
+jobs:
+  build:
+    if: github.repository == '271115-cmd/duyichu-heritage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build production site and validate all routes
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
+          find dist -name '*.glb' ! -name duyichu-detail.glb ! -name duyichu-pbr.glb ! -name plaque-smooth.glb -delete
+          python3 .github/check-site.py
+          for handler in functions/api/*/*.js; do node --check "$handler"; done
+          test -s functions/api/auth/me.js
+          test ! -e dist/preview-revision.txt
+          printf '%s\n' "$GITHUB_SHA" > dist/release-revision.txt
+          test -z "$(find dist functions src/server -type l -print -quit)"
+          tar -czf "$RUNNER_TEMP/release.tgz" dist functions src/server wrangler.jsonc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: production-bundle
+          path: ${{ runner.temp }}/release.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.ref == 'refs/heads/production' && 'cloudflare-production' || 'release-check' }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare pinned deployment tool
+        run: npm install --prefix "$RUNNER_TEMP/uploader" --ignore-scripts --no-audit --no-fund wrangler@4.123.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: production-bundle
+      - name: Check project, D1 binding and bundle Pages Functions without credentials
+        run: |
+          set -euo pipefail
+          tar -xzf release.tgz
+          test "$(cat dist/release-revision.txt)" = "$GITHUB_SHA"
+          sed '/^[[:space:]]*\/\//d' wrangler.jsonc | jq -e '
+            .name == "duyichu-v3" and .pages_build_output_dir == "./dist" and
+            any(.d1_databases[]; .binding == "DB" and .database_name == "duyichu-db" and .database_id == "b81aef7e-dc39-4ed9-906b-8e8f417319a5")
+          ' >/dev/null
+          "$RUNNER_TEMP/uploader/node_modules/.bin/wrangler" pages functions build functions --outdir "$RUNNER_TEMP/compiled"
+      - name: Publish to the existing production project
+        if: github.ref == 'refs/heads/production'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[[:xdigit:]]{32}$ || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo '::error::Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in cloudflare-production.'
+            exit 1
+          fi
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/duyichu-v3"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" |
+            jq -e '.success and .result.name == "duyichu-v3" and .result.subdomain == "duyichu-v3.pages.dev" and .result.production_branch == "main"' >/dev/null
+          "$RUNNER_TEMP/uploader/node_modules/.bin/wrangler" pages deploy dist --project-name=duyichu-v3 --branch=main --commit-hash="$GITHUB_SHA" --commit-dirty=true
+      - name: Verify live revision, website and public account endpoint
+        if: github.ref == 'refs/heads/production'
+        run: |
+          set -euo pipefail
+          for i in {1..24}; do
+            q="rev=$GITHUB_SHA&try=$i"
+            if curl -fsSL --max-time 10 "$SITE_URL/release-revision.txt?$q" -o revision &&
+               [[ "$(cat revision)" == "$GITHUB_SHA" ]] &&
+               curl -fsSL --max-time 10 "$SITE_URL/?$q" -o home.html &&
+               grep -qi '<title>' home.html &&
+               curl -fsSL --max-time 10 "$SITE_URL/api/auth/me?$q" | jq -e 'has("user") and .user == null' >/dev/null; then
+              echo "Verified [$GITHUB_SHA]($SITE_URL) on production." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '::error::Cloudflare accepted the upload but the live checks did not pass.'
+          exit 1
