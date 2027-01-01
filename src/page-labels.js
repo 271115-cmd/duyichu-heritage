@@ -127,6 +127,9 @@ const copy = {
 };
 
 export function applyPageLabels(T) {
+  // Preserve the original home panel independently of the request form.
+  T['home.bookingTitle'] = T['v.book.title'];
+  T['home.bookingResponse'] = T['v.book.response'];
   Object.assign(T, copy);
   T['nav.findus'] = T['cs.store'] = T['mm.houses'] = T['nav.contact'];
   T['sm.title'] = T['nav.shaomai'];
