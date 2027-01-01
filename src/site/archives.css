@@ -147,3 +147,8 @@
   .js .arc-stagger.is-in>*:nth-child(3){ transition-delay:.16s; }
   .js .arc-stagger.is-in>*:nth-child(4){ transition-delay:.24s; }
 }
+
+.arc-spread .sp-12 { grid-column: 1 / -1; }
+.arc-stratum { padding-block: clamp(28px, 5vh, 70px); border: 0; }
+.arc-hero h1 .en, .arc-era__year, .arc-plate__kind { letter-spacing: .03em; font-size: 15px; }
+.arc-era__note { line-height: 1.65; font-size: 16px; }

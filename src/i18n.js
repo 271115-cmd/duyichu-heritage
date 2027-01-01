@@ -2278,3 +2278,7 @@ const _fillDrafts = {
  }
 };
 for (const _k in _fillDrafts) { T[_k] = Object.assign({}, T[_k], _fillDrafts[_k]); }
+
+// Page labels are shared by the runtime language menu and the static build.
+import { applyPageLabels } from './page-labels.js';
+applyPageLabels(T);

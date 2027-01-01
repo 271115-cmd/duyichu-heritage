@@ -23,20 +23,20 @@
   --bg: #fff;
   --fg: #000;
   --dim: rgba(0,0,0,.62);
-  --faint: rgba(0,0,0,.38);
+  --faint: rgba(0,0,0,.66);
   --hair: rgba(0,0,0,.14);
 
   /* inverted ground (hero, heritage, footer) */
   --bg-inv: #000;
   --fg-inv: #fff;
   --dim-inv: rgba(255,255,255,.66);
-  --faint-inv: rgba(255,255,255,.38);
+  --faint-inv: rgba(255,255,255,.74);
   --hair-inv: rgba(255,255,255,.18);
 
   /* ---- the grid: 12 columns of the viewport, 20px total gutter --------- */
   --gutter: 20px;
   --sbw: 0px;                                   /* real scrollbar width, set by JS setSBW() */
-  --hot-ink: #c8430c;                           /* darker accent for small text on white (AA) */
+  --hot-ink: #a33812;                           /* darker accent for small text on white (AA) */
   --col: calc((100vw - var(--gutter) - var(--sbw)) / 12);
 
   /* ---- type: viewport-scaled, poster-like — but CLAMPED so it stays in
@@ -501,9 +501,9 @@ html { scroll-padding-top: 124px; }
 /* the menu sits in a narrow centred column, in a bordered white panel */
 .menu-col { max-width: 44vw; margin: 0 auto; }
 @media screen and (max-width: 960px) { .menu-col { max-width: none; } }
-.menu-wrapper { border-top: 3px solid var(--black); }
+.menu-wrapper { border-top: 0; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 1.6vh 0; border-bottom: 3px solid var(--black); }
+  padding: 1.6vh 0; border-bottom: 1px solid var(--hair); }
 .menu-row .name { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase;
   line-height: .9em; color: var(--black); }
 .menu-row .name .han { font-family: var(--song); font-size: .7em; color: var(--hot);
@@ -1708,8 +1708,7 @@ body:not(.subpage):not(.shop-page).cs-open .header .hd-cart { color: #17130c; }
    and the closing milestone timeline. Builds on the .hz-band system
    above; nothing here changes the five original bands' look.
    ============================================================ */
-.hz-act { min-height: 60vh; display: flex; align-items: center; justify-content: center;
-  background: var(--bg-inv); text-align: center; padding: 12vh 24px; }
+.hz-act { display: flex; justify-content: center; background: var(--bg-inv); text-align: center; padding: clamp(32px,6vh,72px) 24px; }
 .hz-act-inner { max-width: 42ch; }
 .hz-act-num { font-family: var(--song); font-weight: 600; font-size: clamp(52px, 8.5vw, 108px);
   line-height: 1; color: var(--hot); display: block; }
@@ -1835,3 +1834,73 @@ body.film-immersive .film-progress { opacity: 0 !important; visibility: hidden; 
   .film-home #home { min-height: 100svh; overflow: clip; }
   .film-home #intro { aspect-ratio: 16 / 9; }
 }
+
+/* Readable supporting text and predictable line breaks at small widths. */
+.section-title, .statement, .blockbtn, .menu-row .name, .house-card__name {
+  overflow-wrap: anywhere; text-wrap: balance; line-height: 1.08;
+}
+.section-title { font-size: clamp(30px, 4.5vw, 76px); letter-spacing: -.02em; text-transform: none; }
+.house-card__name .en, .house-card__metro, .house-card__dir, .rfield label,
+.hz-act-en, .sm-fill-en, .subnote, .eyebrow { font-size: 14px; line-height: 1.5; letter-spacing: .025em; text-transform: none; }
+.house-card__name .en, .house-card__metro { color: #49433d; }
+.hz-act-en { color: #f4ebdc; font-size: clamp(17px, 1.6vw, 24px); }
+.hz-act-inner { max-width: 42rem; }
+.hz-body { line-height: 1.6; }
+.serving summary { border-color: var(--hair); }
+.serving summary .name { text-transform: none; line-height: 1.18; }
+.serving .tag { font-size: 12px; letter-spacing: .02em; padding: 4px 7px; text-transform: none; }
+.serving .name .han, .house-card__dir, .subpage:not(.subpage-dark) .eyebrow { color: var(--hot-ink); }
+html:lang(zh) .serving .name .han, html:lang(zh) .house-card__name .en { display: none; }
+.rfield input, .rfield textarea, .rfield select { font-size: 16px; line-height: 1.4; }
+.rfield input::placeholder, .rfield textarea::placeholder { color: #666; opacity: 1; }
+.panel .blockbtn { font-size: clamp(16px, 2vw, 25px); padding: .7em; text-transform: none; }
+.panel .blockbtn:not(.blockbtn--plain) { background: #992f10; border-color: #992f10; color: white; }
+.panel .blockbtn:not(.blockbtn--plain):hover { background: #742309; }
+.panel .blockbtn--plain { font-size: 16px; border: none; margin: 0; color: #292421; }
+.panel .blockbtn--plain:hover { background: #f7ede6; }
+.home-tile__label { font-size: clamp(16px, 1.55vw, 23px); line-height: 1.25; letter-spacing: .02em; text-transform: none; text-shadow: 0 1px 5px #000; }
+.home-tile::after { background: linear-gradient(transparent 47%,rgba(0,0,0,.83)); }
+@media(max-width:600px){
+  .serving summary .tags { gap: 4px; }
+  .serving summary .name { font-size: 19px; }
+  .home-tile__label { padding-inline: 4px; overflow-wrap: anywhere; }
+  .film-scene .section-title { font-size: clamp(25px,7vw,36px); }
+}
+
+/* The reservation panel is white, even when the section has a black background. */
+#reserve .panel .section-title { color: #191613; }
+#reserve .panel .subnote, #reserve .panel .rc-body { color: #4a453f; }
+#reserve .panel .eyebrow, .panel .price-line, .allergen-note b { color: var(--hot-ink); }
+#reserve .rfield label, .allergen-note b { font: 600 14px/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+#reserve .rfield :is(input,textarea,select) { border: 1px solid #827b76; }
+#reserve .rform[hidden], #reserve .reserve-confirm[hidden] { display: none; }
+#menu .panel, #reserve .panel { border: 0; }
+#menu .allergen-note { background: #f8f4ee; border: none; font-size: 15px; }
+#menu .price-line { font-size: 18px; line-height: 1.35; text-transform: none; }
+.houses-hint { color: #e1dcd7; font-size: 14px; letter-spacing: .02em; text-transform: none; }
+.houses-hint::before, .houses-hint::after { display: none; }
+@media(min-width: 961px){ #reserve .menu-col { max-width: min(75vw, 780px); } }
+/* If the viewer cannot animate, the four labels must stay clear of its title. */
+:is(.sm-static,.no-webgl) .sm-stage-sticky { position: relative; height: auto; padding: 130px 22px 50px; }
+:is(.sm-static,.no-webgl) .sm-scroll { height: auto !important; }
+:is(.sm-static,.no-webgl) .sm-hero, :is(.sm-static,.no-webgl) .sm-hero > * { position: static; }
+:is(.sm-static,.no-webgl) :is(.sm-cue,.sm-track,.sm-fx-idx) { display: none; }
+:is(.sm-static,.no-webgl) .sm-hero::before { display: none; }
+:is(.sm-static,.no-webgl) .sm-labels {
+  position: static; transform: none; display: grid; width: min(100%, 740px);
+  margin: 36px auto 0; gap: 30px; grid-template-columns: repeat(auto-fit,minmax(min(270px,100%),1fr));
+}
+:is(.sm-static,.no-webgl) .sm-label { position: static; margin: 0; width: auto; opacity: 1; transform: none; }
+:is(.sm-static,.no-webgl) .sm-fx-en { font: 16px/1.5 var(--sans); color: #f8ecdf; }
+:is(.sm-static,.no-webgl) .sm-fx-cn { font-size: 25px; }
+:is(.sm-static,.no-webgl) .sm-viewer { position: relative; height: clamp(185px,30vh,340px); margin: auto auto 32px; }
+.no-webgl .sm-viewer { background: url('/images/mosaic-steamer.webp') center / cover; max-width: 560px; }
+.no-webgl #sm-fallback { display: none; }
+
+.house-card__photo.ph-sm .mark { color: #ecdfca; }
+.taxi-card { background: #94320f; border: none; }
+.taxi-card .lbl, .taxi-copy { font-size: 14px; line-height: 1.45; text-transform: none; letter-spacing: .02em; }
+.taxi-card .ad { font-size: clamp(18px,1.5vw,28px); }
+.taxi-card .nm { font-size: clamp(23px,2.4vw,42px); }
+.taxi-copy { border-color: #f0bca5; }
+.taxi-copy:hover { background: #672106; border-color: white; }

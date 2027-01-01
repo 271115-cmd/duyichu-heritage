@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>都一处 · The Shaomai — twenty-four folds, by hand</title>
+  <title>Shaomai | Duyichu</title>
   <meta name="description" content="都一处 Duyichu's shaomai, in three dimensions — turn the hand-folded dumpling in your hand and read the craft: twenty-four pleats, the open pomegranate mouth, a lace-thin rim. A National Intangible Cultural Heritage since 1738." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -29,8 +29,8 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="/menu.html" data-i18n="nav.menu">Menu</a>
         <a href="/heritage.html" aria-current="page" data-i18n="nav.heritage">Heritage</a>
-        <a href="/tour.html" data-i18n="nav.tour">Tour</a>
-        <a href="/visit.html" data-i18n="nav.contact">Visit</a>
+        <a href="/tour.html" data-i18n="nav.tour">3D tour</a>
+        <a href="/visit.html" data-i18n="nav.contact">Locations</a>
         <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
       </nav>
     </div>
@@ -57,7 +57,7 @@
           <canvas id="sm-canvas" aria-label="A three-dimensional model of a 都一处 hand-folded shaomai — drag to turn it."></canvas>
           <!-- shown ONLY where WebGL is unavailable: a quiet branded note, no imagery -->
           <div id="sm-fallback" hidden>
-            <p class="sm-fallback-note"><span class="sm-fallback-cn">烧麦</span><span data-i18n="sm.title">The Shaomai</span></p>
+            <p class="sm-fallback-note"><span class="sm-fallback-cn">烧麦</span><span data-i18n="sm.title">Shaomai</span></p>
           </div>
         </div>
 
@@ -66,7 +66,7 @@
           <p class="sm-eyebrow" data-i18n="sm.eyebrow">National Intangible Cultural Heritage</p>
           <h1 class="sm-mark">
             <span class="sm-mark-cn">烧麦</span>
-            <span class="sm-mark-en" data-i18n="sm.title">The Shaomai</span>
+            <span class="sm-mark-en" data-i18n="sm.title">Shaomai</span>
           </h1>
           <div class="sm-cue" id="sm-hint"><span class="sm-cue-rail" aria-hidden="true"><i></i></span></div>
         </div>
@@ -106,7 +106,7 @@
         <!-- 1 · the craft, restated -->
         <header class="sm-close-head reveal">
           <p class="sm-eyebrow" data-i18n="home.craft.eyebrow">The craft</p>
-          <h2 class="sm-close-title" data-i18n="sm.read.title">Read the shape</h2>
+          <h2 class="sm-close-title" data-i18n="sm.read.title">The wrapper and filling</h2>
           <p class="sm-close-lede" data-i18n="home.craft.lede">Each wrapper is pressed translucent with a rolling hammer, then gathered into twenty-four folds — one for every solar term of the year — that bloom open like a flower. Unchanged since the imperial era.</p>
         </header>
 
@@ -115,22 +115,22 @@
           <li class="sm-fact">
             <span class="sm-fact-n">1738</span>
             <span class="sm-fact-cn">乾隆三年 · 创号</span>
-            <span class="sm-fact-l">Founded in the Qing dynasty</span>
+            <span class="sm-fact-l" data-i18n="sm.f1">Duyichu opens in Beijing</span>
           </li>
           <li class="sm-fact">
             <span class="sm-fact-n sm-fact-n--hot">1752</span>
             <span class="sm-fact-cn">乾隆御赐匾额</span>
-            <span class="sm-fact-l">The name 都一处, bestowed by the Qianlong Emperor</span>
+            <span class="sm-fact-l" data-i18n="sm.f2">The story of the imperial plaque</span>
           </li>
           <li class="sm-fact">
             <span class="sm-fact-n sm-fact-n--cn">非遗</span>
             <span class="sm-fact-cn">国家级非物质文化遗产</span>
-            <span class="sm-fact-l">National Intangible Cultural Heritage</span>
+            <span class="sm-fact-l" data-i18n="sm.eyebrow">National Intangible Cultural Heritage</span>
           </li>
           <li class="sm-fact">
             <span class="sm-fact-n sm-fact-n--hot">24</span>
             <span class="sm-fact-cn">二十四褶 · 一褶一节气</span>
-            <span class="sm-fact-l">Folds by hand — one per solar term</span>
+            <span class="sm-fact-l" data-i18n="sm.f4">Pleats on each shaomai</span>
           </li>
         </ul>
 
@@ -138,12 +138,12 @@
         <div class="sm-fillings reveal">
           <p class="sm-fill-kicker" data-i18n="sm.cta.title">Six fillings. Twenty-four folds each.</p>
           <ul class="sm-fill-grid">
-            <li class="sm-fill" style="--fill:#e08a6a"><b class="sm-fill-cn">虾</b><span class="sm-fill-en">Fresh Shrimp</span><i class="sm-fill-zh">鲜虾</i></li>
-            <li class="sm-fill" style="--fill:#e6b45a"><b class="sm-fill-cn">蟹</b><span class="sm-fill-en">Crab Roe</span><i class="sm-fill-zh">蟹黄</i></li>
-            <li class="sm-fill" style="--fill:#d59a52"><b class="sm-fill-cn">三鲜</b><span class="sm-fill-en">Three Delicacies</span><i class="sm-fill-zh">三鲜</i></li>
-            <li class="sm-fill" style="--fill:#8faa6e"><b class="sm-fill-cn">素</b><span class="sm-fill-en">Vegetable</span><i class="sm-fill-zh">素菜</i></li>
-            <li class="sm-fill" style="--fill:#c85e3c"><b class="sm-fill-cn">羊</b><span class="sm-fill-en">Lamb</span><i class="sm-fill-zh">羊肉</i></li>
-            <li class="sm-fill" style="--fill:#e0a086"><b class="sm-fill-cn">猪</b><span class="sm-fill-en">Classic Pork</span><i class="sm-fill-zh">猪肉</i></li>
+            <li class="sm-fill" style="--fill:#e08a6a"><b class="sm-fill-cn">虾</b><span class="sm-fill-en" data-i18n="dish.shrimp">Fresh shrimp</span><i class="sm-fill-zh">鲜虾</i></li>
+            <li class="sm-fill" style="--fill:#e6b45a"><b class="sm-fill-cn">蟹</b><span class="sm-fill-en" data-i18n="dish.crab">Crab roe</span><i class="sm-fill-zh">蟹黄</i></li>
+            <li class="sm-fill" style="--fill:#d59a52"><b class="sm-fill-cn">三鲜</b><span class="sm-fill-en" data-i18n="dish.three">Three delicacies</span><i class="sm-fill-zh">三鲜</i></li>
+            <li class="sm-fill" style="--fill:#8faa6e"><b class="sm-fill-cn">素</b><span class="sm-fill-en" data-i18n="dish.veg">Vegetable</span><i class="sm-fill-zh">素菜</i></li>
+            <li class="sm-fill" style="--fill:#c85e3c"><b class="sm-fill-cn">羊</b><span class="sm-fill-en" data-i18n="dish.lamb">Lamb</span><i class="sm-fill-zh">羊肉</i></li>
+            <li class="sm-fill" style="--fill:#e0a086"><b class="sm-fill-cn">猪</b><span class="sm-fill-en" data-i18n="dish.pork">Classic pork</span><i class="sm-fill-zh">猪肉</i></li>
           </ul>
         </div>
 
@@ -172,13 +172,13 @@
       <div class="fhead" data-i18n="h.visit.col2">Index</div>
       <a href="/menu.html" data-i18n="nav.menu">Menu</a>
       <a href="/heritage.html" data-i18n="nav.heritage">Heritage</a>
-      <a href="/process.html" data-i18n="nav.process">The Process</a>
-      <a href="/tour.html" data-i18n="nav.tour">Tour</a>
-      <a href="/visit.html" data-i18n="nav.contact">Visit Us</a>
+      <a href="/process.html" data-i18n="nav.process">Making shaomai</a>
+      <a href="/tour.html" data-i18n="nav.tour">3D tour</a>
+      <a href="/visit.html" data-i18n="nav.contact">Locations</a>
       <a href="/shop.html" data-i18n="nav.gifts">Gifts</a>
     </div>
     <div class="col-12 legal">
-      <span data-i18n="footer.est">1738 — 2026</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
+      <span data-i18n="footer.est">Since 1738</span> · <span data-i18n="h.visit.copy">Duyichu Shaomai · All rights reserved</span>
     </div>
   </footer>
 

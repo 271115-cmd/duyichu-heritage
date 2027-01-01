@@ -20,7 +20,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { T, CODES, FOUNDED } from '../src/i18n.js';
 import { pleatsCopy } from '../src/shop/pleats-copy.js';
-Object.assign(T, pleatsCopy);
+import { UI } from '../src/shop/shop-i18n.js';
+Object.assign(T, pleatsCopy, { 'plp.eyebrow': UI['plp.eyebrow'], 'sort.by': UI['sort.by'] });
 
 const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').replace(/\/$/, '');
 const YEAR = new Date().getFullYear();
@@ -38,6 +39,7 @@ const PAGES = [
   { file: 'menu.html', seg: 'menu.html', desc: 'meta.menu' },
   { file: 'visit.html', seg: 'visit.html', desc: 'meta.contact' },
   { file: 'tour.html', seg: 'tour.html' },
+  { file: 'scene.html', seg: 'scene.html', noSitemap: true },
   { file: 'shop.html', seg: 'shop.html', desc: 'meta.gifts' },
   // info / legal pages — indexed, per-language, in the sitemap (fixes the language
   // switcher 404s + missing canonical on these). Titles come from each page's
@@ -97,11 +99,19 @@ for (const page of PAGES) {
     htmlEl.setAttribute('lang', htmlLangAttr(lang));
     htmlEl.setAttribute('data-prelang', lang);
 
+    root.querySelectorAll('[data-hide-lang]').forEach(el => {
+      if (el.getAttribute('data-hide-lang').split(',').includes(lang)) el.setAttribute('hidden', '');
+      else el.removeAttribute('hidden');
+    });
     if (lang !== 'en') {
       // visible translatable text
       root.querySelectorAll('[data-i18n]').forEach((el) => {
         const tr = T[el.getAttribute('data-i18n')];
-        if (tr && tr[lang] != null) el.set_content(fillTokens(tr[lang]));
+        if (tr && tr[lang] != null) {
+          const source = el.innerHTML.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          el.setAttribute('data-source-en', source);
+          el.set_content(fillTokens(tr[lang]));
+        }
       });
       // placeholders / aria-labels / alt
       root.querySelectorAll('[data-i18n-ph]').forEach((el) => {

@@ -345,3 +345,11 @@
   .is-keepsakes .gtile-media { aspect-ratio: 1.5; }
 }
 .shop-page .shop-intro { color: var(--dim); }
+
+.shop-intro, .shop-eyebrow, .shop-sort-label, .chip, .shop-sort-sel, .gtile-price { color: #48433f; }
+.shop-eyebrow, .chip, .shop-sort-label, .shop-sort-sel, .gtile-price { font-size: 14px; line-height: 1.45; letter-spacing: .015em; text-transform: none; }
+.shop-intro { font-size: 16px; line-height: 1.55; }
+.chip--on { color: #151210; }
+
+.shop-page .link-hot, .shop-page .pdp-back:hover { color: #9c340e; font-size: 14px; }
+.shop-page .ph-mark { color: #584b3c; }

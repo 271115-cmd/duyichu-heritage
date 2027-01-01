@@ -52,3 +52,5 @@
   .mstr-hero { min-height:80vh; }
 }
 /* .reveal fade-in is handled site-wide by `.js-ready .reveal` + site.js (visible without JS) */
+
+.mstr-role, .mstr-fact-en { font-size: 16px; letter-spacing: .02em; line-height: 1.45; text-transform: none; }

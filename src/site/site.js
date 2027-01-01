@@ -36,13 +36,14 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     if (!_orig.has(el)) _orig.set(el, el.innerHTML);
     const row = T[el.dataset.i18n];
-    const val = lang === 'en' && !el.dataset.i18n.startsWith('pleats.') ? null : row?.[lang];
-    el.innerHTML = val != null ? fillTokens(val) : _orig.get(el);
+    const val = lang === 'en' && !el.dataset.i18n.startsWith('pleats.') ? el.dataset.sourceEn : row?.[lang];
+    const next = fillTokens(val ?? _orig.get(el));
+    if (next !== el.innerHTML) el.innerHTML = next;
   });
   const attr = (sel, dsKey, name) => document.querySelectorAll(sel).forEach((el) => {
     const row = T[el.dataset[dsKey]];
     const val = row && (lang === 'en' ? row.en : (row[lang] != null ? row[lang] : row.en));
-    if (val) el.setAttribute(name, fillTokens(val));
+    if (val != null) el.setAttribute(name, fillTokens(val));
   });
   attr('[data-i18n-aria]', 'i18nAria', 'aria-label');
   attr('[data-i18n-alt]', 'i18nAlt', 'alt');
@@ -51,7 +52,20 @@ function applyLang(lang) {
   document.querySelectorAll('[data-hide-lang]').forEach((el) => {
     el.hidden = el.dataset.hideLang.split(',').map((s) => s.trim()).includes(lang);
   });
+  attr('[data-i18n-ph]', 'i18nPh', 'placeholder');
+  const title = T[document.body.dataset.titleKey]?.[lang];
+  if (title && !document.body.matches('[data-title-key="title.product"]')) document.title = fillTokens(title);
   document.documentElement.lang = lang;
+  document.documentElement.dataset.activeLocale = lang;
+  // Keep direct links in the selected language, including when returning from a localized URL.
+  const locales = LANGS.map(l => l.code);
+  const prefix = new RegExp('^/(' + locales.join('|') + ')(?=/)');
+  document.querySelectorAll('a[href^="/"]').forEach(a => {
+    const path = a.getAttribute('href').replace(prefix, '');
+    if (!/^\/(?:[a-z-]+\.html)?(?:[?#].*)?$/.test(path)) return;
+    const href = path === '/experience-v4.html' ? '/' : path;
+    a.setAttribute('href', lang === 'en' ? href : '/' + lang + href);
+  });
   try { localStorage.setItem('duyichu_lang', lang); } catch (e) { /* private mode */ }
   const label = document.getElementById('lang-label');
   const meta = LANGS.find((l) => l.code === lang);
@@ -119,20 +133,20 @@ const NAV_TREE = [
   { key: 'heritage', i18n: 'nav.heritage', label: 'Heritage', href: '/heritage.html',
     mosaicTitle: 'Explore', mosaicKey: 'mm.explore', sub: [
       { i18n: 'nav.viewall',  label: 'View all',      href: '/heritage.html' },
-      { i18n: 'nav.master',   label: 'The Master',    href: '/master.html' },
-      { i18n: 'nav.shaomai',  label: 'The Shaomai',   href: '/shaomai.html' },
-      { i18n: 'nav.process',  label: 'The Process',   href: '/process.html' },
+      { i18n: 'nav.master',   label: 'Wu Huaxia',    href: '/master.html' },
+      { i18n: 'nav.shaomai',  label: 'Shaomai',   href: '/shaomai.html' },
+      { i18n: 'nav.process',  label: 'Making shaomai',   href: '/process.html' },
       { i18n: 'nav.archive',  label: 'Archive',       href: '/archives.html' },
     ],
     mosaic: [
-      { capKey: 'nav.master',  cap: 'The Master',  href: '/master.html',   img: '/images/master-wuhuaxia.webp' },
-      { capKey: 'nav.shaomai', cap: 'The Shaomai', href: '/shaomai.html',  img: '/images/dish-caixuan2.webp' },
-      { capKey: 'nav.process', cap: 'The Process', href: '/process.html',  img: '/images/proc-zoumu.webp' },
+      { capKey: 'nav.master',  cap: 'Wu Huaxia',  href: '/master.html',   img: '/images/master-wuhuaxia.webp' },
+      { capKey: 'nav.shaomai', cap: 'Shaomai', href: '/shaomai.html',  img: '/images/dish-caixuan2.webp' },
+      { capKey: 'nav.process', cap: 'Making shaomai', href: '/process.html',  img: '/images/proc-zoumu.webp' },
       { capKey: 'nav.archive', cap: 'Archive',     href: '/archives.html', img: '/images/plaque.webp' },
     ] },
   { key: 'tour', i18n: 'nav.tour', label: 'Tour', href: '/tour.html' },
-  { key: 'visit', i18n: 'nav.contact', label: 'Visit', href: '/visit.html',
-    mosaicTitle: 'Our houses', mosaicKey: 'mm.houses', sub: [
+  { key: 'visit', i18n: 'nav.contact', label: 'Locations', href: '/visit.html',
+    mosaicTitle: 'Locations', mosaicKey: 'mm.houses', sub: [
       { i18n: 'nav.viewall', label: 'View all', href: '/visit.html' },
       { i18n: 'nav.reserve', label: 'Reserve', href: '/reserve.html' },
       { i18n: 'nav.faq',     label: 'FAQ',     href: '/faq.html' },
@@ -171,7 +185,7 @@ function setupMobileNav() {
   burger.setAttribute('aria-label', 'Menu'); burger.setAttribute('aria-expanded', 'false');
   // the hamburger box + a "Menu" word beside it, exactly like Miu Miu's "☰ Menu" trigger
   burger.innerHTML = '<span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>' +
-    '<span class="nav-toggle__label" data-i18n="nav.menuToggle">Menu</span>';
+    '<span class="nav-toggle__label" data-i18n="nav.menuToggle">Explore</span>';
 
   // Miu Miu header geometry: the ☰ trigger sits in the LEFT slot, and the home/plaque
   // logo moves to the CENTRE slot (the grid's 1fr·auto·1fr keeps it centred, whatever the sides hold).
@@ -435,7 +449,7 @@ function setupMobileNav() {
   deckNext.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); deckShow(deckIndex + 1, false); armTimer(); });
   setToggleIcon();
 
-  // utilities: Reserve · Store locator · Contact us · languages
+  // utilities: Reserve · Locations · Contact us · languages
   const utils = document.createElement('div'); utils.className = 'nav-utils';
   const RES = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>';
   const PIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg>';
@@ -443,8 +457,7 @@ function setupMobileNav() {
   const util = (href, key, label, svg) => { const a = document.createElement('a'); a.className = 'nav-util'; a.href = href; a.innerHTML = svg + `<span data-i18n="${key}">${label}</span>`; return a; };
   utils.append(
     util('/reserve.html', 'nav.reserve', 'Reserve', RES),
-    util('/visit.html', 'nav.findus', 'Store locator', PIN),
-    util('/visit.html', 'nav.contactUs', 'Contact us', CHAT),
+    util('/visit.html', 'nav.findus', 'Locations', PIN),
   );
   const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
   LANGS.forEach((l) => {
@@ -527,8 +540,8 @@ const SEARCH_INDEX = [
   { cat:'page', l:'Reserve a table', lz:'预订餐位',   s:'Book at Qianmen',           sz:'前门店预订',          h:'/reserve.html', kw:'reserve booking book table reservation yuding dingwei 预订 订位 订桌 订餐 预约 book' },
   { cat:'page', l:'Visit',           lz:'到访',       s:'Hours · directions · houses', sz:'时间 · 交通 · 门店', h:'/visit.html',   kw:'visit hours address location directions map daofang mendian 到访 门店 地址 位置' },
   { cat:'page', l:'Heritage',        lz:'传承',       s:'The story, since 1738',      sz:'始于 1738 的故事',    h:'/heritage.html', kw:'heritage history story 1738 qianlong chuancheng lishi 传承 历史 故事 老字号 御赐' },
-  { cat:'page', l:'The Process',     lz:'工序',       s:'手工 · how it is made',       sz:'手工制作的工序',      h:'/process.html', kw:'process craft handmade making shougong gongxu 工序 手工 制作 24 folds 二十四褶 走槌' },
-  { cat:'page', l:'The Shaomai',     lz:'烧麦',       s:'Turn one in 3D',             sz:'3D 立体查看',         h:'/shaomai.html', kw:'shaomai shao mai 3d model 烧麦 烧卖 石榴嘴 荷叶边' },
+  { cat:'page', l:'Making shaomai',     lz:'工序',       s:'手工 · how it is made',       sz:'手工制作的工序',      h:'/process.html', kw:'process craft handmade making shougong gongxu 工序 手工 制作 24 folds 二十四褶 走槌' },
+  { cat:'page', l:'Shaomai',     lz:'烧麦',       s:'Turn one in 3D',             sz:'3D 立体查看',         h:'/shaomai.html', kw:'shaomai shao mai 3d model 烧麦 烧卖 石榴嘴 荷叶边' },
   { cat:'page', l:'Gifts',           lz:'礼物',       s:'Twenty Four Pleats',         sz:'二十四褶',            h:'/shop.html',    kw:'gifts shop store buy products liwu shangdian 礼物 礼品 商店 购买 礼盒 gift shaomai felt bag charm squishy twenty four pleats keepsake 二十四褶 毛毡 挂件 捏捏 节气卡' },
   { cat:'page', l:'Archive',         lz:'档案',       s:'档案 · the vault',            sz:'典藏档案',            h:'/archives.html', kw:'archive vault records dangan 档案 典藏 史料' },
   { cat:'page', l:'FAQ',             lz:'常见问题',   s:'Common questions',           sz:'常见问题解答',        h:'/faq.html',     kw:'faq questions help support wenti bangzhu 常见问题 帮助 疑问' },
@@ -823,7 +836,7 @@ function buildContact() {
   rows.append(
     row('tel:' + TEL, 'cs.call', 'Call us', IC.phone),
     row('mailto:' + EMAIL, 'cs.email', 'Send us an email', IC.mail),
-    row('/visit.html', 'cs.store', 'Find a store', IC.pin),
+    row('/visit.html', 'cs.store', 'Locations', IC.pin),
     row('/reserve.html', 'cs.reserve', 'Reserve a table', IC.cal),
   );
   const hours = document.createElement('p'); hours.className = 'cs-hours';
@@ -860,10 +873,9 @@ const FOOTER_COLS = [
     { i: 'cs.call',       en: 'Call us',        href: 'tel:+861063012841' },
     { i: 'ft.email',      en: 'Email us',       href: 'mailto:reservations@duyichu.com' },
     { i: 'nav.contactUs', en: 'Contact us',     href: '#contact' },
-    { i: 'cs.store',      en: 'Find a store',   href: '/visit.html' },
+    { i: 'cs.store',      en: 'Locations',   href: '/visit.html' },
   ] },
   { h: 'ft.support', en: 'Support', links: [
-    { i: 'nav.findus',  en: 'Store locator',   href: '/visit.html' },
     { i: 'cs.reserve',  en: 'Reserve a table', href: '/reserve.html' },
     { i: 'nav.faq',     en: 'FAQ',             href: '/faq.html' },
     { i: 'nav.gifts',   en: 'Gifts',           href: '/shop.html' },
@@ -871,8 +883,8 @@ const FOOTER_COLS = [
   ] },
   { h: 'ft.company', en: 'Company', links: [
     { i: 'nav.heritage',       en: 'Heritage',       href: '/heritage.html' },
-    { i: 'nav.master',         en: 'The Master',     href: '/master.html' },
-    { i: 'nav.process',        en: 'The Process',    href: '/process.html' },
+    { i: 'nav.master',         en: 'Wu Huaxia',     href: '/master.html' },
+    { i: 'nav.process',        en: 'Making shaomai',    href: '/process.html' },
     { i: 'nav.archive',        en: 'Archive',        href: '/archives.html' },
     { i: 'ft.sustainability',  en: 'Sustainability', href: '/sustainability.html' },
     { i: 'ft.careers',         en: 'Careers',        href: '/careers.html' },
@@ -1928,7 +1940,7 @@ function startFilmstrip() {
 }
 
 let _siteInited = false;
-/* The Process page — a scroll-driven horizontal conveyor: pin the section and
+/* Making shaomai page — a scroll-driven horizontal conveyor: pin the section and
  * scrub the belt of 8 making-photos left across the viewport as you scroll down.
  * No-JS / reduced-motion falls back to a native horizontal swipe (CSS overflow). */
 function setupProcessConveyor() {

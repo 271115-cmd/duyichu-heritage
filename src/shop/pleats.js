@@ -230,7 +230,7 @@ export function prepareGift() {
     setupDetails(root);
     setupCard(root);
     const refresh = () => {
-      document.title = t(gift.name) + ' · ' + t(pleatsCopy['pleats.series']) + ' · 都一处';
+      document.title = t(gift.name) + ' | Duyichu';
     };
     refresh();
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

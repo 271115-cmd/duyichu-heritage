@@ -10,7 +10,7 @@ export const keepsakes = [
 }));
 
 export const shopRoute = (path) => {
-  const code = document.documentElement.dataset.prelang;
+  const code = document.documentElement.dataset.activeLocale || document.documentElement.dataset.prelang;
   return (code && code !== 'en' ? '/' + code : '') + '/' + path;
 };
 

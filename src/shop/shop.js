@@ -45,7 +45,7 @@ export function initShop() {
 
   const chrome = () => {
     set('shop-eyebrow', tr('plp.eyebrow'));
-    set('shop-title', t(copy['pleats.table']));
+    set('shop-title', t(T['nav.gifts']));
     set('shop-intro', t(copy['pleats.shop']));
   };
 

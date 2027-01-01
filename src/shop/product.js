@@ -35,7 +35,7 @@ export function initProduct() {
       root.append(link(backToShop(), 'link-hot', tr('pdp.back')));
       return;
     }
-    document.title = `都一处 · ${t(p.name)}`;
+    document.title = `${t(p.name)} | Duyichu`;
     root.append(link(backToShop(), 'pdp-back', tr('pdp.back')));
 
     const wrap = el('div', 'pdp-wrap');

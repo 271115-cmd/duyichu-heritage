@@ -159,3 +159,6 @@ body.legal-page .header .lang-switch:hover { color: var(--hot); }
   body.legal-page { background: #fff; color: #000; }
   .legal-body a { color: #000; }
 }
+
+.legal-index__col a, .legal-faqcat__h { border: 0; }
+.legal-faqcat__h { font-size: 15px; letter-spacing: .02em; text-transform: none; }
