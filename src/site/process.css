@@ -195,7 +195,11 @@ body.js-conv .pr-conveyor{ overflow:hidden; }                 /* GSAP owns the m
 .pr-master-role{ display:block; font-family:var(--sans); font-size:clamp(12px,1.05vw,14px); line-height:1.62;
   color:var(--dim-inv); margin:.6rem auto 0; max-width:46ch; }
 
-.pr-cap-en { font-size: 16px; letter-spacing: .01em; text-transform: none; color: #f6ecd6; }
-.pr-mark-en { line-height: 1.25; letter-spacing: .04em; }
+.pr-cap-en { font-size: 16px; color: #f6ecd6; }
+.pr-mark-en { line-height: 1.25; }
 .pr-master-role { font-size: 15px; }
-.pr-coda-row a { text-transform: none; line-height: 1.25; }
+.pr-coda-row a { line-height: 1.25; }
+.pr-coda-title, .pr-intro-t, .pr-eyebrow, .pr-mark-en { overflow-wrap: anywhere; }
+@media (max-width: 370px) {
+  html:lang(de) .pr-coda-title { font-size: 9vw; }
+}

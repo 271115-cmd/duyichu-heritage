@@ -188,5 +188,5 @@ body.no-webgl .sc-solar { display: none !important; }
 }
 
 .cap-en { font-size: clamp(15px,1.2vw,18px); line-height: 1.5; color: #fff; text-shadow: 0 1px 5px #000; }
-.rail button b { font-weight: 500; font-size: 14px; letter-spacing: .015em; }
-.sc-skip .en, .hint-scroll, .hint-drag { font-size: 14px; letter-spacing: .02em; text-transform: none; }
+.rail button b { font-weight: 500; font-size: 14px; }
+.sc-skip .en, .hint-scroll, .hint-drag { font-size: 14px; }

@@ -148,7 +148,26 @@
   .js .arc-stagger.is-in>*:nth-child(4){ transition-delay:.24s; }
 }
 
-.arc-spread .sp-12 { grid-column: 1 / -1; }
-.arc-stratum { padding-block: clamp(28px, 5vh, 70px); border: 0; }
-.arc-hero h1 .en, .arc-era__year, .arc-plate__kind { letter-spacing: .03em; font-size: 15px; }
+.arc-hero h1 .en, .arc-era__year, .arc-plate__kind { font-size: 15px; }
 .arc-era__note { line-height: 1.65; font-size: 16px; }
+
+.arc-plate__cat, .arc-era__cat, .arc-plate__meta, .arc-plate .shot .await { font-size: 13px; line-height: 1.5; }
+
+/* Keep translated badges and catalogue numbers separate on narrow plates. */
+.arc-plate { container-type: inline-size; }
+.arc-plate__meta { flex-wrap: wrap; gap: .35em 1em; }
+.arc-plate__kind, .arc-plate__cat { font-size: 13px; line-height: 1.4; letter-spacing: .04em; }
+.arc-plate__kind { max-width: calc(100% - 18px); }
+@container (max-width: 340px) {
+  .arc-plate__cat { position: static; display: inline-block; margin-top: 6px; }
+  .arc-plate--tosrc .arc-plate__frame { min-height: 210px; padding: 36px 6px 10px; }
+}
+.arc-plate__frame { width: 100%; max-width: 100%; }
+.arc-plate { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width:720px) and (max-width:1000px) {
+  .arc-spread .sp-3 { grid-column: span 6; }
+}
+@container (max-width: 240px) {
+  .arc-plate--tosrc .arc-plate__frame { aspect-ratio: auto; padding-top: 56px; }
+  .arc-plate__kind { font-size: 12px; }
+}

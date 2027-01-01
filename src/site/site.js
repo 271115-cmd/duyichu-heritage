@@ -458,6 +458,7 @@ function setupMobileNav() {
   utils.append(
     util('/reserve.html', 'nav.reserve', 'Reserve', RES),
     util('/visit.html', 'nav.findus', 'Locations', PIN),
+    util('/visit.html', 'nav.contactUs', 'Contact us', CHAT),
   );
   const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
   LANGS.forEach((l) => {
