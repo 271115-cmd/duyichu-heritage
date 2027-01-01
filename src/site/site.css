@@ -501,9 +501,9 @@ html { scroll-padding-top: 124px; }
 /* the menu sits in a narrow centred column, in a bordered white panel */
 .menu-col { max-width: 44vw; margin: 0 auto; }
 @media screen and (max-width: 960px) { .menu-col { max-width: none; } }
-.menu-wrapper { border-top: 0; }
+.menu-wrapper { border-top: 3px solid var(--black); }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 1.6vh 0; border-bottom: 1px solid var(--hair); }
+  padding: 1.6vh 0; border-bottom: 3px solid var(--black); }
 .menu-row .name { font-family: var(--display); font-size: var(--t-mid); text-transform: uppercase;
   line-height: .9em; color: var(--black); }
 .menu-row .name .han { font-family: var(--song); font-size: .7em; color: var(--hot);
@@ -1708,7 +1708,8 @@ body:not(.subpage):not(.shop-page).cs-open .header .hd-cart { color: #17130c; }
    and the closing milestone timeline. Builds on the .hz-band system
    above; nothing here changes the five original bands' look.
    ============================================================ */
-.hz-act { display: flex; justify-content: center; background: var(--bg-inv); text-align: center; padding: clamp(32px,6vh,72px) 24px; }
+.hz-act { min-height: 60vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-inv); text-align: center; padding: 12vh 24px; }
 .hz-act-inner { max-width: 42ch; }
 .hz-act-num { font-family: var(--song); font-weight: 600; font-size: clamp(52px, 8.5vw, 108px);
   line-height: 1; color: var(--hot); display: block; }
@@ -1835,51 +1836,37 @@ body.film-immersive .film-progress { opacity: 0 !important; visibility: hidden; 
   .film-home #intro { aspect-ratio: 16 / 9; }
 }
 
-/* Readable supporting text and predictable line breaks at small widths. */
-.section-title:not(:where(.film-home #reserve *)), .statement, .blockbtn:not(:where(.film-home #reserve *)), .menu-row .name, .house-card__name {
-  overflow-wrap: anywhere; text-wrap: balance; line-height: 1.08;
-}
-.section-title:not(:where(.film-home #reserve *)) { font-size: clamp(30px, 4.5vw, 76px); letter-spacing: -.02em; text-transform: none; }
+/* Preserve the display face and framed panels, with readable secondary text. */
+.section-title, .statement, .blockbtn, .menu-row .name, .house-card__name { overflow-wrap: anywhere; }
 .house-card__name .en, .house-card__metro, .house-card__dir, .rfield label,
-.hz-act-en, .sm-fill-en, .subnote:not(:where(.film-home #reserve *)), .eyebrow:not(:where(.film-home #reserve *)) { font-size: 14px; line-height: 1.5; letter-spacing: .025em; text-transform: none; }
+.sm-fill-en, .subnote, .eyebrow, .hz-kicker, .houses-hint { font-size: 14px; line-height: 1.5; }
 .house-card__name .en, .house-card__metro { color: #49433d; }
 .hz-act-en { color: #f4ebdc; font-size: clamp(17px, 1.6vw, 24px); }
-.hz-act-inner { max-width: 42rem; }
 .hz-body { line-height: 1.6; }
-.serving summary { border-color: var(--hair); }
-.serving summary .name { text-transform: none; line-height: 1.18; }
-.serving .tag { font-size: 12px; letter-spacing: .02em; padding: 4px 7px; text-transform: none; }
+.serving .tag { font-size: 12px; padding: 4px 7px; }
 .serving .name .han, .house-card__dir, .subpage:not(.subpage-dark) .eyebrow { color: var(--hot-ink); }
 html:lang(zh) .serving .name .han, html:lang(zh) .house-card__name .en { display: none; }
 .rfield input, .rfield textarea, .rfield select { font-size: 16px; line-height: 1.4; }
 .rfield input::placeholder, .rfield textarea::placeholder { color: #666; opacity: 1; }
-.panel:not(:where(.film-home #reserve *)) .blockbtn { font-size: clamp(16px, 2vw, 25px); padding: .7em; text-transform: none; }
-.panel:not(:where(.film-home #reserve *)) .blockbtn:not(.blockbtn--plain) { background: #992f10; border-color: #992f10; color: white; }
-.panel:not(:where(.film-home #reserve *)) .blockbtn:not(.blockbtn--plain):hover { background: #742309; }
-.panel:not(:where(.film-home #reserve *)) .blockbtn--plain { font-size: 16px; border: none; margin: 0; color: #292421; }
-.panel:not(:where(.film-home #reserve *)) .blockbtn--plain:hover { background: #f7ede6; }
-.home-tile__label { font-size: clamp(16px, 1.55vw, 23px); line-height: 1.25; letter-spacing: .02em; text-transform: none; text-shadow: 0 1px 5px #000; }
+.home-tile__label { font-size: clamp(16px, 1.55vw, 23px); line-height: 1.25; text-shadow: 0 1px 5px #000; }
 .home-tile::after { background: linear-gradient(transparent 47%,rgba(0,0,0,.83)); }
+.houses-hint { color: #e1dcd7; }
 @media(max-width:600px){
   .serving summary .tags { gap: 4px; }
   .serving summary .name { font-size: 19px; }
   .home-tile__label { padding-inline: 4px; overflow-wrap: anywhere; }
-  .film-scene .section-title { font-size: clamp(25px,7vw,36px); }
 }
-
-/* The reservation panel is white, even when the section has a black background. */
-.subpage #reserve .panel .section-title { color: #191613; }
-.subpage #reserve .panel .subnote, .subpage #reserve .panel .rc-body { color: #4a453f; }
-.subpage #reserve .panel .eyebrow, .panel .price-line, .allergen-note b { color: var(--hot-ink); }
-.subpage #reserve .rfield label, .allergen-note b { font: 600 14px/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
-.subpage #reserve .rfield :is(input,textarea,select) { border: 1px solid #827b76; }
-.subpage #reserve .rform[hidden], .subpage #reserve .reserve-confirm[hidden] { display: none; }
-#menu .panel, .subpage #reserve .panel { border: 0; }
-#menu .allergen-note { background: #f8f4ee; border: none; font-size: 15px; }
-#menu .price-line { font-size: 18px; line-height: 1.35; text-transform: none; }
-.houses-hint { color: #e1dcd7; font-size: 14px; letter-spacing: .02em; text-transform: none; }
-.houses-hint::before, .houses-hint::after { display: none; }
-@media(min-width: 961px){ .subpage #reserve .menu-col { max-width: min(75vw, 780px); } }
+#reserve .panel .section-title { color: #191613; }
+#reserve .panel .subnote, #reserve .panel .rc-body { color: #4a453f; }
+.panel .eyebrow, .panel .price-line, .allergen-note b { color: var(--hot-ink); }
+#reserve .rfield label, .allergen-note b { font-size: 14px; line-height: 1.4; }
+#reserve .rfield :is(input,textarea,select) { border: 1px solid #827b76; }
+#reserve .rform[hidden], #reserve .reserve-confirm[hidden] { display: none; }
+#menu .allergen-note { font-size: 15px; }
+#menu .price-line { font-size: max(18px,var(--t-mid)); line-height: 1.15; }
+.subpage .panel .blockbtn { line-height: 1.08; color: var(--hot-ink); border-color: var(--hot-ink); }
+.subpage .panel .blockbtn:hover { background: var(--hot-ink); color: white; }
+.subpage .panel .blockbtn--plain { color: var(--black); border-color: var(--black); }
 /* If the viewer cannot animate, the four labels must stay clear of its title. */
 :is(.sm-static,.no-webgl) .sm-stage-sticky { position: relative; height: auto; padding: 130px 22px 50px; }
 :is(.sm-static,.no-webgl) .sm-scroll { height: auto !important; }
@@ -1898,13 +1885,10 @@ html:lang(zh) .serving .name .han, html:lang(zh) .house-card__name .en { display
 .no-webgl #sm-fallback { display: none; }
 
 .house-card__photo.ph-sm .mark { color: #ecdfca; }
-.taxi-card { background: #94320f; border: none; }
-.taxi-card .lbl, .taxi-copy { font-size: 14px; line-height: 1.45; text-transform: none; letter-spacing: .02em; }
+.taxi-card { background: #94320f; }
+.taxi-card .lbl, .taxi-copy { font-size: 14px; line-height: 1.45; }
 .taxi-card .ad { font-size: clamp(18px,1.5vw,28px); }
 .taxi-card .nm { font-size: clamp(23px,2.4vw,42px); }
 .taxi-copy { border-color: #f0bca5; }
 .taxi-copy:hover { background: #672106; border-color: white; }
-
-/* Long translated words need to fit the original narrow home card. */
-.film-home #reserve :is(.section-title, .blockbtn) { overflow-wrap: anywhere; }
-html:is(:lang(de), :lang(ru)) .film-home #reserve .section-title { font-size: clamp(30px, 4vw, 65px); line-height: 1.04; }
+html:is(:lang(de), :lang(ru)) #reserve .section-title { font-size: clamp(30px, 4vw, 65px); line-height: 1.04; }

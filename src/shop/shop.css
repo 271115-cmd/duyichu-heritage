@@ -347,7 +347,7 @@
 .shop-page .shop-intro { color: var(--dim); }
 
 .shop-intro, .shop-eyebrow, .shop-sort-label, .chip, .shop-sort-sel, .gtile-price { color: #48433f; }
-.shop-eyebrow, .chip, .shop-sort-label, .shop-sort-sel, .gtile-price { font-size: 14px; line-height: 1.45; letter-spacing: .015em; text-transform: none; }
+.shop-eyebrow, .chip, .shop-sort-label, .shop-sort-sel, .gtile-price { font-size: 14px; line-height: 1.45; }
 .shop-intro { font-size: 16px; line-height: 1.55; }
 .chip--on { color: #151210; }
 
