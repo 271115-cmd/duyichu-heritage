@@ -26,7 +26,7 @@
     <div class="loader-sub" data-i18n="ld.sub">Since 1738</div>
   </div>
   <div id="cursor" aria-hidden="true"></div>
-  <div id="hover-img" aria-hidden="true"></div>
+
   <!-- ambient shaomai scattered in the page's negative space (desktop only; JS-filled) -->
   <div id="menu-sprinkle" aria-hidden="true"></div>
 
@@ -58,12 +58,30 @@
           <p class="eyebrow" data-i18n="c.menu.label">The fillings</p>
           <h2 class="section-title" style="margin-bottom:1.4vh" data-i18n="c.menu.title">Choose your filling</h2>
           <div class="menu-wrapper">
-            <div class="menu-row" data-img="dish-shrimp" data-mark="虾"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row" data-img="dish-crab" data-mark="蟹"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row" data-img="dish-three" data-mark="三鲜"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row" data-img="dish-veg" data-mark="素"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row" data-img="dish-lamb" data-mark="羊"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
-            <div class="menu-row" data-img="dish-pork" data-mark="猪"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></div>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/dish-jiucai.webp" alt="" width="64" height="48"><span class="name">Fresh Shrimp<span class="han">鲜虾</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/dish-jiucai.webp" alt="" loading="lazy"><figcaption>Chive &amp; shrimp · 韭菜鲜虾</figcaption></figure>
+            </details>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/mosaic-steamer.webp" alt="" width="64" height="48"><span class="name">Crab Roe<span class="han">蟹黄</span></span><span class="tags"><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/mosaic-steamer.webp" alt="" loading="lazy"></figure>
+            </details>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/dish-sanxian.webp" alt="" width="64" height="48"><span class="name">Three Delicacies<span class="han">三鲜</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag tag--allergen" data-i18n="tag.shellfish">Shellfish</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/dish-sanxian.webp" alt="" loading="lazy"></figure>
+            </details>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/dish-sucai.webp" alt="" width="64" height="48"><span class="name">Vegetable<span class="han">素菜</span></span><span class="tags"><span class="tag tag--veg" data-i18n="tag.veg">Vegetarian</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/dish-sucai.webp" alt="" loading="lazy"></figure>
+            </details>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/dish-yangrou.webp" alt="" width="64" height="48"><span class="name">Lamb<span class="han">羊肉</span></span><span class="tags"><span class="tag" data-i18n="tag.lamb">Lamb</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/dish-yangrou.webp" alt="" loading="lazy"></figure>
+            </details>
+            <details class="serving">
+              <summary class="menu-row"><img src="/images/dish-zhurou.webp" alt="" width="64" height="48"><span class="name">Classic Pork<span class="han">猪肉</span></span><span class="tags"><span class="tag" data-i18n="tag.pork">Pork</span><span class="tag" data-i18n="tag.wheat">Wheat</span></span></summary>
+              <figure><img src="/images/dish-zhurou.webp" alt="" loading="lazy"></figure>
+            </details>
           </div>
           <p class="price-line" data-i18n="v.price.value">¥80 – 150 per person</p>
           <div class="allergen-note">

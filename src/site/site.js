@@ -138,9 +138,9 @@ const NAV_TREE = [
       { i18n: 'nav.faq',     label: 'FAQ',     href: '/faq.html' },
     ],
     mosaic: [
-      { capKey: 'loc.1.name', cap: 'Qianmen',     href: '/visit.html', img: '/images/house-qianmen.webp' },
-      { capKey: 'loc.2.name', cap: 'Yongdingmen', href: '/visit.html', img: '/images/master-hero.webp' },
-      { capKey: 'loc.3.name', cap: 'Fangzhuang',  href: '/visit.html', img: '/images/proc-zoumu.webp' },
+      { capKey: 'loc.1.name', cap: 'Qianmen',     href: '/visit.html', img: '/images/arrival.webp' },
+      { capKey: 'loc.2.name', cap: 'Yongdingmen', href: '/visit.html', lettering: '永定门' },
+      { capKey: 'loc.3.name', cap: 'Fangzhuang',  href: '/visit.html', lettering: '方庄' },
     ] },
   { key: 'gifts', i18n: 'nav.gifts', label: 'Gifts', href: '/shop.html' },
 ];
@@ -325,9 +325,15 @@ function setupMobileNav() {
     (item.mosaic || []).forEach((t) => {
       const a = document.createElement('a'); a.className = 'nav-mosaic-item'; a.href = t.href;
       const fig = document.createElement('span'); fig.className = 'nav-mosaic-media';
-      const im = document.createElement('img'); im.src = t.img + '?v=1'; im.alt = ''; im.loading = 'lazy';
-      if (t.pixel) im.classList.add('is-px');
-      fig.appendChild(im);
+      if (t.lettering) {
+        fig.classList.add('house-letter');
+        fig.setAttribute('aria-hidden', 'true');
+        fig.textContent = t.lettering;
+      } else {
+        const im = document.createElement('img'); im.src = t.img + '?v=1'; im.alt = ''; im.loading = 'lazy';
+        if (t.pixel) im.classList.add('is-px');
+        fig.appendChild(im);
+      }
       const cap = document.createElement('span'); cap.className = 'nav-mosaic-cap';
       cap.setAttribute('data-i18n', t.capKey); cap.textContent = t.cap;
       a.append(fig, cap);
@@ -622,7 +628,7 @@ async function loadPagefind() {
 const _sThumbMap = {
   '/menu': '/images/dish-crab.png', '/shaomai': '/images/dish-three.png',
   '/heritage': '/images/mosaic-craft.webp', '/process': '/images/mosaic-folding.png',
-  '/visit': '/images/house-qianmen.webp', '/reserve': '/images/house-qianmen.webp',
+  '/visit': '/images/arrival.webp', '/reserve': '/images/arrival.webp',
   '/shop': '/shop/pleats/felt.webp', '/archives': '/images/mosaic-steamer.webp',
   '/tour': '/heritage/pixel/band_dining_full.png',
 };
@@ -1517,44 +1523,6 @@ function setupMenuSprinkle() {
   }, { passive: true });
 }
 
-/* ---- the cursor-following dish image on the menu ----------------------
- * Hovering a menu row brings up that dish and tracks the pointer with an
- * eased lag. Image-led, so the menu is interactive without a word of copy. */
-function setupHoverImage() {
-  const box = document.getElementById('hover-img');
-  const rows = [...document.querySelectorAll('.menu-row[data-img]')];
-  if (!box || !rows.length || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-  const xTo = gsap.quickTo(box, 'x', { duration: 0.5, ease: 'power3' });
-  const yTo = gsap.quickTo(box, 'y', { duration: 0.5, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => {
-    xTo(e.clientX + 26); yTo(e.clientY - 90);
-  }, { passive: true });
-
-  rows.forEach((row) => {
-    row.addEventListener('pointerenter', () => {
-      const name = row.dataset.img;
-      box.replaceChildren();
-      const mark = document.createElement('span');
-      mark.className = 'mark';
-      mark.textContent = row.dataset.mark || '';
-      box.appendChild(mark);
-      // use the photo if one exists for this dish; otherwise the mark stands in
-      (function tryExt(k) {
-        if (k >= EXTS.length) return;
-        const probe = new Image();
-        probe.onload = () => box.insertBefore(probe, box.firstChild);
-        probe.onerror = () => tryExt(k + 1);
-        probe.src = `/images/${name}.${EXTS[k]}`;
-      })(0);
-      gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
-    });
-    row.addEventListener('pointerleave', () => {
-      gsap.to(box, { autoAlpha: 0, scale: 0.94, duration: 0.3, ease: 'power2.in', overwrite: 'auto' });
-    });
-  });
-}
-
 /* ---- wait for real layout before measuring ----------------------------
  * The strips build before the stylesheet's <link> has applied, so --col is
  * still unresolved; the vw-sized tiles measure 0, the width reduce() sums to
@@ -1696,7 +1664,6 @@ function setupMotion() {
   });
   const stopStrip = startFilmstrip();
   const stopBands = startBands();
-  setupHoverImage();
   if (!isFilm) setupSequence();
   setupCounters();
   setupSteamAccents();

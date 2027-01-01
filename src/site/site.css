@@ -917,19 +917,6 @@ body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lan
    MOTION LAYER — the things that keep the page alive between the photos
    ========================================================================= */
 
-/* 1 · the cursor-following dish shaomai on the menu — hover a row, its hand-drawn
-   pixel shaomai (the row's filling shown at the open 石榴嘴) appears and tracks you. */
-#hover-img {
-  position: fixed; top: 0; left: 0; z-index: 240; pointer-events: none;
-  width: 17vw; max-width: 250px; aspect-ratio: 1 / 1; overflow: hidden;
-  border: var(--rule) solid var(--black); background: #1a140e;
-  opacity: 0; will-change: transform;
-}
-#hover-img img { width: 100%; height: 100%; object-fit: contain; padding: 12%;
-  image-rendering: pixelated; image-rendering: crisp-edges; }
-#hover-img .mark { position: absolute; inset: 0; display: grid; place-items: center;
-  font-family: var(--song); font-size: 3vw; color: rgba(255,255,255,.35); }
-@media (hover: none), (pointer: coarse) { #hover-img { display: none; } }
 /* ambient shaomai scattered in the menu's side-margins — a shallow 3D field behind the panel,
    depth via translateZ (near = big/sharp, far = small/soft), a slow tumble, cursor-parallax tilt */
 #menu-sprinkle { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; perspective: 1000px; }
@@ -998,8 +985,8 @@ body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lan
 .home-scroll__mark { font-size: 15px; letter-spacing: 0; animation: home-bob 2s ease-in-out infinite; }
 @keyframes home-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
-/* the four doorways — a Miu Miu category row of pixel tiles */
-.home-explore { text-align: center; }
+/* Explore — one illustrated story and three photographic tiles. */
+.slide-pad.home-explore { text-align: center; padding-inline: var(--gutter); }
 .home-explore__head { margin-bottom: clamp(18px, 3vw, 52px); }
 .home-explore__head .eyebrow { color: var(--hot); }
 .home-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px,.8vw,14px);
@@ -1010,7 +997,7 @@ body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lan
   background: #14100b; text-decoration: none; }
 .home-tile__img { position: absolute; inset: 0; }
 .home-tile__img img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
-  display: block; image-rendering: pixelated; transition: transform .9s cubic-bezier(.16,1,.3,1); }
+  display: block; image-rendering: auto; transition: transform .9s cubic-bezier(.16,1,.3,1); }
 .home-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to top, rgba(8,6,4,.74), rgba(8,6,4,.06) 46%, transparent 70%); }
 .home-tile:hover .home-tile__img img { transform: scale(1.06); }
@@ -1809,3 +1796,42 @@ body.film-immersive .film-progress { opacity: 0 !important; visibility: hidden; 
 .recognition-cap { font-family: var(--song); font-size: clamp(13px, 1.4vw, 18px); color: var(--dim-inv);
   margin-top: 4.4vh; letter-spacing: .04em; }
 .recognition-cap .han { color: #f2c98a; }
+
+/* Keep direction cards branch-specific until the other two facades are photographed. */
+.home-tile__img img[src*="/heritage/pixel/"] { image-rendering: pixelated; }
+.home-tile__img img[src$="/arrival.webp"] { object-position: 68% center; }
+.house-letter, .house-letter .mark {
+  display: grid; place-items: center; color: #f4e3be;
+  background: #50251e; font: 500 clamp(18px, 2.1vw, 36px) var(--song);
+  letter-spacing: .08em;
+}
+.house-card__photo.house-letter .mark { color: #f4e3be; font-size: clamp(30px, 4vw, 58px); }
+.house-letter::after { content: ""; position: absolute; inset: 9px; border: 1px solid #e1bc755e; pointer-events: none; }
+.house-letter { position: relative; }
+.serving summary { list-style: none; gap: 14px; }
+.serving summary::-webkit-details-marker { display: none; }
+.serving summary:focus-visible { outline: 2px solid var(--hot-ink); outline-offset: 3px; }
+.serving summary img { object-fit: cover; flex: none; }
+.serving summary .name { flex: 1; line-height: 1.1; }
+.serving summary::after { content: "+"; font: 22px var(--sans); }
+.serving[open] summary::after { content: "−"; }
+.serving figure { margin: 0; padding: 18px 0; text-align: center; border-bottom: 1px solid var(--hair); }
+.serving figure img { display: block; width: min(100%, 400px); max-width: 100%; margin: auto; max-height: 280px; object-fit: contain; }
+@media (max-width: 960px) {
+  .serving summary { display: grid; grid-template-columns: 58px 1fr 20px; gap: 7px 10px; align-items: center; }
+  .serving summary img { grid-row: 1 / 3; width: 58px; height: 58px; }
+  .serving summary .tags { grid-column: 2; justify-content: flex-start; }
+  .serving summary::after { grid-column: 3; grid-row: 1 / 3; }
+  .serving summary .name { font-size: clamp(17px, 4vw, 26px); }
+}
+@media (min-width: 961px) {
+  #menu .menu-col { max-width: min(74vw, 990px); }
+  .serving summary .name { font-size: clamp(23px, 2.3vw, 38px); }
+  .serving summary .tags { max-width: 42%; }
+}
+.serving summary .han { white-space: nowrap; }
+/* Without the animated deck, keep its first two images in normal page flow. */
+@media (prefers-reduced-motion: reduce) {
+  .film-home #home { min-height: 100svh; overflow: clip; }
+  .film-home #intro { aspect-ratio: 16 / 9; }
+}

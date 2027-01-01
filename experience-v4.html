@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="都一处 Duyichu" />
   <meta property="og:title" content="都一处 Duyichu — The Only Place · Imperial Shaomai since 1738" />
   <meta property="og:description" content="Beijing's imperial shaomai house, named by the Qianlong Emperor and serving 24-fold dumplings on Qianmen Street since 1738." />
-  <meta property="og:image" content="/og-image.png" />
+  <meta property="og:image" content="https://duyichu-v3.pages.dev/duyichu-share.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <script type="application/ld+json">
@@ -22,7 +22,7 @@
     "@context": "https://schema.org", "@type": "Restaurant", "@id": "#duyichu",
     "name": "都一处 Duyichu", "alternateName": "Duyichu Shaomai — The Only Place",
     "description": "Beijing's imperial shaomai house, named by the Qianlong Emperor in 1752 and serving its 24-fold dumplings on Qianmen Street since 1738. A National Intangible Cultural Heritage.",
-    "image": "https://duyichu-v3.pages.dev/og-image.png", "slogan": "The Only Place", "foundingDate": "1738",
+    "image": "https://duyichu-v3.pages.dev/duyichu-share.jpg", "slogan": "The Only Place", "foundingDate": "1738",
     "servesCuisine": ["Shaomai", "Beijing", "Chinese"], "priceRange": "¥¥", "currenciesAccepted": "CNY",
     "paymentAccepted": "Cash, UnionPay, Alipay, WeChat Pay", "telephone": "+86-10-6301-2841",
     "email": "reservations@duyichu.com", "acceptsReservations": true,
@@ -98,7 +98,7 @@
           <div class="tile w5"><div class="ph" data-photo="dish-sucai" data-shot="Vegetable shaomai — 素馅"><span class="mark">素</span></div></div>
           <div class="tile w7"><div class="ph" data-photo="proc-zoumu" data-shot="Shaomai and the 走槌 rolling hammer"><span class="mark">槌</span></div></div>
           <div class="tile w5"><div class="ph" data-photo="dish-yangrou" data-shot="Lamb &amp; scallion shaomai — 羊肉大葱"><span class="mark">羊肉</span></div></div>
-          <div class="tile w7"><div class="ph" data-photo="dish-caixuan2" data-shot="Seasonal shaomai, in bloom — 时令"><span class="mark">时令</span></div></div>
+          <div class="tile w7"><div class="ph" data-photo="basket-service" data-shot="From the steamer to your table"><span class="mark">出笼</span></div></div>
         </div>
       </div>
       <div class="mosaic-mark">
@@ -124,7 +124,7 @@
            the 13 MB off the initial page load. site.js promotes data-src→src and plays it only
            when the film scene is first reached, and never for reduced-motion / Save-Data users. -->
       <video class="film-intro__video" muted loop playsinline preload="none"
-             poster="/heritage/pixel/band_imperial_night.png?v=7">
+             poster="/images/film-fold.webp">
         <source data-src="/video/hero.mp4" type="video/mp4" />
       </video>
       <div class="film-intro__scrim" aria-hidden="true"></div>
@@ -138,15 +138,15 @@
       </div>
       <div class="home-tiles">
         <a class="home-tile reveal" href="/heritage.html">
-          <span class="home-tile__img"><img src="/heritage/pixel/band_imperial_night.png?v=7" alt="" loading="lazy"></span>
+          <span class="home-tile__img"><img src="/heritage/pixel/band_threshold_night.png?v=7" alt="" loading="lazy"></span>
           <span class="home-tile__label"><span data-i18n="nav.heritage">Heritage</span> <span class="home-tile__go" aria-hidden="true">→</span></span>
         </a>
         <a class="home-tile reveal" href="/menu.html">
-          <span class="home-tile__img"><img src="/heritage/pixel/band_craft.png?v=8" alt="" loading="lazy"></span>
+          <span class="home-tile__img"><img src="/images/menu-basket.webp" alt="" loading="lazy"></span>
           <span class="home-tile__label"><span data-i18n="nav.menu">Menu</span> <span class="home-tile__go" aria-hidden="true">→</span></span>
         </a>
         <a class="home-tile reveal" href="/visit.html">
-          <span class="home-tile__img"><img src="/heritage/pixel/band_day_hero.png?v=7" alt="" loading="lazy"></span>
+          <span class="home-tile__img"><img src="/images/arrival.webp" alt="" loading="lazy"></span>
           <span class="home-tile__label"><span data-i18n="nav.contact">Visit</span> <span class="home-tile__go" aria-hidden="true">→</span></span>
         </a>
         <a class="home-tile reveal" href="/shop.html">
@@ -189,7 +189,7 @@
         <p class="houses-hint" data-i18n="v.lg.hint">Swipe through the three houses</p>
         <div class="houses-rail" data-rail role="list">
           <article class="house-card" role="listitem">
-            <div class="house-card__photo ph-sm" data-photo="house-qianmen" data-shot="Qianmen · the flagship house"><span class="mark">前门</span></div>
+            <div class="house-card__photo ph-sm" data-photo="arrival" data-shot="Qianmen · the flagship house"><span class="mark">前门</span></div>
             <div class="house-card__body">
               <div class="num">01</div>
               <h3 class="house-card__name">前门店 <span class="en" data-i18n="loc.1.name">Qianmen</span></h3>
@@ -199,7 +199,7 @@
             </div>
           </article>
           <article class="house-card" role="listitem">
-            <div class="house-card__photo ph-sm" data-photo="master-hero" data-shot="Duyichu's living craft — official restaurant photography"><span class="mark">永定门</span></div>
+            <div class="house-card__photo house-letter" aria-hidden="true"><span class="mark">永定门</span></div>
             <div class="house-card__body">
               <div class="num">02</div>
               <h3 class="house-card__name">永定门店 <span class="en" data-i18n="loc.2.name">Yongdingmen</span></h3>
@@ -209,7 +209,7 @@
             </div>
           </article>
           <article class="house-card" role="listitem">
-            <div class="house-card__photo ph-sm" data-photo="proc-zoumu" data-shot="The 走槌 rolling craft — official Duyichu menu photography"><span class="mark">方庄</span></div>
+            <div class="house-card__photo house-letter" aria-hidden="true"><span class="mark">方庄</span></div>
             <div class="house-card__body">
               <div class="num">03</div>
               <h3 class="house-card__name">方庄店 <span class="en" data-i18n="loc.3.name">Fangzhuang</span></h3>
