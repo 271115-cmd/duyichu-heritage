@@ -719,6 +719,7 @@ body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lan
 .rc-status { font-family: var(--display); font-weight: 700; font-size: .92rem; }
 .rc-body { font-size: .86rem; line-height: 1.55; color: var(--dim); margin: .6rem 0; }
 .rc-details { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; background: rgba(0,0,0,.05); padding: .8rem; margin: .6rem 0; overflow-x: auto; }
+#rc-edit { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
 .rc-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
 .rc-actions .blockbtn { width: auto; flex: 1 1 auto; }
 @media (max-width: 640px) { .rform-row { grid-template-columns: 1fr; } }

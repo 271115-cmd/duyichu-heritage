@@ -1409,9 +1409,31 @@ function setupReservation() {
   const copyBtn = document.getElementById('rc-copy');
   const tr = (k) => { const r = T[k] || {}; const l = document.documentElement.lang || 'en'; return r[l] != null ? r[l] : (r.en != null ? r.en : k); };
   let lastText = '';
+  const dateField = form.elements.namedItem('date');
+  const timeField = form.elements.namedItem('time');
+  // Reservations use the restaurant's clock, even when a visitor is abroad.
+  const beijing = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  function refreshLimits() {
+    const parts = Object.fromEntries(beijing.formatToParts(new Date()).map(p => [p.type, p.value]));
+    dateField.min = [parts.year, parts.month, parts.day].join('-');
+    timeField.min = dateField.value === dateField.min ? parts.hour + ':' + parts.minute : '';
+  }
+  refreshLimits();
+  dateField.addEventListener('input', refreshLimits);
+  form.addEventListener('focusin', refreshLimits);
+  document.getElementById('rc-edit').addEventListener('click', () => {
+    confirmBox.hidden = true;
+    emailBtn.removeAttribute('href');
+    form.hidden = false;
+    form.elements.namedItem('name').focus();
+  });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    refreshLimits();
     if (!form.reportValidity()) return;
     const f = new FormData(form);
     const val = (k) => (f.get(k) || '').toString().trim();
@@ -1429,7 +1451,9 @@ function setupReservation() {
     if (emailBtn) emailBtn.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(lastText)}`;
     if (details) details.textContent = lastText;
     form.hidden = true;
-    if (confirmBox) { confirmBox.hidden = false; confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    confirmBox.hidden = false;
+    confirmBox.focus({ preventScroll: true });
+    confirmBox.scrollIntoView({ block: 'nearest' });
   });
 
   if (copyBtn) copyBtn.addEventListener('click', () => {

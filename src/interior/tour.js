@@ -153,7 +153,25 @@ export function startTour(ctx) {
   const RELOCK_MS = 1300;                            // browser post-unlock security window — no relock inside it
   const LOOK_SPEED = 1.7, MAX_PITCH = Math.PI / 2 - 0.28;   // arrow-key look (rad/s · pitch clamp ~±74°, matched to the mouse polar clamp in controls.js)
   const POINTER_SPEED = fp.controls.pointerSpeed;   // base (1.0) — zeroed for the first frame after each lock
-  const A11Y_LABEL = '都一处 三維導覽 · 方向鍵環顧，W A S D 移動，Tab 選取展點，Enter 或 E 觀看，H 重讀說明，Esc 退出';
+  const lang = document.documentElement.lang.split('-')[0];
+  const labels = {
+    en: ['View details', 'Skip'], zh: ['查看详情', '跳过'], ja: ['詳細を見る', 'スキップ'],
+    ko: ['자세히 보기', '건너뛰기'], fr: ['Voir les détails', 'Passer'], de: ['Details ansehen', 'Überspringen'],
+    es: ['Ver detalles', 'Saltar'], ru: ['Подробнее', 'Пропустить'],
+  };
+  const [viewLabel, skipLabel] = labels[lang] || labels.en;
+  const controls = lang === 'zh' ? '方向键环顾 · WASD 移动 · Tab 选点 · Enter 或 E 观看 · Esc 退出'
+    : 'Arrow keys to look around · WASD to move · Tab to select · Enter or E for details · Esc to exit';
+  const A11Y_LABEL = '都一处 · ' + controls;
+  function showPrompt(disc) {
+    if (!disc) return captions.prompt(null);
+    captions.prompt(disc.def.title, viewLabel, () => {
+      if (!active || glide || blend || localCut || player.inSegment() || elevSel?.active) return;
+      if (promptId !== disc.def.id) return;
+      dom.focus({ preventScroll: true });
+      activateDisc(disc, { explicit: true });
+    });
+  }
   const _eul = new THREE.Euler(0, 0, 0, 'YXZ');
   const a11y = { prev: null };                       // canvas attrs we may set → restored on dispose
   const _rm = [];                                    // input-listener removers (dispose)
@@ -198,7 +216,9 @@ export function startTour(ctx) {
 
     // click = the pointer-lock GESTURE. Gated by the relock cooldown so we never fire a request inside
     // the browser's post-unlock delay (that ALWAYS errors); if lock is unavailable → keyboard fallback.
-    const onClick = () => {
+    const onClick = (event) => {
+      // A touch already selected a station in touchend. Ignore its synthetic click.
+      if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
       if (!active || player.inSegment() || blend || localCut || fp.isLocked || (elevSel && elevSel.active)) return;
       // only request a lock with genuine TRANSIENT ACTIVATION — a request without it is a guaranteed
       // pointerlockerror (which three's addon console.errors). Falls back to keyboard/tap instead.
@@ -279,13 +299,13 @@ export function startTour(ctx) {
   function offerKeyboard() {
     if (lockHinted || !captions) return;
     lockHinted = true;
-    captions.hint('指針鎖定不可用 · 方向鍵環顧、Tab 選點、Enter／E 觀看');
+    captions.hint(matchMedia('(pointer: coarse)').matches ? viewLabel : controls);
   }
 
   // re-read the control scheme on demand (a11y: the offerKeyboard hint above is once-only; H / ? re-reads
   // it any time so a visitor who missed it isn't stuck). hint() both shows the chip AND speaks it to AT.
   function announceControls() {
-    if (captions) captions.hint('方向鍵環顧 · W A S D 移動 · Tab 選點 · Enter／E 觀看 · H 重讀 · Esc 退出');
+    if (captions) captions.hint(controls);
   }
 
   // ── tour-driven caption: a cutscene whose beat carries no caption (the column slip) or a LOCAL cutscene
@@ -298,8 +318,8 @@ export function startTour(ctx) {
     if (ui) return;
     const style = document.createElement('style'); style.textContent = UI_CSS; document.head.appendChild(style);
     const skip = document.createElement('button');
-    skip.type = 'button'; skip.className = 'tour-skip'; skip.setAttribute('aria-label', '跳過 · Skip');
-    skip.innerHTML = '<span lang="zh-Hant">跳過</span><span class="k">Esc</span>';
+    skip.type = 'button'; skip.className = 'tour-skip'; skip.setAttribute('aria-label', skipLabel);
+    skip.textContent = skipLabel;
     skip.addEventListener('click', (e) => { e.preventDefault(); doSkip(); });
     const nav = document.createElement('div'); nav.className = 'tour-nav';
     const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'tour-arrow';
@@ -363,7 +383,7 @@ export function startTour(ctx) {
     const cur = list.indexOf(kbFocus);
     const i = cur < 0 ? (dir > 0 ? 0 : list.length - 1) : (cur + dir + list.length) % list.length;
     kbFocus = list[i];
-    if (captions) { captions.prompt(kbFocus.def.title); captions.announce(`${kbFocus.def.title} · 第 ${i + 1}／${list.length} · Enter 或 E 觀看`); }
+    if (captions) { showPrompt(kbFocus); captions.announce(`${kbFocus.def.title} · ${i + 1} / ${list.length} · ${viewLabel}`); }
     promptId = kbFocus.def.id;                    // keep gateHotspots in sync (no double announce)
   }
 
@@ -391,13 +411,13 @@ export function startTour(ctx) {
   }
 
   // shared activation path (gaze-E · keyboard-Enter/E · mobile-tap all funnel here)
-  function activateDisc(d) {
+  function activateDisc(d, options) {
     if (!d || (!d.def.cutsceneId && !d.def.elevator)) return;         // elevator discs activate without a cutsceneId
     hs.markSeen(d);
     kbFocus = null;
     if (d.def.elevator) { openElevator(); return; }                  // the lift → interactive call panel, not a plain cutscene
-    if (captions) captions.announce(`觀看：${d.def.title}`);
-    playCutscene(d.def.cutsceneId);
+    if (captions) captions.announce(`${viewLabel} · ${d.def.title}`);
+    playCutscene(d.def.cutsceneId, options);
   }
 
   // glide the walker to a STATION pose (touch/no-lock): ease pos+quat like a CUT_OUT, then hand back to walk
@@ -517,7 +537,8 @@ export function startTour(ctx) {
     const cs = typeof csId === 'string' ? csById[csId] : csId;
     if (!cs) { console.warn('[tour] no cutscene', csId); return; }
     if (player.inSegment() || blend || localCut || glide) return;   // one cutscene at a time (never over a glide/local)
-    if ((cooldownUntil[csId] || 0) > clockT) return;
+    // The visible button must work immediately after a visitor skips the entry film.
+    if (!opts.explicit && (cooldownUntil[csId] || 0) > clockT) return;
 
     // camera ownership → exclusive (invariant #3). Gating fp.update() is NOT enough: PointerLockControls'
     // onMouseMove writes camera.quaternion directly WHILE LOCKED, so it must be disabled too (pointer stays
@@ -658,8 +679,8 @@ export function startTour(ctx) {
       const id = focused ? focused.def.id : null;
       if (id !== promptId) {
         promptId = id;
-        captions.prompt(focused ? focused.def.title : null);
-        if (focused) captions.announce(`${focused.def.title} · Enter 或 E 觀看`);   // hotspot focus → SR
+        showPrompt(focused);
+        if (focused) captions.announce(`${focused.def.title} · ${viewLabel}`);   // hotspot focus → SR
       }
     }
     if (focused && (eEdge || enterNow) && (focused.def.cutsceneId || focused.def.elevator)) activateDisc(focused);   // activation → SR + cutscene / the lift

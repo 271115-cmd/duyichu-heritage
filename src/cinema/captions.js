@@ -8,7 +8,7 @@
      caption CARD from the supplied `texts` map (title + one line, fade in ~0.6s
      at gaze-lock, fade out on release/beat end).
 
-   Plus: the compact hotspot PROMPT chip (title + 「E · 細看」) for tour, and ONE
+   Plus: the compact hotspot PROMPT button for tour, and ONE
    role="status" aria-live="polite" region announcing DWELL captions only.
    ============================================================ */
 
@@ -27,10 +27,13 @@ const CSS = `
 .cin-prompt{position:fixed;left:50%;bottom:max(96px, env(safe-area-inset-bottom, 96px));
   transform:translateX(-50%);padding:9px 18px;background:rgba(15,10,6,.82);
   border:1px solid rgba(212,175,55,.22);border-radius:2px;color:#efe6d2;z-index:90;
-  pointer-events:none;opacity:0;transition:opacity .35s ease;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .35s ease;white-space:normal;
   font-family:'Noto Serif SC','Songti SC',serif;font-size:13px;letter-spacing:.12em;}
-.cin-prompt.cin-on{opacity:1;}
-.cin-prompt .k{opacity:.6;margin-left:.9em;font-size:12px;}
+.cin-prompt.cin-on{opacity:1;pointer-events:auto;cursor:pointer;touch-action:manipulation;
+  min-height:44px;width:max-content;max-width:92vw;}
+.cin-prompt:focus-visible{outline:2px solid #efe6d2;outline-offset:3px;}
+.cin-prompt .k{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;
+  opacity:.95;margin-left:.9em;font-size:12px;}
 .cin-hint{position:fixed;left:50%;top:max(24px, env(safe-area-inset-top, 24px));
   transform:translateX(-50%);padding:9px 18px;background:rgba(15,10,6,.82);
   border:1px solid rgba(212,175,55,.22);border-radius:2px;color:#efe6d2;z-index:91;
@@ -50,9 +53,10 @@ export function createCaptions({ reduce = false, texts = {} } = {}) {
   card.setAttribute('aria-hidden', 'true');          // the aria-live region is the SR channel (no double announce)
   document.body.appendChild(card);
 
-  const prompt = document.createElement('div');
+  const prompt = document.createElement('button');
+  prompt.type = 'button';
   prompt.className = 'cin-prompt';
-  prompt.setAttribute('aria-hidden', 'true');
+  prompt.hidden = true;
   document.body.appendChild(prompt);
 
   const hint = document.createElement('div');        // transient control hint (top-center; pointer-lock fallback)
@@ -114,10 +118,18 @@ export function createCaptions({ reduce = false, texts = {} } = {}) {
       // announce DWELL captions (the loud/quiet rhythm: quiet beats stay silent)
       if (payload.dwell && texts[id]) say(`${texts[id].title_cn}。${texts[id].line_cn || ''}`);
     },
-    // compact tour prompt: title + E·細看 (null hides)
-    prompt(title) {
-      if (title) { prompt.innerHTML = ''; const s = document.createElement('span'); s.lang = 'zh-Hant'; s.textContent = title; const k = document.createElement('span'); k.className = 'k'; k.textContent = 'E · 細看'; prompt.appendChild(s); prompt.appendChild(k); prompt.classList.add('cin-on'); }
-      else prompt.classList.remove('cin-on');
+    prompt(title, action, activate) {
+      prompt.hidden = !title;
+      prompt.classList.toggle('cin-on', !!title);
+      prompt.onclick = title ? activate : null;
+      if (!title) return;
+      const name = document.createElement('span');
+      name.lang = 'zh-Hant';
+      name.textContent = title;
+      const label = document.createElement('span');
+      label.className = 'k';
+      label.textContent = action;
+      prompt.replaceChildren(name, label);
     },
     dispose() { clearTimeout(hideT); clearTimeout(hintT); hideFigure(); style.remove(); card.remove(); prompt.remove(); hint.remove(); live.remove(); },
   };

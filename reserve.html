@@ -74,10 +74,11 @@
             <button class="blockbtn" type="submit" data-i18n="ct.submit">Review request</button>
           </form>
 
-          <div class="reserve-confirm" id="r-confirm" role="status" aria-live="polite" hidden>
+          <div class="reserve-confirm" id="r-confirm" tabindex="-1" role="status" aria-live="polite" hidden>
             <div class="rc-status"><strong data-i18n="v.book.confirmTitle">Reservation request</strong> · <span data-i18n="v.book.status">Not sent yet</span></div>
             <p class="rc-body" data-i18n="v.book.confirmBody">Send these details by email or copy them into a message to the restaurant. Your table is booked once the restaurant confirms.</p>
             <pre class="rc-details" id="rc-details"></pre>
+            <button type="button" class="blockbtn blockbtn--plain" id="rc-edit" data-i18n="v.book.edit">Edit details</button>
             <div class="rc-actions">
               <a class="blockbtn" id="rc-email" href="#"><span data-i18n="v.book.sendEmail">Open email app</span></a>
               <button type="button" class="blockbtn blockbtn--plain" id="rc-copy" data-i18n="v.book.copy">Copy details</button>
