@@ -92,7 +92,10 @@ export function chooseRegion(start=initial) {
     for (const [i,item] of [...list.children].entries()) item.setAttribute('aria-selected',String(i===active));
     const item=list.children[active]; field.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});
   });
-  dialog.addEventListener('keydown',event=>event.stopPropagation());
+  // Keep native scrolling inside the modal without triggering the homepage scene controls.
+  for (const type of ['wheel','touchstart','touchmove','touchend','touchcancel','keydown']) {
+    dialog.addEventListener(type, event => event.stopPropagation(), { passive: true });
+  }
   dialog.addEventListener('pointerdown',e=>{if(!e.target.closest('.dy-area'))closeList()});
   dialog.addEventListener('cancel',event=>{if(!list.hidden){event.preventDefault();closeList()}});
   dialog.addEventListener('close',()=>dialog.remove());
