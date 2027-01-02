@@ -150,6 +150,37 @@ const copy = {
 };
 
 export function applyPageLabels(T) {
+  T['home.hoursTime'] = {
+    "en": "daily from 10 am to 9 pm",
+    "zh": "每日 10:00 至 21:00",
+    "ja": "毎日 10:00〜21:00",
+    "ko": "매일 10:00부터 21:00까지",
+    "fr": "tous les jours de 10 h à 21 h",
+    "de": "täglich von 10 bis 21 Uhr",
+    "es": "todos los días de 10 a 21 h",
+    "ru": "ежедневно с 10:00 до 21:00"
+  };
+  T['home.zoom'] = {
+    "en": "Enlarge plaques",
+    "zh": "放大查看牌匾",
+    "ja": "銘板を拡大",
+    "ko": "현판 크게 보기",
+    "fr": "Agrandir les plaques",
+    "de": "Tafeln vergrößern",
+    "es": "Ampliar placas",
+    "ru": "Увеличить таблички"
+  };
+  T['home.awardsCaption'] = {
+    "en": "China Time Honored Brand. National Intangible Cultural Heritage, the craft of making Duyichu shaomai.",
+    "zh": "中华老字号。国家级非物质文化遗产，都一处烧麦制作技艺。",
+    "ja": "中華老字号。国家級無形文化遺産、都一処の焼売作りの技。",
+    "ko": "중화 라오쯔하오. 중국 국가급 무형문화유산, 두이추의 사오마이 제조 기법.",
+    "fr": "Marque historique de Chine. La fabrication des shaomai de Duyichu est inscrite au patrimoine culturel immatériel national.",
+    "de": "Traditionsmarke Chinas. Die Herstellung der Shaomai von Duyichu gehört zum nationalen immateriellen Kulturerbe.",
+    "es": "Marca histórica de China. La elaboración de los shaomai de Duyichu forma parte del patrimonio cultural inmaterial nacional.",
+    "ru": "Историческая марка Китая. Искусство приготовления шаомай в Дуичу входит в список национального нематериального культурного наследия."
+  };
+
   // Shared captions keep their original separators outside English.
   for (const [key, en, original] of [
     ["archive.volume", "卷 I, 1738, 今", "卷 I · 1738 — 今"],

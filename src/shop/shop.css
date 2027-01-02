@@ -353,3 +353,21 @@
 
 .shop-page .link-hot, .shop-page .pdp-back:hover { color: #9c340e; font-size: 14px; }
 .shop-page .ph-mark { color: #584b3c; }
+.shop-page .pdp-back { font-size:14px; color:#514a42; }
+.shop-page .gtile-name { font-size:14px; line-height:1.4; }
+.pdp-photos { min-width:0; }
+.pdp-thumbs { display:none; }
+@media(max-width:1024px) {
+  #pdp .pdp-back { padding-block:12px; line-height:20px; }
+  .pdp-photos .pdp-gallery { flex-direction:row; gap:0; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .pdp-photos .pdp-media { flex:0 0 100%; min-width:0; height:clamp(160px,37svh,490px); scroll-snap-align:start; }
+  .pdp-photos .pdp-media img { object-fit:contain; }
+  .pdp-thumbs { display:flex; gap:8px; justify-content:center; margin-top:7px; }
+  .pdp-thumb { position:relative; width:44px; height:44px; background:var(--media); border:1px solid transparent; overflow:hidden; cursor:pointer; }
+  .pdp-thumb[aria-pressed=true] { border-color:var(--ink); }
+  .pdp-thumb .ph-mark { font-size:16px; }
+  .pdp-photos + .pdp-info { padding-top:12px; }
+  .pdp-info :is(.pdp-hr,.pdp-group,.pdp-add) { margin-top:12px; }
+  .pdp-info .pdp-add { height:50px; }
+  @media(max-height:740px) { .pdp-photos .pdp-media { height:28svh; } }
+}

@@ -54,3 +54,6 @@
 /* .reveal fade-in is handled site-wide by `.js-ready .reveal` + site.js (visible without JS) */
 
 .mstr-role, .mstr-fact-en { font-size: 16px; line-height: 1.45; }
+.mstr-hero::after { background:linear-gradient(transparent 30%,rgba(15,9,4,.74) 74%,rgba(10,6,2,.9)); }
+.mstr-hero .mstr-eyebrow { color:#ffda9e; font-size:14px; line-height:1.55; text-shadow:0 1px 4px #000; }
+.mstr-hero .mstr-name .mstr-en { color:#fff; }

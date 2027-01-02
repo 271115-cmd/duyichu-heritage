@@ -35,8 +35,8 @@ export const UI = {
   'sort.priceDesc':{ en: 'Highest price first', zh: '价格：从高到低',
     ja: '価格：高い順', ko: '가격: 높은 순', fr: 'Prix : décroissant', de: 'Preis: absteigend', es: 'Precio: de mayor a menor', ru: 'Цена: по убыванию' },
 
-  'pdp.back':     { en: 'All', zh: '← 全部',
-    ja: '← 一覧', ko: '← 전체', fr: '← Tout', de: '← Alle', es: '← Todo', ru: '← Все' },
+  'pdp.back': { en: 'Back to gifts', zh: '返回礼品店', ja: 'ギフト一覧に戻る', ko: '선물 목록으로 돌아가기',
+    fr: 'Retour aux cadeaux', de: 'Zurück zu den Geschenken', es: 'Volver a los regalos', ru: 'Вернуться к подаркам' },
   'pdp.add':      { en: 'Add to bag', zh: '加入购物袋',
     ja: 'バッグに追加', ko: '장바구니에 담기', fr: 'Ajouter au panier', de: 'In den Warenkorb', es: 'Añadir a la bolsa', ru: 'Добавить в корзину' },
   'pdp.added':    { en: 'Added', zh: '已加入 ✓',

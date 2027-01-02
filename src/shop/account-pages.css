@@ -196,3 +196,4 @@
   .wish-tile:hover .media-img { transform: none; }
   .bag-acc__body { transition: none; }
 }
+.acct-label { font-size:14px; color:#45403b; }

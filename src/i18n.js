@@ -245,7 +245,7 @@ export const T = {
 
   // ── location cards (en included: the SVG map markers read these via t()) ──
   'loc.1.name': { en:`Qianmen`, zh:`前门店`, ja:`前門店`, ko:`첸먼점`, fr:`Qianmen`, de:`Qianmen`, es:`Qianmen`, ru:`Цяньмэнь` },
-  'loc.1.desc': { en:`36 Qianmen St, Since 1738`, zh:`前门大街 36 号 · 始于 1738`, ja:`前門大街 36 号 · 創業 1738`, ko:`첸먼대街 36호 · 1738년`, fr:`36 rue Qianmen · Depuis 1738`, de:`Qianmen-Str. 36 · Seit 1738`, es:`Calle Qianmen 36 · Desde 1738`, ru:`ул. Цяньмэнь, 36 · с 1738` },
+  'loc.1.desc': { en:`38 Qianmen St, Since 1738`, zh:`前门大街 38 号 · 始于 1738`, ja:`前門大街 38 号 · 創業 1738`, ko:`첸먼다제 38호 · 1738년`, fr:`38 rue Qianmen · Depuis 1738`, de:`Qianmen-Str. 38 · Seit 1738`, es:`Calle Qianmen 38 · Desde 1738`, ru:`ул. Цяньмэнь, 38 · с 1738` },
   'loc.2.name': { en:`Yongdingmen`, zh:`永定门店`, ja:`永定門店`, ko:`융딩먼점`, fr:`Yongdingmen`, de:`Yongdingmen`, es:`Yongdingmen`, ru:`Юндинмэнь` },
   'loc.2.desc': { en:`Yongdingmen Inner East St`, zh:`永定门内东街`, ja:`永定門内東街`, ko:`융딩먼 내 동街`, fr:`Rue Est intérieure de Yongdingmen`, de:`Yongdingmen Innere Oststr.`, es:`Calle Este interior de Yongdingmen`, ru:`Юндинмэнь, Внутр. Восточная ул.` },
   'loc.3.name': { en:`Fangzhuang`, zh:`方庄店`, ja:`方荘店`, ko:`팡좡점`, fr:`Fangzhuang`, de:`Fangzhuang`, es:`Fangzhuang`, ru:`Фанчжуан` },
@@ -257,7 +257,7 @@ export const T = {
   'h.visit.brand': { zh:`都一处 —<br>京城<br><span style="color:var(--accent);">别无二处。</span>`, ja:`都一处 —<br>ただ<br><span style="color:var(--accent);">一つの場所。</span>`, ko:`都一处 —<br>오직<br><span style="color:var(--accent);">이곳뿐.</span>`, fr:`都一处 —<br>le lieu<br><span style="color:var(--accent);">unique.</span>`, de:`都一处 —<br>der einzige<br><span style="color:var(--accent);">Ort.</span>`, es:`都一处 —<br>el único<br><span style="color:var(--accent);">lugar.</span>`, ru:`都一处 —<br>единственное<br><span style="color:var(--accent);">место.</span>` },
   'h.visit.col1':  { zh:`到访`, ja:`来店`, ko:`방문`, fr:`Visite`, de:`Besuch`, es:`Visita`, ru:`Визит` },
   'h.visit.col2':  { zh:`目录`, ja:`目次`, ko:`목차`, fr:`Index`, de:`Index`, es:`Índice`, ru:`Разделы` },
-  'h.visit.addr1': { zh:`前门大街 36 号`, ja:`前門大街 36 号`, ko:`첸먼대街 36호`, fr:`36 rue Qianmen`, de:`Qianmen-Straße 36`, es:`Calle Qianmen, 36`, ru:`ул. Цяньмэнь, 36` },
+  'h.visit.addr1': { zh:`前门大街 38 号`, ja:`前門大街 38 号`, ko:`첸먼다제 38호`, fr:`38 rue Qianmen`, de:`Qianmen-Straße 38`, es:`Calle Qianmen, 38`, ru:`ул. Цяньмэнь, 38` },
   'h.visit.addr2': { zh:`北京市东城区`, ja:`北京市東城区`, ko:`베이징 둥청구`, fr:`Dongcheng, Pékin`, de:`Dongcheng, Peking`, es:`Dongcheng, Pekín`, ru:`Дунчэн, Пекин` },
   'h.visit.copy':  { zh:`都一处烧卖馆 · 版权所有`, ja:`都一处 焼売館 · 版権所有`, ko:`都一处 사오마이관 · 판권 소유`, fr:`都一处 Shaomai · Tous droits réservés`, de:`都一处 Shaomai · Alle Rechte vorbehalten`, es:`都一处 Shaomai · Todos los derechos reservados`, ru:`都一处 Шаомай · Все права защищены` },
 
@@ -413,7 +413,7 @@ export const T = {
 
   'hz.endure.kicker':{ zh:`第五章 · 新的时代` },
   'hz.endure.title': { zh:`字号长存` },
-  'hz.endure.body':  { zh:`1949 年后，铺子成了公私合营的字号；常来吃饭的郭沫若，为它题了一方新匾。1964 年，它迁到如今的前门大街三十六号。老字号曾一度被搁下——1981 年，"都一处"三个字，重新挂回了门楣之上。` },
+  'hz.endure.body':  { zh:`1949 年后，铺子成了公私合营的字号；常来吃饭的郭沫若，为它题了一方新匾。1964 年，它迁至前门大街新址。老字号曾一度被搁下——1981 年，"都一处"三个字，重新挂回了门楣之上。` },
   'hz.endure.cap':   { zh:`公私合营 · 郭沫若题匾 · 1964 迁前门大街 · 1981 复名。` },
 
   'hz.craft.kicker': { zh:`第六章 · 一门手艺` },
@@ -455,7 +455,7 @@ export const T = {
   'hz.tl.tongzhi.yr':{ zh:`同治年间` },
   'hz.tl.tongzhi':   { zh:`<b>烧麦</b>与炸三角，成了这家的招牌。` },
   'hz.tl.1956':      { zh:`转为<b>公私合营</b>；郭沫若为其题写新匾。` },
-  'hz.tl.1964':      { zh:`迁入如今的<b>前门大街三十六号</b>。` },
+  'hz.tl.1964':      { zh:`迁入<b>前门大街新址</b>。` },
   'hz.tl.1981':      { zh:`<b>"都一处"</b>之名，重挂门楣。` },
   'hz.tl.2008':      { zh:`烧麦制作技艺列入<b>国家级非物质文化遗产</b>名录。` },
   'hz.tl.now.yr':    { zh:`今天` },
@@ -491,7 +491,7 @@ export const T = {
   // ── contact ──
   'ct.idx':   { zh:`到访`, ja:`来店`, ko:`방문`, fr:`Visite`, de:`Besuch`, es:`Visita`, ru:`Визит` },
   'ct.tag':   { zh:`前门 · 北京`, ja:`前門 · 北京`, ko:`첸먼 · 베이징`, fr:`Qianmen · Pékin`, de:`Qianmen · Peking`, es:`Qianmen · Pekín`, ru:`Цяньмэнь · Пекин` },
-  'ct.addr':  { zh:`北京市东城区前门大街 36 号`, ja:`北京市東城区 前門大街 36 号`, ko:`베이징 둥청구 첸먼대街 36호`, fr:`36 rue Qianmen, Dongcheng, Pékin`, de:`Qianmen-Straße 36, Dongcheng, Peking`, es:`Calle Qianmen 36, Dongcheng, Pekín`, ru:`Пекин, Дунчэн, ул. Цяньмэнь, 36` },
+  'ct.addr':  { zh:`北京市东城区前门大街 38 号`, ja:`北京市東城区 前門大街 38 号`, ko:`베이징 둥청구 첸먼다제 38호`, fr:`38 rue Qianmen, Dongcheng, Pékin`, de:`Qianmen-Straße 38, Dongcheng, Peking`, es:`Calle Qianmen 38, Dongcheng, Pekín`, ru:`Пекин, Дунчэн, ул. Цяньмэнь, 38` },
   'ct.title': { zh:`唯一<br><em>之所</em>`, ja:`唯一<br>の<em>場所</em>`, ko:`오직<br>이 <em>곳</em>`, fr:`Le lieu<br><em>unique</em>`, de:`Der einzige<br><em>Ort</em>`, es:`El <em>único</em><br>lugar`, ru:`Единственное<br><em>место</em>` },
   'ct.sub':   { zh:`一张 {YEARS} 年的餐桌，仍设于老北京之心。`, ja:`{YEARS}年つづく食卓は、今も古き北京の中心にある。`, ko:`{YEARS}년의 식탁이 여전히 옛 베이징의 한가운데 놓여 있다.`, fr:`Une table de {YEARS} ans, toujours dressée au cœur du vieux Pékin.`, de:`Ein {YEARS} Jahre alter Tisch, noch immer im Herzen des alten Peking gedeckt.`, es:`Una mesa de {YEARS} años, aún puesta en el corazón del viejo Pekín.`, ru:`Стол с {YEARS}-летней историей всё так же накрыт в сердце старого Пекина.` },
   'ct.reserve.idx': { zh:`预订`, ja:`予約`, ko:`예약`, fr:`Réserver`, de:`Reservieren`, es:`Reservar`, ru:`Бронь` },
@@ -514,7 +514,7 @@ export const T = {
   'ct.wechat': { zh:`微信预订`, ja:`WeChat 予約`, ko:`위챗 예약`, fr:`Réserver sur WeChat`, de:`WeChat-Buchung`, es:`Reserva por WeChat`, ru:`Бронь в WeChat` },
   'ct.wechatNote': { zh:`扫码添加，即时预订与确认`, ja:`スキャンして追加、その場で予約・確認`, ko:`스캔하여 추가, 즉시 예약·확인`, fr:`Scannez pour nous ajouter — réservation et confirmation instantanées`, de:`Scannen, um uns hinzuzufügen — sofortige Buchung und Bestätigung`, es:`Escanee para añadirnos — reserva y confirmación al instante`, ru:`Отсканируйте, чтобы добавить нас — мгновенная бронь и подтверждение` },
   'ct.direct': { zh:`直接联系`, ja:`お問い合わせ`, ko:`직접 연락`, fr:`Contact direct`, de:`Direkter Kontakt`, es:`Contacto directo`, ru:`Прямая связь` },
-  'ct.hoursLine': { zh:`前门大街 36 号 · 每日 10:00 — 21:00`, ja:`前門大街 36 号 · 毎日 10:00 — 21:00`, ko:`첸먼대街 36호 · 매일 10:00 — 21:00`, fr:`36 rue Qianmen · tous les jours 10h00 — 21h00`, de:`Qianmen-Str. 36 · täglich 10:00 — 21:00`, es:`Calle Qianmen 36 · todos los días 10:00 — 21:00`, ru:`ул. Цяньмэнь, 36 · ежедневно 10:00 — 21:00` },
+  'ct.hoursLine': { zh:`前门大街 38 号 · 每日 10:00 — 21:00`, ja:`前門大街 38 号 · 毎日 10:00 — 21:00`, ko:`첸먼다제 38호 · 매일 10:00 — 21:00`, fr:`38 rue Qianmen · tous les jours 10h00 — 21h00`, de:`Qianmen-Str. 38 · täglich 10:00 — 21:00`, es:`Calle Qianmen 38 · todos los días 10:00 — 21:00`, ru:`ул. Цяньмэнь, 38 · ежедневно 10:00 — 21:00` },
 
   // ── reservation confirmation (used by the contact inline script via t()) ──
   'ct.success':  { en:`Your request is ready, send the email that just opened, or scan the WeChat code to confirm instantly.`, zh:`您的预订请求已生成——请发送刚刚打开的邮件，或扫描微信二维码即时确认。`, ja:`ご予約リクエストを作成しました。開いたメールを送信するか、WeChat コードをスキャンしてその場で確定してください。`, ko:`예약 요청이 준비되었습니다. 방금 열린 이메일을 보내거나 위챗 코드를 스캔해 즉시 확정하세요.`, fr:`Votre demande est prête — envoyez l'e-mail qui vient de s'ouvrir, ou scannez le code WeChat pour confirmer aussitôt.`, de:`Ihre Anfrage ist bereit — senden Sie die soeben geöffnete E-Mail oder scannen Sie den WeChat-Code zur sofortigen Bestätigung.`, es:`Su solicitud está lista — envíe el correo que acaba de abrirse o escanee el código de WeChat para confirmar al instante.`, ru:`Ваш запрос готов — отправьте только что открывшееся письмо или отсканируйте код WeChat для мгновенного подтверждения.` },
@@ -1046,12 +1046,12 @@ const _fillDrafts = {
   "ru": "Глава пятая · Республика"
  },
  "hz.endure.body": {
-  "ja": "1949年ののち、店は公私合営の字号となった。常連であった詩人 Guo Moruo が、新たな扁額を揮毫した。1964年、店は現在の Qianmen 大街36号へ移った。その古き名は一時のあいだ棚上げにされ——1981年、「都一处」の三文字が、ふたたび門楣に掲げられた。",
-  "ko": "1949년 이후, 가게는 공사합영(公私合營)의 상호가 되었다. 단골이던 시인 Guo Moruo가 새 편액을 써 주었다. 1964년, 가게는 지금의 Qianmen 대가 36호로 옮겼다. 그 옛 이름은 한동안 밀려나 있었으나——1981년, ‘都一处’ 세 글자가 다시 문 위에 내걸렸다.",
-  "fr": "Après 1949, la boutique devint une maison à gestion mixte public-privé ; le poète Guo Moruo, habitué de ses tables, lui traça une nouvelle enseigne. En 1964, elle s'installa à son adresse actuelle, au 36 de la rue Qianmen. Son ancien nom fut, un temps, mis de côté — et en 1981, les caractères 都一处 furent de nouveau hissés au-dessus de la porte.",
-  "de": "Nach 1949 wurde der Laden zu einem gemischt staatlich-privaten Haus; der Dichter Guo Moruo, Stammgast an seinen Tischen, schrieb ihm ein neues Schild. 1964 zog er an seine heutige Adresse, Qianmen-Straße Nr. 36. Sein alter Name wurde eine Zeit lang beiseitegelegt — und 1981 wurde 都一处 wieder über der Tür angebracht.",
-  "es": "Después de 1949, el local pasó a ser una casa de gestión mixta público-privada; el poeta Guo Moruo, asiduo de sus mesas, le trazó un nuevo letrero. En 1964 se trasladó a su dirección actual, el número 36 de la calle Qianmen. Su antiguo nombre quedó, por un tiempo, apartado — y en 1981, los caracteres 都一处 se alzaron de nuevo sobre la puerta.",
-  "ru": "После 1949 года лавка стала предприятием совместного государственно-частного управления; поэт Guo Moruo, завсегдатай её столов, начертал ей новую вывеску. В 1964 году она переехала по нынешнему адресу — улица Qianmen, дом 36. Её старое имя на время отложили — а в 1981 году знаки 都一处 вновь подняли над дверью."
+  "ja": "1949年ののち、店は公私合営の字号となった。常連であった詩人 Guo Moruo が、新たな扁額を揮毫した。1964年、店は Qianmen 大街へ移った。その古き名は一時のあいだ棚上げにされ——1981年、「都一处」の三文字が、ふたたび門楣に掲げられた。",
+  "ko": "1949년 이후, 가게는 공사합영(公私合營)의 상호가 되었다. 단골이던 시인 Guo Moruo가 새 편액을 써 주었다. 1964년, 가게는 Qianmen 대가로 옮겼다. 그 옛 이름은 한동안 밀려나 있었으나——1981년, ‘都一处’ 세 글자가 다시 문 위에 내걸렸다.",
+  "fr": "Après 1949, la boutique devint une maison à gestion mixte public-privé ; le poète Guo Moruo, habitué de ses tables, lui traça une nouvelle enseigne. En 1964, elle s'installa rue Qianmen. Son ancien nom fut, un temps, mis de côté — et en 1981, les caractères 都一处 furent de nouveau hissés au-dessus de la porte.",
+  "de": "Nach 1949 wurde der Laden zu einem gemischt staatlich-privaten Haus; der Dichter Guo Moruo, Stammgast an seinen Tischen, schrieb ihm ein neues Schild. 1964 zog er in die Qianmen-Straße. Sein alter Name wurde eine Zeit lang beiseitegelegt — und 1981 wurde 都一处 wieder über der Tür angebracht.",
+  "es": "Después de 1949, el local pasó a ser una casa de gestión mixta público-privada; el poeta Guo Moruo, asiduo de sus mesas, le trazó un nuevo letrero. En 1964 se trasladó a la calle Qianmen. Su antiguo nombre quedó, por un tiempo, apartado — y en 1981, los caracteres 都一处 se alzaron de nuevo sobre la puerta.",
+  "ru": "После 1949 года лавка стала предприятием совместного государственно-частного управления; поэт Guo Moruo, завсегдатай её столов, начертал ей новую вывеску. В 1964 году она переехала на улицу Qianmen. Её старое имя на время отложили — а в 1981 году знаки 都一处 вновь подняли над дверью."
  },
  "hz.seasons.pin": {
   "ja": "蓮の葉のように薄いあの縁は、走槌で延ばされる——幾つもの頭を持つこの麺棒は、ほかのどの厨房にも見あたらない。小麦粉から蒸籠まで、そのあいだには十六の工程があり、そのどれもが手仕事である。",
@@ -2246,12 +2246,12 @@ const _fillDrafts = {
   "ru": "Почти три века — в восьми датах"
  },
  "hz.tl.1964": {
-  "ja": "現在の地、<b>Qianmen通り36番地</b>へ移転する。",
-  "ko": "오늘날의 자리인 <b>Qianmen 거리 36호</b>로 옮기다.",
-  "fr": "S'installe à son emplacement actuel, <b>36 rue Qianmen</b>.",
-  "de": "Zieht an seinen heutigen Standort, <b>Qianmen-Straße Nr. 36</b>.",
-  "es": "Se traslada a su sede actual, <b>calle Qianmen n.º 36</b>.",
-  "ru": "Переезжает на нынешнее место, <b>улица Qianmen, дом 36</b>."
+  "ja": "<b>Qianmen通り</b>へ移転する。",
+  "ko": "<b>Qianmen 거리</b>로 옮기다.",
+  "fr": "S'installe <b>rue Qianmen</b>.",
+  "de": "Zieht in die <b>Qianmen-Straße</b>.",
+  "es": "Se traslada a la <b>calle Qianmen</b>.",
+  "ru": "Переезжает на <b>улицу Qianmen</b>."
  },
  "faq.eyebrow": {
   "ja": "ご来店の前に",

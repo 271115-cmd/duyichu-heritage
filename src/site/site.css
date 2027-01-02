@@ -1904,3 +1904,88 @@ html:lang(zh) .serving .name .han, html:lang(zh) .house-card__name .en { display
 .taxi-copy { border-color: #f0bca5; }
 .taxi-copy:hover { background: #672106; border-color: white; }
 html:is(:lang(de), :lang(ru)) #reserve .section-title { font-size: clamp(30px, 4vw, 65px); line-height: 1.04; }
+
+/* Keep the existing deck. Let taller translations scroll inside each chapter. */
+.film-on .film-scene:not(#intro):not(#home) {
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
+  scroll-padding-block:118px 60px; scrollbar-width:thin;
+}
+.film-on :is(.slide-pad,.footer.ft).film-scene {
+  justify-content:safe center; padding-block:8px 10px; border-block:solid transparent; border-block-width:110px 48px; scroll-padding-block:8px;
+}
+.film-on :is(.slide-pad,.footer.ft).film-scene > * { flex-shrink:0; }
+.film-on :is(#craft,#recognition,#heritage) { align-items:safe center; }
+.film-on :is(#craft,#recognition) { padding-block:118px 58px; }
+.film-home :is(.section-title,.statement,.blockbtn,.home-tile__label) {
+  word-break:normal; overflow-wrap:break-word; text-wrap:balance;
+}
+.film-home #craft .craft-onramp__text { width:min(65vw,960px); }
+.film-home #craft .section-title { font-size:clamp(34px,4.6vw,78px); line-height:1.04; }
+.film-home #heritage .statement { font-size:clamp(45px,6.8vw,112px); }
+@media(min-width:761px) {
+  .film-home #heritage .hz-band-text { width:51vw; padding-inline:4vw; align-self:safe center; }
+}
+.film-home #visit .house-card__photo { height:clamp(135px,22svh,280px); aspect-ratio:auto; }
+.film-home #visit :is(.facts,.scene-cta,.houses-nav) { margin-top:1.6svh; }
+.houses-nav button { border-color:#aaa39c; color:#fff; }
+.houses-nav button:disabled { opacity:.55; }
+.film-home .recognition-cap { font-size:clamp(15px,1.4vw,18px); line-height:1.55; color:#f4dfc2; margin:1.8vh auto 0; max-width:60ch; }
+.award-view { display:block; color:#fff; text-decoration:underline; text-underline-offset:4px; cursor:zoom-in; }
+.award-view span { display:inline-block; padding:14px; font-size:14px; }
+.award-view .recognition-plaques { margin-top:3vh; }
+.film-home #reserve .blockbtn { background:var(--hot-ink); border-color:var(--hot-ink); color:#fff; line-height:1.15; }
+.film-home #reserve .blockbtn:hover { background:#191613; }
+.footer.ft :is(.ft-news__note,.ft-social__en,.ft-copy) { font-size:13px; line-height:1.5; color:#cecbc7; }
+.ft-col.open .ft-col__links { max-height:none; }
+.film-home:not(.scene-light) .header { background:linear-gradient(#000b,#0009 65%,transparent); }
+.film-home.scene-light .header { background:linear-gradient(white 60%,transparent); }
+body:is(.scene-light,.nav-menu-open,.cs-open,.subpage:not(.subpage-dark),.shop-page) .header .btn-hot,
+body.film-home .header:hover .btn-hot { color:var(--hot-ink); }
+.film-home .mosaic-mark::before {
+  background:radial-gradient(closest-side at 50% 63%,#000e 0%,#000c 48%,transparent 100%);
+}
+.film-home .mosaic-mark .sub { font-size:14px; padding-inline:6vw; letter-spacing:.16em; line-height:1.55; }
+.film-home .mosaic-mark :is(.sub,.btn-hot), .film-home:not(.scene-light) .header:not(:hover) .btn-hot { color:#ffb18a; text-shadow:0 1px 4px #000; }
+.film-home .mosaic-cta .btn { min-height:44px; display:inline-flex; align-items:center; text-shadow:0 1px 5px #000; }
+.film-home .home-scroll,.film-home .film-counter { color:white; font-size:13px; text-shadow:0 1px 4px #000,0 0 8px #000; }
+.film-home .film-counter .film-sep { opacity:.85; }
+body.film-home.scene-light .film-counter { color:#191613; text-shadow:0 1px 4px white; }
+.film-on #home .home-scroll { bottom:62px; }
+.header :is(.nav-toggle,.hd-search,.hd-ico,.hd-cart,.hd-contact) { min-height:44px; min-width:44px; justify-content:center; align-items:center; }
+.header :is(.hd-ico,.hd-cart,.hd-search) { margin-inline:-10px; }
+.header .hd-cart-badge,.header .hd-saved-badge { top:3px; right:0; background:var(--hot-ink); }
+@media(max-width:760px) {
+  .header .nav-toggle { margin-inline:-11px; }
+  .header .col-4 { gap:22px; }
+  .film-home #heritage .hz-band-img { height:40svh; }
+  .film-home #heritage .hz-band-text { padding:3svh 22px 62px; }
+  .film-home #craft .craft-onramp__text { width:100%; padding:0 6vw; margin-top:auto; }
+  .film-home #craft .section-title { font-size:9vw; }
+  .film-home :is(#recognition,#visit,#explore,#reserve) .section-title { font-size:min(9vw,52px); line-height:1.07; }
+  .film-home:lang(de) :is(#recognition,#visit,#explore,#reserve) .section-title,
+  .film-home:lang(ru) :is(#recognition,#visit,#explore,#reserve) .section-title { font-size:min(7.6vw,48px); }
+  .film-home #visit .house-card__photo { height:clamp(112px,18svh,170px); }
+  .film-home .mosaic-mark .sub { letter-spacing:.095em; }
+  .film-home .mosaic-mark::before { width:180vw; height:98svh; }
+  .film-home .mosaic-cta { gap:5vw; }
+}
+body:not(.sm-static):not(.no-webgl) .sm-stage-sticky { height:calc(100svh - 96px); top:96px; }
+body:not(.sm-static):not(.no-webgl) .sm-viewer { bottom:clamp(145px,22svh,195px); }
+body:not(.sm-static):not(.no-webgl) .sm-label { bottom:4svh; }
+.sm-fx-idx { font-size:14px; color:#ffbd88; }
+.sm-fx-en { font-size:clamp(15px,1.15vw,17px); color:#f5ecdf; }
+.film-on :is(#visit,#explore,#reserve,footer.ft).film-scene { scroll-padding-block:8px; }
+.film-home #visit .house-card__body { padding-block:12px; }
+.film-home #visit .house-card__dir { padding-top:9px; }
+.film-home #visit .houses { margin-top:1.5svh; }
+.film-home #visit .facts { font-size:clamp(16px,2vw,30px); line-height:1.2; }
+.film-home #visit .scene-cta { line-height:1.25; }
+.film-home #craft .hz-kicker,.film-home #craft .eyebrow { color:#ffbb93; text-shadow:0 1px 4px #000; }
+.film-home #craft .craft-onramp__scrim { background:linear-gradient(90deg,#060402ef,#060402a6 46%,transparent 80%); }
+@media(max-width:760px) {
+  .film-home #craft .craft-onramp__scrim { background:linear-gradient(transparent 20%,#060402b8 54%,#060402f0); }
+  .film-home #visit .houses-hint { margin-bottom:8px; }
+  .film-home #visit .house-card__body { padding-inline:14px; gap:2px; }
+  .film-home #visit .house-card__name .en { letter-spacing:.08em; }
+  .film-home #visit :is(.facts,.scene-cta) { margin-top:7px; }
+}

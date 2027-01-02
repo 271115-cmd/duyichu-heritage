@@ -28,3 +28,7 @@ html:has(#dy-region[open]) { overflow: hidden; overscroll-behavior: none; }
 #dy-region button { display:block; margin:50px 0 0 1px; width:99%; height:37px; border:none; background:#666; color:#fff; font-size:13px;letter-spacing:normal; cursor:pointer; }
 #dy-region button:disabled { background:#dadada; cursor:default; }
 @media(max-width:360px){#dy-region{padding-inline:24px} #dy-region .dy-languages label{gap:5px}}
+#dy-region .dy-languages { row-gap:0; }
+#dy-region .dy-languages label { min-height:32px; }
+#dy-region input[type=radio] { inset:0; }
+#dy-region :checked + span::before { background:#342d28; border-color:#342d28; }

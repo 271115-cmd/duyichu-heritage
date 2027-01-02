@@ -572,7 +572,7 @@ const SEARCH_INDEX = [
   { cat:'dish', l:'Colourful Seafood',       lz:'彩炫海鲜',     s:'¥88 · 一屉', sz:'¥88 · 一屉', h:'/menu.html', kw:'seafood colourful colorful caixuan haixian 海鲜 彩炫 88' },
   { cat:'dish', l:'Crab Roe',                lz:'蟹黄',         s:'¥128 · seasonal', sz:'¥128 · 时令', h:'/menu.html', kw:'crab roe xiehuang seasonal 蟹黄 蟹 时令 128 premium' },
   // ── houses ──
-  { cat:'house', l:'Qianmen house',     lz:'前门店',   s:'The flagship · No. 36 Qianmen St', sz:'旗舰店 · 前门大街 36 号', h:'/visit.html', kw:'qianmen flagship qianmen street 36 前门 前门大街 旗舰 dongcheng 东城' },
+  { cat:'house', l:'Qianmen house',     lz:'前门店',   s:'The flagship · No. 38 Qianmen St', sz:'旗舰店 · 前门大街 38 号', h:'/visit.html', kw:'qianmen flagship qianmen street 38 前门 前门大街 旗舰 dongcheng 东城' },
   { cat:'house', l:'Yongdingmen house', lz:'永定门店', s:'Yongdingmen Inner East St',        sz:'永定门内东街',           h:'/visit.html', kw:'yongdingmen 永定门 永定门内' },
   { cat:'house', l:'Fangzhuang house',  lz:'方庄店',   s:'Fangzhuang · Pufang Rd',           sz:'方庄 · 蒲芳路',          h:'/visit.html', kw:'fangzhuang pufang 方庄 蒲芳路 fengtai 丰台' },
   // ── shop (real catalogue slugs) ──
@@ -702,13 +702,13 @@ function _sAnswerCard(kind, onNav) {
   const F = {
     hours:   { k: zh ? '营业时间' : 'Opening hours',   v: zh ? '每日 10:00 – 21:00' : 'Daily · 10:00 – 21:00',                       cta: zh ? '查看门店 →' : 'Visit →',    href: '/visit.html' },
     phone:   { k: zh ? '致电订位' : 'Call us',         v: '+86 10 6301 2841',                                                       cta: zh ? '拨打 →' : 'Call →',        href: 'tel:+861063012841' },
-    address: { k: zh ? '前门旗舰店' : 'Qianmen flagship', v: zh ? '北京市东城区前门大街 36 号' : 'No. 36 Qianmen Street, Dongcheng, Beijing', cta: zh ? '路线 →' : 'Directions →',  href: '/visit.html' },
+    address: { k: zh ? '前门旗舰店' : 'Qianmen flagship', v: zh ? '北京市东城区前门大街 38 号' : 'No. 38 Qianmen Street, Dongcheng, Beijing', cta: zh ? '路线 →' : 'Directions →',  href: '/visit.html' },
     reserve: { k: zh ? '预订餐位' : 'Reserve a table', v: zh ? '前门店 · 建议提前预订' : 'Book at the Qianmen house',                cta: zh ? '预订 →' : 'Reserve →',     href: '/reserve.html' },
   }[kind];
   F.k = tstr(({hours:'v.hours.label',phone:'cs.call',address:'loc.1.name',reserve:'v.book.title'})[kind], F.k);
   if (kind==='hours') F.v=tstr('cs.hours', F.v);
   if (kind==='reserve') F.v=tstr('ct.tag', F.v);
-  if (kind==='address' && !zh) F.v='前门大街 36 号 · '+tstr('loc.1.name','Qianmen');
+  if (kind==='address' && !zh) F.v='前门大街 38 号 · '+tstr('loc.1.name','Qianmen');
   F.cta=tstr(({hours:'nav.contact',phone:'cs.call',address:'v.directions',reserve:'nav.reserve'})[kind],F.cta);
   const c = document.createElement('div'); c.className = 'hd-ans';
   const t = document.createElement('div'); t.className = 'hd-ans__t';
@@ -1310,8 +1310,8 @@ function setupPhotos() {
         place(probe);
       };
       probe.onerror = () => tryExt(k + 1);
-      probe.src = `/images/${name}.${EXTS[k]}`;
-    })(0);
+      probe.src = k < 0 ? el.dataset.full : `/images/${name}.${EXTS[k]}`;
+    })(el.dataset.full ? -1 : 0);
   });
 }
 
@@ -1825,6 +1825,7 @@ function setupFilm() {
   main.classList.add('film-deck');
   scenes.forEach((s, i) => {
     s.classList.add('film-scene');
+    s.inert = i !== 0;
     s.style.zIndex = String(i + 1);
     gsap.set(s, { yPercent: i === 0 ? 0 : 100 });
   });
@@ -1866,30 +1867,57 @@ function setupFilm() {
       yPercent: forward ? 0 : 100, duration: 0.6, ease: 'power3.inOut',
       onComplete: () => { animating = false; },
     });
+    scenes[idx].inert = true;
     idx = t;
+    scenes[idx].inert = false;
     curEl.textContent = String(idx + 1); setProgress();
     revealScene(scenes[idx]); applyDark(scenes[idx]); applyImmersive(scenes[idx]); syncIntro();
     if (scenes[idx].id === 'craft') playCraftSeq();
   };
 
-  let lock = false;
+  // Finish scrolling the active panel before moving to another chapter.
+  const blocked = () => document.querySelector('dialog[open], .hd-searchov:not([hidden])') ||
+    document.body.matches('.nav-menu-open,.cs-open');
+  const room = (s, dy, top = s.scrollTop) => s.id !== "home" && s.id !== "intro" && (
+    dy < 0 ? top > 1 : top + s.clientHeight < s.scrollHeight - 1);
+  let lastScroll = 0;
   window.addEventListener('wheel', (e) => {
+    if (blocked() || e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    if (animating || lock || Math.abs(e.deltaY) < 6) return;
-    lock = true; setTimeout(() => { lock = false; }, 720);
-    go(idx + (e.deltaY > 0 ? 1 : -1));
+    if (animating) return;
+    const scene = scenes[idx];
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? scene.clientHeight : 1);
+    const now = performance.now();
+    if (room(scene, dy)) {
+      scene.scrollTop += dy;
+      lastScroll = now;
+    } else if (Math.abs(dy) >= 6 && now - lastScroll > 180) {
+      go(idx + Math.sign(dy));
+      lastScroll = now + 540;
+    }
   }, { passive: false });
   window.addEventListener('keydown', (e) => {
-    if (['ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
-    else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+    if (blocked() || e.defaultPrevented || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
+    const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!dir || animating) return;
+    e.preventDefault();
+    const scene = scenes[idx];
+    if (room(scene, dir)) scene.scrollTop += dir * (e.key.startsWith('Page') ? scene.clientHeight * .7 : 52);
+    else go(idx + dir);
   });
-  let ty = null;
-  window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  let start;
+  window.addEventListener('touchstart', (e) => {
+    start = !blocked() && e.touches.length === 1 ?
+      { x: e.touches[0].clientX, y: e.touches[0].clientY, top: scenes[idx].scrollTop, idx } : null;
+  }, { passive: true });
+  window.addEventListener('touchcancel', () => { start = null; });
   window.addEventListener('touchend', (e) => {
-    if (ty == null) return;
-    const dy = ty - e.changedTouches[0].clientY;
-    if (Math.abs(dy) > 44) go(idx + (dy > 0 ? 1 : -1));
-    ty = null;
+    const from = start;
+    start = null;
+    if (!from || from.idx !== idx || blocked()) return;
+    const dy = from.y - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > Math.max(44, Math.abs(from.x - e.changedTouches[0].clientX)) &&
+        !room(scenes[idx], dy, from.top)) go(idx + Math.sign(dy));
   }, { passive: true });
   // in-page links + the scroll cue jump to a scene by id
   main.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -1962,7 +1990,7 @@ function startFilmstrip() {
         if (cph && cph.dataset.photo && !cph.querySelector('img')) {
           const im = new Image();
           im.onload = () => { im.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${cph.dataset.fit || 'cover'};z-index:2`; cph.appendChild(im); };
-          im.src = `/images/${cph.dataset.photo}.webp`;
+          im.src = cph.dataset.full || `/images/${cph.dataset.photo}.webp`;
         }
       });
 

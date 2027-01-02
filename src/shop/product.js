@@ -103,7 +103,26 @@ export function initProduct() {
     links.append(link('/faq.html', 'pdp-link', tr('pdp.shipping')));
     info.append(links);
 
-    wrap.append(gallery, info);
+    const photos = el('div', 'pdp-photos');
+    photos.append(gallery);
+    if (shots.length > 1) {
+      const thumbs = el('div', 'pdp-thumbs');
+      shots.forEach((base, index) => {
+        const button = el('button', 'pdp-thumb');
+        button.type = 'button';
+        button.setAttribute('aria-label', t(p.name) + ', ' + (index + 1));
+        button.setAttribute('aria-pressed', String(index === 0));
+        fillMedia(button, base, p.mark, '');
+        button.onclick = () => gallery.scrollLeft = gallery.children[index].offsetLeft;
+        thumbs.append(button);
+      });
+      gallery.addEventListener('scroll', () => {
+        const current = Math.round(gallery.scrollLeft / gallery.clientWidth);
+        [...thumbs.children].forEach((button, i) => button.setAttribute('aria-pressed', String(current === i)));
+      }, { passive:true });
+      photos.append(thumbs);
+    }
+    wrap.append(photos, info);
     root.append(wrap);
     root.append(related());
   }

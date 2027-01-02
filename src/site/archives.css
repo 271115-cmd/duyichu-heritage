@@ -171,3 +171,4 @@
   .arc-plate--tosrc .arc-plate__frame { aspect-ratio: auto; padding-top: 56px; }
   .arc-plate__kind { font-size: 12px; }
 }
+.tag.tag--tosrc,.arc-kicker,.arc-cat-id { font-size:13px; line-height:1.45; }
