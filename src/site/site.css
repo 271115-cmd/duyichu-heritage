@@ -1937,26 +1937,17 @@ html:is(:lang(de), :lang(ru)) #reserve .section-title { font-size: clamp(30px, 4
 .film-home #reserve .blockbtn:hover { background:#191613; }
 .footer.ft :is(.ft-news__note,.ft-social__en,.ft-copy) { font-size:13px; line-height:1.5; color:#cecbc7; }
 .ft-col.open .ft-col__links { max-height:none; }
-.film-home:not(.scene-light) .header { background:linear-gradient(#000b,#0009 65%,transparent); }
-.film-home.scene-light .header { background:linear-gradient(white 60%,transparent); }
-body:is(.scene-light,.nav-menu-open,.cs-open,.subpage:not(.subpage-dark),.shop-page) .header .btn-hot,
-body.film-home .header:hover .btn-hot { color:var(--hot-ink); }
 .film-home .mosaic-mark::before {
   background:radial-gradient(closest-side at 50% 63%,#000e 0%,#000c 48%,transparent 100%);
 }
 .film-home .mosaic-mark .sub { font-size:14px; padding-inline:6vw; letter-spacing:.16em; line-height:1.55; }
-.film-home .mosaic-mark :is(.sub,.btn-hot), .film-home:not(.scene-light) .header:not(:hover) .btn-hot { color:#ffb18a; text-shadow:0 1px 4px #000; }
+.film-home .mosaic-mark :is(.sub,.btn-hot) { color:#ffb18a; text-shadow:0 1px 4px #000; }
 .film-home .mosaic-cta .btn { min-height:44px; display:inline-flex; align-items:center; text-shadow:0 1px 5px #000; }
 .film-home .home-scroll,.film-home .film-counter { color:white; font-size:13px; text-shadow:0 1px 4px #000,0 0 8px #000; }
 .film-home .film-counter .film-sep { opacity:.85; }
 body.film-home.scene-light .film-counter { color:#191613; text-shadow:0 1px 4px white; }
 .film-on #home .home-scroll { bottom:62px; }
-.header :is(.nav-toggle,.hd-search,.hd-ico,.hd-cart,.hd-contact) { min-height:44px; min-width:44px; justify-content:center; align-items:center; }
-.header :is(.hd-ico,.hd-cart,.hd-search) { margin-inline:-10px; }
-.header .hd-cart-badge,.header .hd-saved-badge { top:3px; right:0; background:var(--hot-ink); }
 @media(max-width:760px) {
-  .header .nav-toggle { margin-inline:-11px; }
-  .header .col-4 { gap:22px; }
   .film-home #heritage .hz-band-img { height:40svh; }
   .film-home #heritage .hz-band-text { padding:3svh 22px 62px; }
   .film-home #craft .craft-onramp__text { width:100%; padding:0 6vw; margin-top:auto; }
