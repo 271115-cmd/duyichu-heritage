@@ -1,3 +1,5 @@
+import { chooseRegion, selectLanguage, regionLabel } from './region.js';
+import { productBySlug, t as catalogText } from '../shop/catalog.js';
 /**
  * 都一处 Duyichu — photo-forward site + Buttermax motion layer.
  * -------------------------------------------------------------------------
@@ -33,6 +35,8 @@ const fillTokens = (s) => {
 /* ---- 8-language switch ------------------------------------------------- */
 const _orig = new WeakMap();
 function applyLang(lang) {
+  lang = lang.split('-')[0];
+  if (!LANGS.some(item => item.code === lang)) lang = 'en';
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     if (!_orig.has(el)) _orig.set(el, el.innerHTML);
     const row = T[el.dataset.i18n];
@@ -67,9 +71,12 @@ function applyLang(lang) {
     a.setAttribute('href', lang === 'en' ? href : '/' + lang + href);
   });
   try { localStorage.setItem('duyichu_lang', lang); } catch (e) { /* private mode */ }
+  regionLabel(lang);
   const label = document.getElementById('lang-label');
   const meta = LANGS.find((l) => l.code === lang);
   if (label && meta) label.textContent = meta.native;
+  document.querySelectorAll('.hd-search,.nav-bar-search').forEach(el=>el.setAttribute('aria-label',tstr('nav.search','Search')));
+  document.querySelectorAll('.hd-cart').forEach(el=>el.setAttribute('aria-label',tstr('bag.name','Shopping bag')));
   ScrollTrigger.refresh();   // text length changed → re-measure trigger points
 }
 
@@ -85,7 +92,14 @@ function setupLanguage() {
   const btn = document.getElementById('lang-btn');
   // Bail if there's no trigger, or a menu already exists (double initSite → duplicate
   // menus + duplicate document listeners). Mirrors setupMobileNav's `.nav-toggle` guard.
-  if (!btn || document.querySelector('.lang-menu')) return;
+  if (!btn) {
+    let code = document.documentElement.dataset.prelang;
+    if (!code || code === 'en') {
+      try { code = localStorage.getItem('duyichu_lang') || code; } catch {}
+    }
+    applyLang(code || 'en'); return;
+  }
+  if (document.querySelector('.lang-menu')) return;
   const menu = document.createElement('div');
   menu.className = 'lang-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
   menu.innerHTML = LANGS.map((l) =>
@@ -98,7 +112,7 @@ function setupLanguage() {
   const open = () => { const r = btn.getBoundingClientRect(); if (!r.width && !r.height) return; place(r); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => (menu.hidden ? open() : close()));
-  menu.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { applyLang(b.dataset.lang); close(); } });
+  menu.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { selectLanguage(b.dataset.lang); close(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   let start = '';
@@ -182,7 +196,7 @@ function setupMobileNav() {
 
   const burger = document.createElement('button');
   burger.className = 'nav-toggle'; burger.type = 'button';
-  burger.setAttribute('aria-label', 'Menu'); burger.setAttribute('aria-expanded', 'false');
+  burger.setAttribute('aria-label', tstr('nav.menuToggle','Menu')); burger.setAttribute('aria-expanded', 'false');
   // the hamburger box + a "Menu" word beside it, exactly like Miu Miu's "☰ Menu" trigger
   burger.innerHTML = '<span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>' +
     '<span class="nav-toggle__label" data-i18n="nav.menuToggle">Explore</span>';
@@ -198,7 +212,7 @@ function setupMobileNav() {
   // ── header utilities on EVERY page: Search (left) · Contact us + Bag (right) ──
   if (leftSlot && !leftSlot.querySelector('.hd-search')) {
     const s = document.createElement('button');
-    s.className = 'hd-search'; s.type = 'button'; s.setAttribute('aria-label', 'Search');
+    s.className = 'hd-search'; s.type = 'button'; s.setAttribute('aria-label', tstr('nav.search','Search'));
     s.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg><span data-i18n="nav.search">Search</span>';
     s.addEventListener('click', openSearch);
     leftSlot.appendChild(s);
@@ -238,7 +252,7 @@ function setupMobileNav() {
     // bundle so the first click never waits for JS/CSS to download.
     const bag = document.createElement('button');
     bag.type = 'button';
-    bag.className = 'hd-cart'; bag.setAttribute('aria-label', 'Bag');
+    bag.className = 'hd-cart'; bag.setAttribute('aria-label', tstr('bag.name','Shopping bag'));
     bag.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="hd-cart-badge" hidden>0</span>';
     try {
       const stored = JSON.parse(localStorage.getItem('duyichu_cart') || '{}');
@@ -272,14 +286,14 @@ function setupMobileNav() {
 
   const overlay = document.createElement('div');
   overlay.className = 'nav-overlay'; overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Menu'); overlay.hidden = true;
+  overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', tstr('nav.menuToggle','Menu')); overlay.hidden = true;
 
   // top bar — close (✕) + Search
   const bar = document.createElement('div'); bar.className = 'nav-bar';
   const x = document.createElement('button');
-  x.className = 'nav-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  x.className = 'nav-x'; x.type = 'button'; x.setAttribute('aria-label', tstr('aria.close','Close')); x.textContent = '✕';
   const searchBtn = document.createElement('button');
-  searchBtn.className = 'nav-bar-search'; searchBtn.type = 'button'; searchBtn.setAttribute('aria-label', 'Search');
+  searchBtn.className = 'nav-bar-search'; searchBtn.type = 'button'; searchBtn.setAttribute('aria-label', tstr('nav.search','Search'));
   searchBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg><span data-i18n="nav.search">Search</span>';
   searchBtn.addEventListener('click', () => { close(); openSearch(); });
   bar.append(x, searchBtn);
@@ -463,7 +477,7 @@ function setupMobileNav() {
   const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
   LANGS.forEach((l) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = l.native;
-    b.addEventListener('click', () => { applyLang(l.code); close(); });
+    b.addEventListener('click', () => { selectLanguage(l.code); close(); });
     langRow.appendChild(b);
   });
   utils.appendChild(langRow);
@@ -571,19 +585,27 @@ const SEARCH_INDEX = [
   { cat:'help', l:'Payment',         lz:'支付方式',   s:'WeChat · Alipay · UnionPay', sz:'微信 · 支付宝 · 银联', h:'/visit.html', kw:'payment pay wechat alipay unionpay cash zhifu 支付 微信 支付宝 银联 现金' },
   { cat:'help', l:'Account',         lz:'账户',       s:'Sign in · reservations', sz:'登录 · 预订记录', h:'/account.html', kw:'account sign in login register zhanghu 账户 登录 注册 我的' },
 ];
-const SEARCH_CATS = { page:{en:'Pages',zh:'页面'}, dish:{en:'Shaomai',zh:'烧麦'}, house:{en:'Houses',zh:'门店'}, gift:{en:'Gifts',zh:'礼物'}, help:{en:'Help',zh:'帮助'} };
+const SEARCH_CATS = {page:T['search.page'],dish:T['nav.shaomai'],house:T['nav.contact'],gift:T['nav.gifts'],help:T['search.help']};
 const SEARCH_POPULAR = ['/menu.html', '/reserve.html', '/visit.html', '/shop.html', '/heritage.html'];
-const SEARCH_UI = {
-  ph:     { en:'Search 都一处 — dishes · houses · gifts', zh:'搜索都一处 — 烧麦 · 门店 · 礼物' },
-  popular:{ en:'Popular', zh:'热门' },
-  recent: { en:'Recent',  zh:'最近' },
-  clear:  { en:'Clear',   zh:'清除' },
-  empty:  { en:'Nothing found — try “shaomai”, “crab”, “hours”, or a house.', zh:'未找到 — 试试“烧麦”“蟹黄”“营业时间”或某家门店。' },
+const SEARCH_UI = Object.fromEntries(['ph','popular','recent','clear','empty'].map(k=>[k,T['search.'+k]]));
+const _sLang = () => document.documentElement.lang.split('-')[0] || 'en';
+const _sT = o => o?.[_sLang()] ?? o?.en ?? '';
+const searchLabels = {
+  'Menu':['nav.menu','search.six'], 'Reserve a table':['v.book.title','ct.tag'],
+  'Visit':['nav.contact','cs.hours'], 'Heritage':['nav.heritage','home.disc.eyebrow'],
+  'Making shaomai':['nav.process','pr.intro'], 'Shaomai':['nav.shaomai','sm.read.title'],
+  'Gifts':['nav.gifts','ct.tag'], 'Archive':['nav.archive','nav.heritage'],
+  'FAQ':['nav.faq','search.help'], 'Tour':['nav.tour','ct.tag'],
+  'Contact us':['nav.contactUs','cs.title'], 'Opening hours':['v.hours.label','cs.hours'],
+  'Getting there':['v.directions','loc.metro'], 'Payment':['search.payment',null],
+  'Account':['aria.account','ft.emailPh'], 'Qianmen house':['loc.1.name','loc.metro'],
+  'Yongdingmen house':['loc.2.name','loc.2.desc'], 'Fangzhuang house':['loc.3.name','loc.3.desc']
 };
-const _sLang = () => (document.documentElement.lang || 'en').split('-')[0];
-const _sT = (o) => (o && o[_sLang()] != null) ? o[_sLang()] : (o ? o.en : '');
-const _sLabel = (d) => (_sLang() === 'zh' && d.lz) ? d.lz : d.l;
-const _sSub   = (d) => (_sLang() === 'zh' && d.sz != null) ? d.sz : d.s;
+const dishSlugs = ['shaomai-pork','shaomai-vegetable','shaomai-lamb','shaomai-assorted','shaomai-sanxian','shaomai-shrimp','shaomai-seafood','shaomai-crab'];
+SEARCH_INDEX.filter(d=>d.cat==='dish').forEach((d,i)=>{d.slug=dishSlugs[i]});
+for (const d of SEARCH_INDEX.filter(d=>d.cat==='gift')) d.slug = d.h.split('slug=')[1];
+const _sLabel = d => d.slug ? catalogText(productBySlug(d.slug)?.name) : tstr(searchLabels[d.l]?.[0],d.l);
+const _sSub = d => d.slug ? '¥'+productBySlug(d.slug)?.price : tstr(searchLabels[d.l]?.[1], _sLang()==='zh'?d.sz:d.s);
 // scoring: exact word 100 · word-prefix 78 · substring 52 · fuzzy subsequence 24
 function _sFuzzy(hay, needle) { let i = 0; for (const c of hay) { if (c === needle[i]) i++; if (i === needle.length) return true; } return false; }
 function _sTokenScore(text, tok, allowFuzzy) {
@@ -653,7 +675,7 @@ function _sCleanUrl(u) { if (!u) return '/'; if (u[0] !== '/' && !/^https?:/.tes
 function _sUrlLang() { const m = location.pathname.match(/^\/(zh|ja|ko|fr|de|es|ru)(?=\/|$)/); return m ? m[1] : 'en'; }
 function _sLocalizeUrl(u) {
   u = _sCleanUrl(u); if (/^https?:/.test(u)) return u;
-  const lang = _sUrlLang();                            // the page's URL language == Pagefind's content language (reliable)
+  const lang = _sLang();
   u = u.replace(/^\/(zh|zh-cn|ja|ko|fr|de|es|ru)(?=\/)/, '');
   return (lang !== 'en') ? '/' + lang + u : u;
 }
@@ -683,12 +705,17 @@ function _sAnswerCard(kind, onNav) {
     address: { k: zh ? '前门旗舰店' : 'Qianmen flagship', v: zh ? '北京市东城区前门大街 36 号' : 'No. 36 Qianmen Street, Dongcheng, Beijing', cta: zh ? '路线 →' : 'Directions →',  href: '/visit.html' },
     reserve: { k: zh ? '预订餐位' : 'Reserve a table', v: zh ? '前门店 · 建议提前预订' : 'Book at the Qianmen house',                cta: zh ? '预订 →' : 'Reserve →',     href: '/reserve.html' },
   }[kind];
+  F.k = tstr(({hours:'v.hours.label',phone:'cs.call',address:'loc.1.name',reserve:'v.book.title'})[kind], F.k);
+  if (kind==='hours') F.v=tstr('cs.hours', F.v);
+  if (kind==='reserve') F.v=tstr('ct.tag', F.v);
+  if (kind==='address' && !zh) F.v='前门大街 36 号 · '+tstr('loc.1.name','Qianmen');
+  F.cta=tstr(({hours:'nav.contact',phone:'cs.call',address:'v.directions',reserve:'nav.reserve'})[kind],F.cta);
   const c = document.createElement('div'); c.className = 'hd-ans';
   const t = document.createElement('div'); t.className = 'hd-ans__t';
   const k = document.createElement('span'); k.className = 'hd-ans__k'; k.textContent = F.k;
   const v = document.createElement('span'); v.className = 'hd-ans__v'; v.textContent = F.v;
   t.append(k, v);
-  const a = document.createElement('a'); a.className = 'hd-ans__cta'; a.href = F.href; a.textContent = F.cta;
+  const a = document.createElement('a'); a.className = 'hd-ans__cta'; a.href = F.href.startsWith('/') ? _sLocalizeUrl(F.href) : F.href; a.textContent = F.cta;
   a.addEventListener('click', onNav);
   c.append(t, a); return c;
 }
@@ -697,13 +724,13 @@ let _searchOv = null;
 function openSearch() { if (!_searchOv) _searchOv = buildSearch(); _searchOv.open(); }
 function buildSearch() {
   const ov = document.createElement('div'); ov.className = 'hd-searchov'; ov.hidden = true;
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Search');
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', tstr('nav.search','Search'));
   const bar = document.createElement('div'); bar.className = 'hd-searchov__bar';
   const ico = document.createElement('span'); ico.className = 'hd-searchov__ico'; ico.setAttribute('aria-hidden', 'true');
   ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.7-4.7"/></svg>';
   const input = document.createElement('input'); input.className = 'hd-searchov__input'; input.type = 'search';
-  input.autocomplete = 'off'; input.setAttribute('aria-label', 'Search'); input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-controls', 'hd-searchov-list');
-  const x = document.createElement('button'); x.className = 'hd-searchov__x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  input.autocomplete = 'off'; input.setAttribute('aria-label', tstr('nav.search','Search')); input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-controls', 'hd-searchov-list');
+  const x = document.createElement('button'); x.className = 'hd-searchov__x'; x.type = 'button'; x.setAttribute('aria-label', tstr('aria.close','Close')); x.textContent = '✕';
   bar.append(ico, input, x);
   const list = document.createElement('div'); list.className = 'hd-searchov__list'; list.id = 'hd-searchov-list'; list.setAttribute('role', 'listbox');
   ov.append(bar, list); document.body.appendChild(ov);
@@ -714,10 +741,10 @@ function buildSearch() {
     active = i;
     if (rows[active]) { rows[active].classList.add('is-active'); rows[active].setAttribute('aria-selected', 'true'); rows[active].scrollIntoView({ block: 'nearest' }); }
   };
-  const go = (d) => { _sRecentAdd(query); if (d.act === 'contact') { close(); openContact(); } else { location.href = d.h; } };
+  const go = (d) => { _sRecentAdd(query); if (d.act === 'contact') { close(); openContact(); } else { location.href = _sLocalizeUrl(d.h); } };
   const rowEl = (d, tokens) => {
     const a = document.createElement(d.act ? 'button' : 'a'); a.className = 'hd-sr'; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false');
-    if (d.act) { a.type = 'button'; } else { a.href = d.h; }
+    if (d.act) { a.type = 'button'; } else { a.href = _sLocalizeUrl(d.h); }
     const l = document.createElement('span'); l.className = 'hd-sr__l'; l.appendChild(tokens && tokens.length ? _sMark(_sLabel(d), tokens) : document.createTextNode(_sLabel(d)));
     const s = document.createElement('span'); s.className = 'hd-sr__s'; s.textContent = _sSub(d);
     const c = document.createElement('span'); c.className = 'hd-sr__cat'; c.textContent = _sT(SEARCH_CATS[d.cat]);
@@ -821,9 +848,9 @@ function buildContact() {
     cal: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
   };
   const ov = document.createElement('div'); ov.className = 'cs-drawer'; ov.hidden = true;
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Customer Service');
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', tstr('cs.title','Customer Service'));
   const panel = document.createElement('aside'); panel.className = 'cs-panel';
-  const x = document.createElement('button'); x.className = 'cs-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+  const x = document.createElement('button'); x.className = 'cs-x'; x.type = 'button'; x.setAttribute('aria-label', tstr('aria.close','Close')); x.textContent = '✕';
   const title = document.createElement('h2'); title.className = 'cs-title'; title.setAttribute('data-i18n', 'cs.title'); title.textContent = 'Customer Service';
   const rows = document.createElement('div'); rows.className = 'cs-rows';
   const row = (href, key, label, icon, sub) => {
@@ -939,7 +966,7 @@ function buildFooter() {
         <form class="ft-news" novalidate>
           <div class="ft-news__h" data-i18n="ft.newsletter">Subscribe to our newsletter</div>
           <div class="ft-news__row">
-            <input class="ft-news__input" type="email" required autocomplete="email" aria-label="Email address" data-i18n-ph="ft.emailPh" placeholder="Email address" />
+            <input class="ft-news__input" type="email" required autocomplete="email" aria-label="Email address" data-i18n-aria="ft.emailPh" data-i18n-ph="ft.emailPh" placeholder="Email address" />
             <button class="ft-news__btn" type="submit" data-i18n="ft.subscribe">Subscribe</button>
           </div>
           <p class="ft-news__note" data-i18n="ft.newsNote">By subscribing you agree to receive our news and confirm you have read our Privacy Policy. You can unsubscribe at any time.</p>
@@ -993,7 +1020,7 @@ function buildFooter() {
   });
   // language selector
   const rbtn = foot.querySelector('.ft-region__btn'); const lmenu = foot.querySelector('.ft-lang');
-  rbtn.addEventListener('click', () => { const s = lmenu.hidden; lmenu.hidden = !s; rbtn.setAttribute('aria-expanded', s ? 'true' : 'false'); });
+  rbtn.addEventListener('click', () => chooseRegion(_sLang()));
   foot.querySelectorAll('.ft-lang__b').forEach((b) => b.addEventListener('click', () => { applyLang(b.dataset.lang); lmenu.hidden = true; rbtn.setAttribute('aria-expanded', 'false'); }));
 
   try { applyLang((document.documentElement.lang || 'en').split('-')[0]); } catch (e) { /* keep en */ }
@@ -1032,7 +1059,7 @@ function setupPlaque() {
       img.fetchPriority = 'high';
       img.decoding = 'async';
       img.src = probe.src;                // already cached → swaps in immediately
-      img.alt = '都一处 — the plaque named by the Qianlong Emperor';
+      img.alt = tstr('photo.plaque','都一处 — the plaque named by the Qianlong Emperor');
       img.className = t.dataset.plaque;   // e.g. "plaque-img" / "plaque-hero"
       t.replaceChildren(img);
       if (t.dataset.plaque === 'plaque-hero') setupPlaqueHero(img);
@@ -1365,7 +1392,7 @@ function setupCookies() {
   let seen; try { seen = localStorage.getItem('duyichu_cookies'); } catch (e) { return; }
   if (seen) return;
   const bar = document.createElement('div');
-  bar.className = 'cookie-notice'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie notice');
+  bar.className = 'cookie-notice'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', tstr('ck.title','Cookie notice'));
   bar.innerHTML =
     '<p class="ck-title" data-i18n="ck.title">Cookies</p>' +
     '<p class="ck-text"><span data-i18n="ck.text">We keep a few essential cookies to remember your language and your gift bag. None are used for advertising, and nothing is shared with third parties for tracking.</span> <a class="ck-more" href="/cookies.html" data-i18n="ck.more">Cookie policy →</a></p>' +
@@ -1379,7 +1406,7 @@ function setupCookies() {
     bar.classList.remove('on'); setTimeout(() => bar.remove(), 450);
   };
   bar.querySelectorAll('[data-ck]').forEach((b) => b.addEventListener('click', () => dismiss(b.dataset.ck)));
-  if (typeof applyLang === 'function') { try { applyLang(document.documentElement.lang || 'en'); } catch (e) { /* keep en */ } }
+  if (typeof applyLang === 'function') { try { applyLang((document.documentElement.lang || 'en').split('-')[0]); } catch (e) { /* keep en */ } }
   setTimeout(() => bar.classList.add('on'), 700);
 }
 

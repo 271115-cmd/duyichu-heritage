@@ -98,4 +98,9 @@ export const UI = {
     ja: 'バッグに追加', ko: '장바구니에 담기', fr: 'Ajouter au panier', de: 'In den Warenkorb', es: 'Añadir a la bolsa', ru: 'Добавить в корзину' },
 };
 
+UI['cart.title'] = {"en": "Shopping bag", "zh": "购物袋", "ja": "ショッピングバッグ", "ko": "쇼핑백", "fr": "Panier", "de": "Warenkorb", "es": "Bolsa", "ru": "Корзина"};
+UI['saved.title'] = {"en": "Wishlist", "zh": "心愿单", "ja": "ウィッシュリスト", "ko": "위시리스트", "fr": "Favoris", "de": "Wunschliste", "es": "Favoritos", "ru": "Избранное"};
+UI['pdp.related'] = {"en": "Related gifts", "zh": "相关礼品", "ja": "関連ギフト", "ko": "관련 선물", "fr": "Cadeaux similaires", "de": "Ähnliche Geschenke", "es": "Regalos relacionados", "ru": "Похожие подарки"};
+UI['cart.open'].ko = '쇼핑백 열기';
+UI['pdp.add'] = UI['saved.add2bag'] = {"en": "Add to bag", "zh": "加入购物袋", "ja": "バッグに追加", "ko": "쇼핑백에 담기", "fr": "Ajouter au panier", "de": "In den Warenkorb", "es": "Añadir a la bolsa", "ru": "В корзину"};
 export const tr = (key) => (UI[key] && (UI[key][lang()] ?? UI[key].en)) || key;

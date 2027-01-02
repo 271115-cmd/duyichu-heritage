@@ -1,3 +1,4 @@
+import { L, route } from './customer-copy.js';
 /* ============================================================================
  * shop/cart.js — the shopping bag: a tiny reactive store + the slide-out drawer.
  *
@@ -112,7 +113,7 @@ export function mountCart() {
     if (!items.length) {
       const e = el('div', 'cart-empty');
       e.append(txt('p', 'cart-empty-msg', tr('cart.empty')));
-      const go = el('a', 'link-hot'); go.href = '/shop.html'; go.textContent = tr('cart.browse');
+      const go = el('a', 'link-hot'); go.href = route('/shop.html'); go.textContent = tr('cart.browse');
       e.append(go); body.append(e);
     } else {
       items.forEach((i) => body.append(lineItem(i)));
@@ -125,9 +126,9 @@ export function mountCart() {
       sub.append(txt('span', '', tr('cart.subtotal') + ':'), txt('span', 'cart-sub-val', yuan(cart.subtotal())));
       foot.append(sub);
       // Checkout → the full cart page; the shopping-bag link is the miumiu secondary action
-      const co = el('a', 'cart-checkout'); co.href = '/bag.html'; co.textContent = tr('cart.checkout');
+      const co = el('a', 'cart-checkout'); co.href = route('/bag.html'); co.textContent = tr('cart.checkout');
       foot.append(co);
-      const gob = el('a', 'cart-gotobag'); gob.href = '/bag.html'; gob.textContent = tr('cart.gotobag');
+      const gob = el('a', 'cart-gotobag'); gob.href = route('/bag.html'); gob.textContent = tr('cart.gotobag');
       foot.append(gob);
       foot.append(fineprint());
       drawer.append(foot);
@@ -163,7 +164,7 @@ export function mountCart() {
   function head(title, onClose) {
     const h = el('header', 'cart-head');
     h.append(txt('h2', 'cart-title', title));
-    const x = el('button', 'cart-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+    const x = el('button', 'cart-x'); x.type = 'button'; x.setAttribute('aria-label', L('Close', '关闭')); x.textContent = '✕';
     x.addEventListener('click', onClose); h.append(x);
     return h;
   }
@@ -179,4 +180,4 @@ export function openCart() { if (_open) _open(); }
 /* tiny DOM helpers — build elements without innerHTML (safe with catalogue text) */
 function el(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
 function txt(tag, cls, text) { const n = el(tag, cls); n.textContent = text; return n; }
-function link(href, cls, text) { const a = el('a', cls); a.href = href; if (text != null) a.textContent = text; return a; }
+function link(href, cls, text) { const a = el('a', cls); a.href = route(href); if (text != null) a.textContent = text; return a; }

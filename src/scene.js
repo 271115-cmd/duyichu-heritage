@@ -1,3 +1,4 @@
+import './site/region.js';
 /* ============================================================
    scene.js — 都一处 · Real-time PBR diorama (spec: refs/duyichu-rendering-spec.md)
    ------------------------------------------------------------
@@ -954,6 +955,21 @@ function boot() {
         '<p class="sc-int-lede" lang="zh-Hant">影片結束</p>' +
         '<button type="button" class="sc-int-explore" lang="zh-Hant">進入導覽<span class="sc-int-en">Explore</span></button>' +
       '</div>';
+    const locale = document.documentElement.lang.split('-')[0];
+    const [skip, end, explore] = ({
+      zh:['跳过','影片结束','进入导览'],ja:['スキップ','上映終了','見学する'],ko:['건너뛰기','영상 종료','둘러보기'],
+      fr:['Passer','Fin du film','Explorer'],de:['Überspringen','Filmende','Erkunden'],
+      es:['Saltar','Fin del vídeo','Explorar'],ru:['Пропустить','Конец фильма','Осмотреть']
+    })[locale] || ['Skip','End of film','Explore'];
+    const skipButton = wrap.querySelector('.sc-int-skip'), exploreButton = wrap.querySelector('.sc-int-explore');
+    skipButton.setAttribute('aria-label',skip);
+    wrap.querySelector('.sc-int-end').setAttribute('aria-label',explore);
+    for (const [selector,text] of [['.sc-int-k',skip],['.sc-int-lede',end],['.sc-int-en',explore]]) {
+      const el = wrap.querySelector(selector); el.lang = locale; el.textContent = text;
+    }
+    if (locale === 'zh') {
+      skipButton.textContent = '跳过影片'; exploreButton.textContent = explore; exploreButton.lang = locale;
+    }
     document.body.appendChild(wrap);
     wrap.querySelector('.sc-int-skip').addEventListener('click', () => { if (window.__interior) window.__interior.skipFilm(); });
     wrap.querySelector('.sc-int-explore').addEventListener('click', () => { if (window.__interior) window.__interior.explore(); });

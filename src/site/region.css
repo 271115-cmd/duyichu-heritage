@@ -1,0 +1,30 @@
+html:has(#dy-region[open]) .cookie-notice { visibility:hidden; }
+html:has(#dy-region[open]) { overflow: hidden; }
+#dy-region {
+  position: fixed; inset: 0; margin: auto; width: 401px; max-width: calc(100% - 40px);
+  height: fit-content; max-height: calc(100dvh - 40px); padding: 40px; border: 0;
+  overflow: auto; overscroll-behavior: contain; background: #fdfcfc; color: #6c6c6c;
+  font: 400 12px/18px gill-sans-nova, "Gill Sans Nova", "Gill Sans", "Yu Gothic Std", "Yu Gothic Medium", YuGothic, sans-serif;
+  letter-spacing: .7px; text-align: left; text-transform: none; cursor: auto; border-radius: 0;
+}
+#dy-region::backdrop { background: rgba(224,224,224,.6); }
+#dy-region, #dy-region * { box-sizing: border-box; }
+#dy-region :is(form,p,label,input,button) { margin:0; padding:0; font:inherit; letter-spacing:inherit; text-transform:none; color:inherit; }
+#dy-region p:first-child { margin-bottom:20px; }
+#dy-region label[for] { display:block; margin:40px 0 20px; }
+#dy-region .dy-area { position:relative; }
+#dy-region .dy-area::after { content:''; position:absolute; top:6px; right:12px; width:7px;height:7px;transform:rotate(45deg);border:solid #6c6c6c;border-width:0 1px 1px 0;pointer-events:none; }
+#dy-region #dy-place { display:block; border:none; border-radius:0; background:transparent; border-bottom:1px solid #b4b4b4; width:100%; height:23px; padding:0 24px 0 8px; letter-spacing:1.2px; font-weight:300; cursor:text; }
+#dy-region #dy-places { position:absolute; inset:100% 0 auto; overflow:auto; max-height:min(195px,30dvh); background:#fdfcfc; z-index:1; }
+#dy-region [role=option] { display:flex; justify-content:space-between; padding:8px; cursor:pointer; }
+#dy-region [role=option]:is(:hover,[aria-selected=true]) { background:#eee; }
+#dy-region #dy-language { margin:50px 0 20px; }
+#dy-region .dy-languages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px; }
+#dy-region .dy-languages label { display:flex; align-items:center; position:relative; gap:8px; cursor:pointer; }
+#dy-region input[type=radio] { display:block; position:absolute; width:100%; height:100%; opacity:0; cursor:pointer; }
+#dy-region label span { display:grid; place-items:center; width:25px;height:13px; border-inline:1px solid #777; border-radius:3px/7px; flex:none; }
+#dy-region :checked + span::before { content:''; height:8px;width:8px;border:1px solid #777;border-radius:50%; }
+#dy-region input:focus-visible:not([autofocus]) + span { outline:1px dotted;outline-offset:2px; }
+#dy-region button { display:block; margin:50px 0 0 1px; width:99%; height:37px; border:none; background:#666; color:#fff; font-size:13px;letter-spacing:normal; cursor:pointer; }
+#dy-region button:disabled { background:#dadada; cursor:default; }
+@media(max-width:360px){#dy-region{padding-inline:24px} #dy-region .dy-languages label{gap:5px}}

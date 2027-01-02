@@ -1,3 +1,4 @@
+import { route } from './customer-copy.js';
 /* ============================================================================
  * shop/product.js — the PDP ("The Object"): image-led detail, read from ?slug=.
  * Big quiet gallery on the left, a calm info column on the right; variant + qty
@@ -35,7 +36,7 @@ export function initProduct() {
       root.append(link(backToShop(), 'link-hot', tr('pdp.back')));
       return;
     }
-    document.title = `${t(p.name)} | Duyichu`;
+    document.title = `${t(p.name)} | ${document.documentElement.lang.startsWith('zh') ? '都一处' : 'Duyichu'}`;
     root.append(link(backToShop(), 'pdp-back', tr('pdp.back')));
 
     const wrap = el('div', 'pdp-wrap');
@@ -129,5 +130,5 @@ export function initProduct() {
 
 const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
 const txt = (tag, cls, s) => { const n = el(tag, cls); n.textContent = s; return n; };
-const link = (href, cls, s) => { const a = el('a', cls); a.href = href; if (s) a.textContent = s; return a; };
+const link = (href, cls, s) => { const a = el('a', cls); a.href = route(href); if (s) a.textContent = s; return a; };
 const qbtn = (sym, fn) => { const b = el('button', 'qty-btn'); b.type = 'button'; b.textContent = sym; b.addEventListener('click', fn); return b; };

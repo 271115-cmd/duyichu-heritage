@@ -1,3 +1,4 @@
+import { L, route } from './customer-copy.js';
 /* shop/bag-page.js — the full Shopping Bag page (after Miu Miu's shopping-bag):
  * a two-column layout — line items on the left, an order summary + secure-payments
  * and help accordions on the right — with an empty state and a Phase-A confirm
@@ -7,8 +8,6 @@ import { cart } from './cart.js';
 import { productBySlug, t, yuan } from './catalog.js';
 import { fillMedia } from './media.js';
 
-/* tiny bilingual label helper (en·zh inline — no shop-i18n edits needed) */
-const L = (en, zh) => ((document.documentElement.lang || 'en').split('-')[0] === 'zh' ? zh : en);
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const variantOf = (p, vid) => (p && p.variants) ? p.variants.find((v) => v.id === vid) : null;
 const unitPrice = (i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); return (v && v.price != null) ? v.price : (p ? p.price : 0); };
@@ -24,7 +23,7 @@ export function mountBagPage() {
     const count = cart.count();
 
     const head = el('div', 'bag-head');
-    const h1 = el('h1', 'ap-title'); h1.append(L('Shopping Bag', '购物袋') + ' ');
+    const h1 = el('h1', 'ap-title'); h1.append(L('Shopping bag', '购物袋') + ' ');
     h1.append(el('span', 'ap-count', '(' + count + ')'));
     head.append(h1);
     root.append(head);
@@ -34,8 +33,8 @@ export function mountBagPage() {
     if (!items.length) {
       const empty = el('div', 'ap-empty bag-col-empty');
       empty.append(el('p', null, L('Your shopping bag is empty. Explore the gifts and carry the tradition home.',
-        '您的购物袋是空的。逛逛礼盒，把这份传统带回家。')));
-      const a = el('a', 'ap-btn'); a.href = '/shop.html'; a.textContent = L('Continue shopping', '继续选购');
+        '您的购物袋是空的。逛逛礼品，把这份传统带回家。')));
+      const a = el('a', 'ap-btn'); a.href = route('/shop.html'); a.textContent = L('Continue shopping', '继续选购');
       empty.append(a); root.append(empty);
       return;
     }
@@ -52,7 +51,7 @@ export function mountBagPage() {
   const lineItem = (i) => {
     const p = productBySlug(i.id);
     const row = el('div', 'bag-line');
-    const media = el('a', 'bag-line-media'); media.href = p ? `/product.html?slug=${encodeURIComponent(p.slug)}` : '#';
+    const media = el('a', 'bag-line-media'); media.href = p ? route(`/product.html?slug=${encodeURIComponent(p.slug)}`) : '#';
     fillMedia(media, p ? p.img : '', p ? p.mark : '', p ? t(p.name) : '');
     // fillMedia sets .ph-mark; give it the bag-specific class too
     const mk = media.querySelector('.ph-mark'); if (mk) mk.classList.add('bag-line-mark');
@@ -91,9 +90,9 @@ export function mountBagPage() {
 
     const fine = el('p', 'bag-fineprint');
     fine.append(L('By continuing you accept our ', '继续即表示您接受我们的 '));
-    const tl = el('a', null, L('Terms', '条款')); tl.href = '/terms.html'; fine.append(tl);
+    const tl = el('a', null, L('Terms', '条款')); tl.href = route('/terms.html'); fine.append(tl);
     fine.append(L(' and ', ' 与 '));
-    const pl = el('a', null, L('Privacy Policy', '隐私政策')); pl.href = '/privacy.html'; fine.append(pl, '.');
+    const pl = el('a', null, L('Privacy Policy', '隐私政策')); pl.href = route('/privacy.html'); fine.append(pl, ({ja:'に同意したものとみなされます。', ko:'에 동의하게 됩니다.'})[document.documentElement.lang.slice(0,2)] || '.');
     box.append(fine);
 
     // accordions
@@ -101,7 +100,7 @@ export function mountBagPage() {
       inner.append(el('p', null, L('No payment is taken on this website. When we confirm your order, you pay the house directly — the methods below are what the house accepts in person or on WeChat.',
         '本网站不收取任何款项。订单确认后，您直接向门店付款——以下为门店当面或微信支持的付款方式。')));
       const pays = el('div', 'bag-pays');
-      ['WeChat Pay', 'Alipay', 'UnionPay', 'Cash'].forEach((m) => pays.append(el('span', 'bag-pay', m)));
+      [L('WeChat Pay', '微信支付'), L('Alipay', '支付宝'), L('UnionPay', '银联'), L('Cash', '现金')].forEach((m) => pays.append(el('span', 'bag-pay', m)));
       inner.append(pays);
     }));
     box.append(accordion(L('Need help? Contact us', '需要帮助？联系我们'), false, (inner) => {
@@ -111,7 +110,7 @@ export function mountBagPage() {
     }));
     box.append(accordion(L('Delivery & returns', '配送与退换'), false, (inner) => {
       inner.append(el('p', null, L('Gift orders are arranged with the house after checkout — pickup at the Qianmen shop or local delivery in Beijing. Frozen shaomai travels chilled.',
-        '结算后由门店安排礼盒：前门店自取或北京市内配送；速冻烧麦冷链发送。')));
+        '结算后由门店安排礼品：前门店自取或北京市内配送；速冻烧麦冷链发送。')));
       inner.append(el('p', null, L('If a keepsake arrives damaged or wrong, tell the house within 7 days and we’ll replace or refund it. For food safety, fresh and frozen items can’t be returned once opened or thawed, unless they were faulty.',
         '如收到的礼品有破损或错发，请于 7 日内联系门店，我们将予以换货或退款。出于食品安全，鲜食与速冻商品一经开封或解冻恕不退换，质量问题除外。')));
     }));
@@ -159,5 +158,6 @@ export function mountBagPage() {
     return box;
   };
 
+  new MutationObserver(render).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   cart.subscribe(render);   // renders now + on any change
 }

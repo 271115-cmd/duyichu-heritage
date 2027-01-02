@@ -184,6 +184,9 @@ export const PRODUCTS = [
   },
 ];
 
+import { translateCatalog } from './food-copy.js';
+translateCatalog(CATEGORIES, PRODUCTS);
+
 /* look up one product by its slug (used by the PDP via ?slug=) */
 export const productBySlug = (slug) => PRODUCTS.find((p) => p.slug === slug) || null;
 
@@ -193,7 +196,7 @@ export const productBySlug = (slug) => PRODUCTS.find((p) => p.slug === slug) || 
 // The active 2-letter UI language (en·zh·ja·ko·fr·de·es·ru; zh-CN → 'zh').
 // Both consumers fall back to English when a field lacks the code:
 //   · tr()  — shop UI chrome, now fully 8-language (see shop-i18n.js)
-//   · t()   — product copy, authored en·zh, so non-zh gracefully shows English
+//   · t()   — localized catalogue copy
 export const lang = () => (document.documentElement.lang || 'en').slice(0, 2);
 export const t = (field) => (field && (field[lang()] ?? field.en)) || '';
 

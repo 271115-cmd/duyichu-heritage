@@ -153,9 +153,32 @@ export function applyPageLabels(T) {
   // Preserve the original home panel independently of the request form.
   T['home.bookingTitle'] = T['v.book.title'];
   T['home.bookingResponse'] = T['v.book.response'];
-  Object.assign(T, copy);
+  Object.assign(T, copy, {
+  "ft.credits": {"en": "Image credits", "zh": "图片来源", "ja": "画像クレジット", "ko": "이미지 출처", "fr": "Crédits photo", "de": "Bildnachweise", "es": "Créditos de las imágenes", "ru": "Источники изображений"},
+  "map.intro": {"en": "All pages in one place.", "zh": "在这里浏览全部页面。", "ja": "すべてのページを一覧でご覧いただけます。", "ko": "모든 페이지를 한눈에 보세요.", "fr": "Toutes les pages au même endroit.", "de": "Alle Seiten auf einen Blick.", "es": "Todas las páginas en un solo lugar.", "ru": "Все страницы в одном месте."},
+  "bag.name": {"en": "Shopping bag", "zh": "购物袋", "ja": "ショッピングバッグ", "ko": "쇼핑백", "fr": "Panier", "de": "Warenkorb", "es": "Bolsa", "ru": "Корзина"},
+  "search.ph": {"en": "Search dishes, locations and gifts", "zh": "搜索菜品、门店和礼品", "ja": "料理・店舗・ギフトを検索", "ko": "요리, 매장, 선물 검색", "fr": "Rechercher plats, adresses et cadeaux", "de": "Gerichte, Standorte und Geschenke suchen", "es": "Buscar platos, restaurantes y regalos", "ru": "Поиск блюд, ресторанов и подарков"},
+  "search.popular": {"en": "Popular", "zh": "热门搜索", "ja": "人気の検索", "ko": "인기 검색어", "fr": "Recherches populaires", "de": "Beliebte Suchen", "es": "Búsquedas populares", "ru": "Популярные запросы"},
+  "search.recent": {"en": "Recent", "zh": "最近搜索", "ja": "最近の検索", "ko": "최근 검색어", "fr": "Recherches récentes", "de": "Letzte Suchen", "es": "Búsquedas recientes", "ru": "Недавние запросы"},
+  "search.clear": {"en": "Clear", "zh": "清除", "ja": "消去", "ko": "지우기", "fr": "Effacer", "de": "Löschen", "es": "Borrar", "ru": "Очистить"},
+  "search.empty": {"en": "No results. Try a dish or a location.", "zh": "未找到结果，请尝试搜索菜品或门店。", "ja": "該当なし。料理名や店舗名をお試しください。", "ko": "검색 결과가 없습니다. 요리나 매장을 검색해 보세요.", "fr": "Aucun résultat. Essayez un plat ou une adresse.", "de": "Keine Treffer. Suchen Sie nach einem Gericht oder Standort.", "es": "Sin resultados. Busca un plato o un restaurante.", "ru": "Ничего не найдено. Попробуйте название блюда или ресторана."},
+  "search.page": {"en": "Pages", "zh": "页面", "ja": "ページ", "ko": "페이지", "fr": "Pages", "de": "Seiten", "es": "Páginas", "ru": "Страницы"},
+  "search.help": {"en": "Help", "zh": "帮助", "ja": "ヘルプ", "ko": "도움말", "fr": "Aide", "de": "Hilfe", "es": "Ayuda", "ru": "Помощь"},
+  "search.payment": {"en": "Payment", "zh": "付款方式", "ja": "お支払い", "ko": "결제", "fr": "Paiement", "de": "Zahlung", "es": "Pago", "ru": "Оплата"},
+  "search.six": {"en": "Six fillings", "zh": "六种馅料", "ja": "6種類の餡", "ko": "여섯 가지 소", "fr": "Six farces", "de": "Sechs Füllungen", "es": "Seis rellenos", "ru": "Шесть начинок"},
+  "photo.prev": {"en": "Previous location", "zh": "上一家门店", "ja": "前の店舗", "ko": "이전 매장", "fr": "Adresse précédente", "de": "Voriger Standort", "es": "Restaurante anterior", "ru": "Предыдущий ресторан"},
+  "photo.next": {"en": "Next location", "zh": "下一家门店", "ja": "次の店舗", "ko": "다음 매장", "fr": "Adresse suivante", "de": "Nächster Standort", "es": "Siguiente restaurante", "ru": "Следующий ресторан"},
+  "shop.categories": {"en": "Categories", "zh": "分类", "ja": "カテゴリー", "ko": "카테고리", "fr": "Catégories", "de": "Kategorien", "es": "Categorías", "ru": "Категории"},
+  "shop.related": {"en": "Related gifts", "zh": "相关礼品", "ja": "関連ギフト", "ko": "관련 선물", "fr": "Cadeaux similaires", "de": "Ähnliche Geschenke", "es": "Regalos relacionados", "ru": "Похожие подарки"},
+  "film.scroll": {"en": "Scroll to the film", "zh": "滚动观看影片", "ja": "スクロールして動画を見る", "ko": "스크롤하여 영상 보기", "fr": "Faire défiler jusqu’au film", "de": "Zum Film scrollen", "es": "Desplázate hasta el vídeo", "ru": "Прокрутите до фильма"},
+  "film.chapters": {"en": "Chapters", "zh": "章节", "ja": "章", "ko": "장", "fr": "Chapitres", "de": "Kapitel", "es": "Capítulos", "ru": "Главы"},
+  "photo.plaque": {"en": "Duyichu’s imperial plaque", "zh": "都一处御赐匾额", "ja": "都一処の勅賜の扁額", "ko": "황제가 하사한 두이추 현판", "fr": "Enseigne impériale de Duyichu", "de": "Kaiserliche Tafel von Duyichu", "es": "Letrero imperial de Duyichu", "ru": "Императорская вывеска Duyichu"},
+});
   T['nav.findus'] = T['cs.store'] = T['mm.houses'] = T['nav.contact'];
-  T['sm.title'] = T['nav.shaomai'];
+  T['archive.subtitle'] = { ...T['nav.archive'], zh: '都一处' };
+  T['photo.awards'] = { zh:'中华老字号与国家级非物质文化遗产标志',ja:'中華老字号と国家級無形文化遺産の標章',ko:'중화 라오쯔하오 및 국가급 무형문화유산 표장',fr:'Labels du patrimoine commercial historique et du patrimoine culturel immatériel national chinois',de:'Chinesische Gütesiegel für Traditionsmarken und nationales immaterielles Kulturerbe',es:'Distintivos de marca histórica china y patrimonio cultural inmaterial nacional',ru:'Эмблемы исторической торговой марки Китая и национального нематериального культурного наследия' };
+  T['sm.title'] = { ...T['nav.shaomai'], zh: '都一处' };
+  T['aria.saved'] = { ...T['aria.saved'], ja: 'ウィッシュリスト', ko: '위시리스트' };
   T['cs.reserve'] = T['v.book.title'];
   for (const [key, en] of Object.entries(titles)) {
     const label = T[titleLabels[key]];

@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { T, CODES, FOUNDED } from '../src/i18n.js';
 import { pleatsCopy } from '../src/shop/pleats-copy.js';
+import { productBySlug } from '../src/shop/catalog.js';
 import { UI } from '../src/shop/shop-i18n.js';
 Object.assign(T, pleatsCopy, { 'plp.eyebrow': UI['plp.eyebrow'], 'sort.by': UI['sort.by'] });
 
@@ -123,6 +124,31 @@ for (const page of PAGES) {
       root.querySelectorAll('[data-i18n-alt]').forEach((el) => {
         const tr = T[el.getAttribute('data-i18n-alt')]; if (tr && tr[lang] != null) el.setAttribute('alt', fillTokens(tr[lang]));
       });
+      // Static labels on artwork, navigation controls and lazy-loaded photographs.
+      const labels = { Primary:'nav.menuToggle',Menu:'aria.menu',Search:'nav.search',Bag:'bag.name','Open cart':'bag.name',Chapters:'film.chapters',Loading:'aria.loading','Change language':'aria.changeLang','Sort products':'sort.by',Categories:'shop.categories','Previous house':'photo.prev','Next house':'photo.next',Related:'shop.related','Read the shape':'sm.read.title','都一处 Duyichu — home':'nav.home','Scroll to the film':'film.scroll' };
+      function setLabel(el, attr, value) {
+        if (value) el.setAttribute(attr, fillTokens(value).replace(/<[^>]*>/g,' ').replace(/"/g,'&quot;').trim());
+      }
+      root.querySelectorAll('[aria-label]').forEach(el => {
+        const a = el.getAttribute('aria-label');
+        const key = a.startsWith('A three-dimensional') ? 'sm.read.title' : a.startsWith('How one shaomai') ? 'nav.process' : a.startsWith('A lantern-lit') ? 'ct.tag' : labels[a];
+        setLabel(el,'aria-label',T[key]?.[lang]);
+      });
+      const scenes = {day_hero:'ct.tag',road_1738:'hz.road.title',origin_1738:'hz.c1.title',gourd_sign:'hz.gourd.title',firstdoor_1742:'hz.firstdoor.title',newyear_shutters:'hz.shut.title',imperial_night:'hz.lamp.title',threshold_night:'hz.thr.title',naming_interior:'hz.name.title',plaque_arrives:'hz.arr.title',plaque_hero:'photo.plaque',earthdragon:'hz.dragon.title',dining_full:'hz.renown.title',kitchen:'hz.food.title',dining_lean:'hz.rep.title',newsign:'hz.endure.title',craft:'hz.c3.title',craft_detail:'hz.seasons.title',master_fold:'ms.role',today_night:'hz.now.title'};
+      root.querySelectorAll('img[alt]').forEach(el => {
+        const alt = el.getAttribute('alt');
+        if (!alt || el.hasAttribute('data-i18n-alt')) return;
+        const src = el.getAttribute('src') || '';
+        const step = src.match(/proc-s([1-8])/);
+        const key = step ? 'pr.'+step[1] : alt.startsWith('吴华侠') ? 'ms.role' : src.includes('diorama-fallback') ? 'title.scene' : src.includes('awards-duyichu') ? 'photo.awards' : src.includes('plaque.webp') ? 'photo.plaque' : scenes[src.match(/band_(\w+)\.png/)?.[1]];
+        setLabel(el,'alt',T[key]?.[lang]);
+      });
+      const dishes = {'mosaic-steamer':'crab','dish-caixuan2':'seafood','dish-zhurou':'pork','dish-jiucai':'shrimp','dish-shijin':'assorted','dish-sucai':'vegetable','dish-yangrou':'lamb'};
+      const shots = {arrival:'ct.tag','proc-fold':'pr.5','proc-steam':'pr.8','mosaic-closeup':'pr.7',plaque:'photo.plaque','proc-rim':'pr.2','proc-zoumu':'pr.1','basket-service':'pr.8'};
+      root.querySelectorAll('[data-shot]').forEach(el => {
+        const id = el.getAttribute('data-photo');
+        setLabel(el,'data-shot',dishes[id] ? productBySlug('shaomai-'+dishes[id])?.name[lang] : T[shots[id]]?.[lang]);
+      });
       // <title> (+ og:title / twitter:title) from the page's data-title-key
       const tk = body && body.getAttribute('data-title-key');
       if (tk && T[tk] && T[tk][lang] != null) {
@@ -132,8 +158,9 @@ for (const page of PAGES) {
         root.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach((mt) => mt.setAttribute('content', lt));
       }
       // meta description (+ og:description / twitter:description)
-      if (page.desc && T[page.desc] && T[page.desc][lang] != null) {
-        const ld = fillTokens(T[page.desc][lang]);
+      const description = T[page.desc]?.[lang] || T[tk]?.[lang];
+      if (description) {
+        const ld = fillTokens(description);
         root.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((mt) => mt.setAttribute('content', ld));
       }
       // keep internal links in-language

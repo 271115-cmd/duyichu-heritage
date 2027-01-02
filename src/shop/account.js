@@ -1,3 +1,4 @@
+import { L, route } from './customer-copy.js';
 /* shop/account.js — the account page (after Miu Miu's login-register):
  *   1  "Enter your email" → Next            (benefits shown)
  *   2a "Create your account" — email verification code + register form + REQUIRED
@@ -15,7 +16,6 @@
 import { saved } from './saved.js';
 import { cart } from './cart.js';
 
-const L = (en, zh) => ((document.documentElement.lang || 'en').split('-')[0] === 'zh' ? zh : en);
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const KEY = 'duyichu_account', DIR = 'duyichu_accounts';
 const emailOK = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -117,9 +117,9 @@ async function opDelete() {
 async function opMe() { try { const r = await api('/api/auth/me', 'GET'); return r.data.user; } catch { if (!canDemo()) return null; demo = true; return load(KEY, null); } }
 
 const BENEFITS = [
-  ['<path d="M3 7h11v7H3zM14 10h4l3 3v1h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/>', 'Track your gift orders and delivery status.', '追踪礼盒订单与配送状态。'],
-  ['<path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/>', 'Keep a wishlist of your favourite dishes and gifts.', '收藏喜爱的菜品与礼盒。'],
-  ['<rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 'View and manage your table reservations.', '查看与管理您的订位。'],
+  ['<path d="M3 7h11v7H3zM14 10h4l3 3v1h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/>', 'Track your gift orders and delivery status.', '追踪礼品订单与配送状态。'],
+  ['<path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/>', 'Keep a wishlist of your favourite dishes and gifts.', '收藏喜爱的菜品与礼品。'],
+  ['<rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 'View and manage your table reservations.', '查看与管理您的预订。'],
   ['<path d="M4 5h16v11H9l-5 4z"/>', 'Personalised assistance from the house.', '门店为您提供专属服务。'],
   ['<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 21l-4.9 2.6.9-5.5-4-3.9L9.5 8z"/>', 'Members-only seasonal previews and events.', '会员专享的时令预览与活动。'],
 ];
@@ -192,7 +192,7 @@ export async function mountAccount() {
     const wrap = el('div', 'acct');
     wrap.append(el('h1', null, L('Create your account', '创建账户')));
     wrap.append(el('p', 'acct-intro', L('Create your account for a personal experience — track gift orders, keep a wishlist, and manage your table reservations at 都一处.',
-      '创建账户，享受专属体验——追踪礼盒订单、收藏心愿、管理在都一处的订位。')));
+      '创建账户，享受专属体验——追踪礼品订单、收藏心愿、管理在都一处的订位。')));
     wrap.append(emailBanner());
     root.append(wrap);
 
@@ -250,7 +250,7 @@ export async function mountAccount() {
     const consent = el('label', 'acct-check');
     const cc = el('input'); cc.type = 'checkbox'; consent.append(cc);
     const cspan = el('span'); cspan.append(L('I agree to the ', '我已阅读并同意'));
-    const pl = el('a', null, L('Privacy Policy', '《隐私政策》')); pl.href = '/privacy.html'; pl.target = '_blank'; pl.rel = 'noopener';
+    const pl = el('a', null, L('Privacy Policy', '《隐私政策》')); pl.href = route('/privacy.html'); pl.target = '_blank'; pl.rel = 'noopener';
     cspan.append(pl, L(' and to 都一处 storing my account information. *', '，并同意都一处存储我的账户信息。*'));
     consent.append(cspan); wrap.append(consent);
     const news = el('label', 'acct-check');
@@ -365,9 +365,9 @@ export async function mountAccount() {
     wrap.append(el('h1', 'acct-hi', name ? L('Welcome back, ', '欢迎回来，') + name : L('Welcome back', '欢迎回来')));
     wrap.append(el('p', 'acct-email', sess.email));
     const cards = el('div', 'acct-cards');
-    const card = (href, k, v) => { const a = el('a', 'acct-card'); a.href = href; a.append(el('div', 'acct-card__k', k), el('div', 'acct-card__v', v)); return a; };
+    const card = (href, k, v) => { const a = el('a', 'acct-card'); a.href = route(href); a.append(el('div', 'acct-card__k', k), el('div', 'acct-card__v', v)); return a; };
     cards.append(
-      card('/reserve.html', L('Reservations', '订位'), L('Book a table', '预订餐桌')),
+      card('/reserve.html', L('Reservations', '预订'), L('Book a table', '预订餐位')),
       card('/wishlist.html', L('Wishlist', '心愿单'), (saved.count ? saved.count() : saved.list().length) + ' ' + L('saved', '收藏')),
       card('/bag.html', L('Shopping bag', '购物袋'), (cart.count() || 0) + ' ' + L('items', '件')),
     );

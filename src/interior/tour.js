@@ -160,8 +160,15 @@ export function startTour(ctx) {
     es: ['Ver detalles', 'Saltar'], ru: ['Подробнее', 'Пропустить'],
   };
   const [viewLabel, skipLabel] = labels[lang] || labels.en;
-  const controls = lang === 'zh' ? '方向键环顾 · WASD 移动 · Tab 选点 · Enter 或 E 观看 · Esc 退出'
-    : 'Arrow keys to look around · WASD to move · Tab to select · Enter or E for details · Esc to exit';
+  const controls = ({
+    ja:'矢印キーで見渡す · WASD で移動 · Tab で選択 · Enter または E で詳細 · Esc で終了',
+    ko:'방향키로 둘러보기 · WASD 이동 · Tab 선택 · Enter 또는 E 상세 보기 · Esc 종료',
+    fr:'Flèches pour regarder · WASD pour se déplacer · Tab pour sélectionner · Entrée ou E pour les détails · Échap pour quitter',
+    de:'Pfeile zum Umsehen · WASD zum Bewegen · Tab zur Auswahl · Eingabe oder E für Details · Esc zum Beenden',
+    es:'Flechas para mirar · WASD para moverte · Tab para seleccionar · Intro o E para ver detalles · Esc para salir',
+    ru:'Стрелки — обзор · WASD — движение · Tab — выбор · Enter или E — подробнее · Esc — выход'
+  })[lang] || (lang === 'zh' ? '方向键环顾 · WASD 移动 · Tab 选点 · Enter 或 E 观看 · Esc 退出'
+    : 'Arrow keys to look around · WASD to move · Tab to select · Enter or E for details · Esc to exit');
   const A11Y_LABEL = '都一处 · ' + controls;
   function showPrompt(disc) {
     if (!disc) return captions.prompt(null);

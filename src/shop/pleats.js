@@ -149,6 +149,14 @@ function setupCard(root) {
 
   function draw() {
     const k = term(date.value);
+    const translated = {
+      ja:'小寒|大寒|立春|雨水|啓蟄|春分|清明|穀雨|立夏|小満|芒種|夏至|小暑|大暑|立秋|処暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至',
+      ko:'소한|대한|입춘|우수|경칩|춘분|청명|곡우|입하|소만|망종|하지|소서|대서|입추|처서|백로|추분|한로|상강|입동|소설|대설|동지',
+      fr:'Petit froid|Grand froid|Début du printemps|Eau de pluie|Réveil des insectes|Équinoxe de printemps|Clarté pure|Pluie des grains|Début de l’été|Petite plénitude|Grains en épis|Solstice d’été|Petite chaleur|Grande chaleur|Début de l’automne|Fin des chaleurs|Rosée blanche|Équinoxe d’automne|Rosée froide|Premières gelées|Début de l’hiver|Petite neige|Grande neige|Solstice d’hiver',
+      de:'Kleine Kälte|Große Kälte|Frühlingsbeginn|Regenwasser|Erwachen der Insekten|Frühlingsäquinoktium|Helle Klarheit|Getreideregen|Sommerbeginn|Kleine Fülle|Ährenbildung|Sommersonnenwende|Kleine Hitze|Große Hitze|Herbstbeginn|Ende der Hitze|Weißer Tau|Herbstäquinoktium|Kalter Tau|Erster Frost|Winterbeginn|Kleiner Schnee|Großer Schnee|Wintersonnenwende',
+      es:'Frío menor|Frío mayor|Inicio de la primavera|Agua de lluvia|Despertar de los insectos|Equinoccio de primavera|Claridad pura|Lluvia de cereales|Inicio del verano|Granos en crecimiento|Granos en espiga|Solsticio de verano|Calor menor|Calor mayor|Inicio del otoño|Fin del calor|Rocío blanco|Equinoccio de otoño|Rocío frío|Primeras heladas|Inicio del invierno|Nevada menor|Nevada mayor|Solsticio de invierno',
+      ru:'Малые холода|Большие холода|Начало весны|Дождевая вода|Пробуждение насекомых|Весеннее равноденствие|Ясность и чистота|Хлебные дожди|Начало лета|Малое изобилие|Колошение|Летнее солнцестояние|Малая жара|Большая жара|Начало осени|Конец жары|Белые росы|Осеннее равноденствие|Холодные росы|Выпадение инея|Начало зимы|Малые снега|Большие снега|Зимнее солнцестояние'
+    }[lang()]?.split('|') || english;
     const zh = lang() === 'zh';
     const name = names.value.trim();
     ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -161,11 +169,11 @@ function setupCard(root) {
     else words('都一处', 360, 64, 28, ink);
     terms.forEach((_, i) => fold(i, i === k));
     words(terms[k] || '择日', 360, 314, 51, red);
-    words(english[k] || '2026 / 2027', 360, 359, 14, ink, sans, 162);
+    words(zh && k >= 0 ? '二十四节气' : translated[k] || '2026 / 2027', 360, 359, 14, ink, sans, 162);
     const group = zh ? '与 ' + name + ' 同桌' : name;
-    words(name ? group : (zh ? '前门都一处 · 同桌一日' : 'Qianmen  ·  Beijing'), 360, 593, 32, ink);
+    words(name ? group : (zh ? '前门都一处 · 同桌一日' : t(T['ct.tag']) || 'Qianmen  ·  Beijing'), 360, 593, 32, ink);
     words(date.value.replaceAll('-', '  .  '), 360, 647, 20, red, sans);
-    const caption = k < 0 ? '2026 / 2027' : terms[k] + ' · ' + english[k];
+    const caption = k < 0 ? '2026 / 2027' : zh || terms[k] === translated[k] ? terms[k] : terms[k] + ' · ' + translated[k];
     if (output.textContent !== caption) output.textContent = caption;
     canvas.setAttribute('aria-label', t(pleatsCopy['pleats.card']) + ' · ' + date.value);
     button.disabled = k < 0;
@@ -230,7 +238,7 @@ export function prepareGift() {
     setupDetails(root);
     setupCard(root);
     const refresh = () => {
-      document.title = t(gift.name) + ' | Duyichu';
+      document.title = t(gift.name) + (lang() === 'zh' ? ' | 都一处' : ' | Duyichu');
     };
     refresh();
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

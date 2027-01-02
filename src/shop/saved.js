@@ -1,3 +1,4 @@
+import { L, route } from './customer-copy.js';
 /* ============================================================================
  * shop/saved.js — the wishlist ("Saved / 收藏"): a tiny reactive store + a
  * slide-out drawer, mirroring cart.js. No backend — saved slugs live in
@@ -88,7 +89,7 @@ export function mountSaved() {
     if (!slugs.length) {
       const e = el('div', 'cart-empty');
       e.append(txt('p', 'cart-empty-msg', tr('saved.empty')));
-      const go = el('a', 'link-hot'); go.href = '/shop.html'; go.textContent = tr('cart.browse');
+      const go = el('a', 'link-hot'); go.href = route('/shop.html'); go.textContent = tr('cart.browse');
       e.append(go); body.append(e);
     } else {
       slugs.forEach((slug) => { const row = lineItem(slug); if (row) body.append(row); });
@@ -99,10 +100,10 @@ export function mountSaved() {
   function lineItem(slug) {
     const p = productBySlug(slug); if (!p) return null;
     const row = el('div', 'cart-line saved-line');
-    const href = `/product.html?slug=${encodeURIComponent(slug)}`;
-    const thumb = el('a', 'cart-thumb'); thumb.href = href; fillMedia(thumb, p.img, p.mark, t(p.name));
+    const href = route(`/product.html?slug=${encodeURIComponent(slug)}`);
+    const thumb = el('a', 'cart-thumb'); thumb.href = route(href); fillMedia(thumb, p.img, p.mark, t(p.name));
     const mid = el('div', 'cart-line-mid');
-    const nm = el('a', 'cart-line-name saved-line-name'); nm.href = href; nm.textContent = t(p.name);
+    const nm = el('a', 'cart-line-name saved-line-name'); nm.href = route(href); nm.textContent = t(p.name);
     mid.append(nm, txt('div', 'cart-line-price', yuan(p.price)));
     const add = el('button', 'saved-add'); add.type = 'button'; add.textContent = tr('saved.add2bag');
     add.addEventListener('click', () => {
@@ -120,7 +121,7 @@ export function mountSaved() {
 
   function head(title, onClose) {
     const h = el('header', 'cart-head'); h.append(txt('h2', 'cart-title', title));
-    const x = el('button', 'cart-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+    const x = el('button', 'cart-x'); x.type = 'button'; x.setAttribute('aria-label', L('Close', '关闭')); x.textContent = '✕';
     x.addEventListener('click', onClose); h.append(x); return h;
   }
 }
