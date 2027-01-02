@@ -24,6 +24,7 @@ import Lenis from 'lenis';
 import lottie from 'lottie-web';
 import { T, LANGS } from '../i18n.js';
 import { trapFocus, releaseTrap } from '../focus-trap.js';
+import { saved } from '../shop/saved.js';
 import { mountCart, openCart } from '../shop/cart.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -496,6 +497,20 @@ function setupMobileNav() {
     util('/visit.html', 'nav.findus', 'Locations', PIN),
     util('/visit.html', 'nav.contactUs', 'Contact us', CHAT),
   );
+  const mobileUtility = (path, key, icon) => {
+    const svg = document.querySelector(icon)?.outerHTML || '';
+    const link = util(path, key, tstr(key, ''), svg);
+    link.classList.add('nav-mobile-utility');
+    utils.append(link);
+    return link;
+  };
+  const wishlist = mobileUtility('/wishlist.html', 'aria.saved', '.hd-saved svg');
+  const count = document.createElement('span');
+  count.className = 'nav-saved-count';
+  count.hidden = !saved.count();
+  count.textContent = String(saved.count());
+  wishlist.append(count);
+  mobileUtility('/account.html', 'aria.account', '.hd-ico:not(.hd-saved) svg');
   const langRow = document.createElement('div'); langRow.className = 'nav-ov-langs';
   LANGS.forEach((l) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = l.native;
@@ -862,8 +877,16 @@ function buildSearch() {
     if (rows.length && active < 0) setActive(0);                       // pre-select the top hit for ↵
   };
 
-  const close = () => { releaseTrap(); ov.classList.remove('on'); document.documentElement.style.overflow = ''; setTimeout(() => { ov.hidden = true; }, 300); };
-  const open = () => { input.value = ''; run(''); ov.hidden = false; requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); input.focus(); }); document.documentElement.style.overflow = 'hidden'; };
+  let hideTimer, revealFrame;
+  const close = () => {
+    cancelAnimationFrame(revealFrame);
+    clearTimeout(hideTimer);
+    releaseTrap();
+    ov.classList.remove('on');
+    document.documentElement.style.overflow = '';
+    hideTimer = setTimeout(() => { ov.hidden = true; }, 300);
+  };
+  const open = () => { clearTimeout(hideTimer); input.value = ''; run(''); ov.hidden = false; revealFrame = requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); input.focus(); }); document.documentElement.style.overflow = 'hidden'; };
   input.placeholder = _sT(SEARCH_UI.ph);
   input.addEventListener('input', () => { input.placeholder = _sT(SEARCH_UI.ph); run(input.value); });
   input.addEventListener('keydown', (e) => {
@@ -1495,6 +1518,24 @@ function setupReservation() {
   const emailBtn = document.getElementById('rc-email');
   const copyBtn = document.getElementById('rc-copy');
   const tr = (k) => { const r = T[k] || {}; const l = document.documentElement.lang.split('-')[0] || 'en'; return r[l] != null ? r[l] : (r.en != null ? r.en : k); };
+  // One-use handoff only on a language change, never in the URL or localStorage.
+  const key = 'duyichu_reservation_handoff';
+  const fields = ['name','phone','date','time','guests','room','notes'];
+  let resumeReview = false;
+  try {
+    const raw = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    const draft = JSON.parse(raw);
+    if (draft?.path === location.pathname.replace(/\.html$/, '') && draft.until > Date.now()) {
+      for (const name of fields) form.elements.namedItem(name).value = draft.values[name];
+      resumeReview = draft.review;
+    }
+  } catch {}
+  window.addEventListener('duyichu:language-change', event => {
+    const values = Object.fromEntries(fields.map(name => [name, form.elements.namedItem(name).value]));
+    const draft = { values, path:event.detail.replace(/\.html$/, ''), review:form.hidden, until:Date.now()+60000 };
+    try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
+  });
   let lastText = '';
   const dateField = form.elements.namedItem('date');
   const timeField = form.elements.namedItem('time');
@@ -1561,6 +1602,7 @@ function setupReservation() {
     confirmBox.scrollIntoView({ block: 'nearest' });
   });
 
+  if (resumeReview) form.requestSubmit();
   if (copyBtn) copyBtn.addEventListener('click', () => {
     const restore = copyBtn.textContent;
     const done = () => { copyBtn.textContent = tr('v.book.copied'); setTimeout(() => { copyBtn.textContent = restore; }, 1800); };

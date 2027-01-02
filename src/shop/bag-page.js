@@ -1,3 +1,4 @@
+import { serving } from './servings.js';
 import { T } from '../i18n.js';
 import { validContact } from '../contact.js';
 const msg = key => T[key][document.documentElement.lang.split('-')[0]] || T[key].en;
@@ -21,6 +22,17 @@ export function mountBagPage() {
   let confirming = false;
 
   const render = () => {
+    const current = root.querySelector('.bag-confirm__list');
+    if (confirming && current && cart.count()) {
+      current.replaceWith(orderList());
+      root.querySelector('.ap-count').textContent = document.documentElement.lang === 'en' ? String(cart.count()) : '(' + cart.count() + ')';
+      return;
+    }
+    const active = document.activeElement;
+    const row = active.closest('.bag-line');
+    const index = [...root.querySelectorAll('.bag-line')].indexOf(row);
+    const action = active.matches('.bag-line-rm') ? '.bag-line-rm' :
+      active.matches('.bag-qty button:last-child') ? '.bag-qty button:last-child' : '.bag-qty button:first-child';
     root.textContent = '';
     const items = cart.items();
     const count = cart.count();
@@ -40,6 +52,7 @@ export function mountBagPage() {
         '您的购物袋是空的。逛逛礼品，把这份传统带回家。')));
       const a = el('a', 'ap-btn'); a.href = route('/shop.html'); a.textContent = L('Continue shopping', '继续选购');
       empty.append(a); root.append(empty);
+      if (row || current) a.focus();
       return;
     }
 
@@ -50,6 +63,10 @@ export function mountBagPage() {
 
     // RIGHT — order summary
     root.append(summary());
+    if (index >= 0) {
+      const lines = root.querySelectorAll('.bag-line');
+      lines[Math.min(index, lines.length-1)].querySelector(action)?.focus({preventScroll:true});
+    }
   };
 
   const lineItem = (i) => {
@@ -64,6 +81,7 @@ export function mountBagPage() {
     mid.append(el('div', 'bag-line-name', p ? t(p.name) : i.id));
     const v = variantOf(p, i.variantId);
     if (v) mid.append(el('div', 'bag-line-var', t(v.label)));
+    if (serving(p)) mid.append(el('div', 'bag-line-var', serving(p)));
     const rm = el('button', 'bag-line-rm', L('Remove', '移除')); rm.type = 'button';
     rm.addEventListener('click', () => cart.remove(i.id, i.variantId));
     mid.append(rm);
@@ -128,22 +146,26 @@ export function mountBagPage() {
     return acc;
   };
 
-  const confirmPanel = () => {
-    const box = el('form', 'bag-confirm');
-    box.append(el('h2', null, L('Confirm your order', '确认订单')));
-    box.append(el('p', null, msg('orderDraft')));
+  const orderList = () => {
     const listBox = el('div', 'bag-confirm__list');
+    listBox.setAttribute('aria-live', 'polite');
     cart.items().forEach((i) => {
       const p = productBySlug(i.id); const v = variantOf(p, i.variantId);
       const r = el('div', 'bag-confirm__row');
-      r.append(el('span', null, (p ? t(p.name) : i.id) + (v ? (document.documentElement.lang === 'en' ? ', ' : ' · ') + t(v.label) : '') + (document.documentElement.lang === 'en' ? ', quantity ' : ' × ') + i.qty));
+      r.append(el('span', null, ([p ? t(p.name) : i.id, serving(p)].filter(Boolean).join(', ')) + (v ? (document.documentElement.lang === 'en' ? ', ' : ' · ') + t(v.label) : '') + (document.documentElement.lang === 'en' ? ', quantity ' : ' × ') + i.qty));
       r.append(el('span', null, yuan(unitPrice(i) * i.qty)));
       listBox.append(r);
     });
     const total = el('div', 'bag-confirm__row'); total.style.borderTop = '1px solid var(--line)'; total.style.marginTop = '10px'; total.style.paddingTop = '12px';
     total.append(el('strong', null, L('Total', '合计')), el('strong', null, yuan(cart.subtotal())));
     listBox.append(total);
-    box.append(listBox);
+    return listBox;
+  };
+  const confirmPanel = () => {
+    const box = el('form', 'bag-confirm');
+    box.append(el('h2', null, L('Confirm your order', '确认订单')));
+    box.append(el('p', null, msg('orderDraft')));
+    box.append(orderList());
 
     const acts = el('div'); acts.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;margin-top:22px';
     const field = (key, tag = 'input') => {
@@ -171,12 +193,12 @@ export function mountBagPage() {
     const mailto = el('button', 'ap-btn');
     mailto.type = 'submit';
     mailto.style.cssText = 'width:auto;padding:15px 30px';
-    const body = cart.items().map((i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); if (document.documentElement.lang === 'en') return [p ? t(p.name) : i.id, v && t(v.label), 'quantity ' + i.qty, yuan(unitPrice(i) * i.qty)].filter(Boolean).join(', '); return `${p ? t(p.name) : i.id}${v ? ' · ' + t(v.label) : ''} × ${i.qty} — ${yuan(unitPrice(i) * i.qty)}`; }).join('\n');
     box.addEventListener('submit', event => {
       event.preventDefault();
       contact.setCustomValidity(validContact(contact.value) ? '' : msg('contactError'));
       area.value = area.value.trim();
       if (!box.reportValidity()) return;
+      const body = cart.items().map((i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); if (document.documentElement.lang === 'en') return [p ? t(p.name) : i.id, serving(p), v && t(v.label), 'quantity ' + i.qty, yuan(unitPrice(i) * i.qty)].filter(Boolean).join(', '); return `${p ? t(p.name) : i.id}${serving(p) ? ', ' + serving(p) : ''}${v ? ' · ' + t(v.label) : ''} × ${i.qty} — ${yuan(unitPrice(i) * i.qty)}`; }).join('\n');
       const draft = [
         body, L('Total', '合计') + ' ' + yuan(cart.subtotal()),
         'Qianmen 前门店', 'Contact 联系方式, ' + contact.value.trim(),

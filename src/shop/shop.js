@@ -1,3 +1,4 @@
+import { unitLabel } from './servings.js';
 /* ============================================================================
  * shop/shop.js — the PLP ("The Vitrine"): editorial hero + a calm product grid.
  * Renders from the catalogue, filters by category, and re-renders in-language
@@ -120,7 +121,7 @@ export function initShop() {
     body.className = 'gtile-body';
     body.append(
       txt('h2', 'gtile-name', t(p.name)),
-      txt('div', 'gtile-price', p.preview ? t(copy['pleats.preview']) : yuan(p.price)),
+      txt('div', 'gtile-price', p.preview ? t(copy['pleats.preview']) : unitLabel(p)),
     );
     a.append(media, body);
     return a;

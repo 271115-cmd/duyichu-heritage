@@ -16,8 +16,24 @@ const subs = new Set();
 let state = load();
 
 function load() { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; } }
+let localOnly = false;
+function refresh() {
+  if (localOnly) return;
+  const latest = load();
+  if (JSON.stringify(state) === JSON.stringify(latest)) return;
+  state = latest;
+  notify();
+}
+window.addEventListener('storage', e => {
+  if (e.key === KEY || e.key === null) refresh();
+});
+window.addEventListener('pageshow', refresh);
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { localOnly = true; }
+  notify();
+}
+function notify() {
+  document.querySelectorAll('.save-heart[data-saved-slug]').forEach(paintHeart);
   syncBadges();
   subs.forEach((fn) => fn(state));
 }
@@ -26,34 +42,35 @@ export const saved = {
   list() { return state.slice(); },
   has(slug) { return state.includes(slug); },
   count() { return state.length; },
-  add(slug) { if (!state.includes(slug)) { state.push(slug); persist(); } },
-  remove(slug) { const i = state.indexOf(slug); if (i >= 0) { state.splice(i, 1); persist(); } },
-  toggle(slug) { return this.has(slug) ? (this.remove(slug), false) : (this.add(slug), true); },
+  add(slug) { refresh(); if (!state.includes(slug)) { state.push(slug); persist(); } },
+  remove(slug) { refresh(); const i = state.indexOf(slug); if (i >= 0) { state.splice(i, 1); persist(); } },
+  toggle(slug) { refresh(); return this.has(slug) ? (this.remove(slug), false) : (this.add(slug), true); },
   subscribe(fn) { subs.add(fn); fn(state); return () => subs.delete(fn); },
 };
 
 /* keep every header ♡ badge in the DOM in sync (works on any page once loaded) */
 function syncBadges() {
   const n = state.length;
-  document.querySelectorAll('.hd-saved-badge').forEach((b) => { b.textContent = String(n); b.hidden = n === 0; });
+  document.querySelectorAll('.hd-saved-badge, .nav-saved-count').forEach((b) => { b.textContent = String(n); b.hidden = n === 0; });
 }
 
 const HEART = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/></svg>';
 
 /* a ♡ toggle button for a product tile / PDP gallery (built via DOM API so the
  * <button> stays legitimately inside a card <a>; the click never navigates). */
+function paintHeart(b) {
+  const on = saved.has(b.dataset.savedSlug);
+  b.classList.toggle('is-on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', tr(on ? 'saved.remove' : 'saved.save'));
+}
 export function heartFor(slug, extraCls) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'save-heart' + (extraCls ? ' ' + extraCls : '');
   b.innerHTML = HEART;
-  const paint = () => {
-    const on = saved.has(slug);
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.setAttribute('aria-label', tr(on ? 'saved.remove' : 'saved.save'));
-  };
-  paint();
-  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); saved.toggle(slug); paint(); });
+  b.dataset.savedSlug = slug;
+  paintHeart(b);
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); saved.toggle(slug); });
   return b;
 }
 
@@ -130,3 +147,4 @@ export function openSaved() { if (_open) _open(); }
 
 function el(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
 function txt(tag, cls, text) { const n = el(tag, cls); n.textContent = text; return n; }
+

@@ -1,3 +1,4 @@
+import { serving } from './servings.js';
 import { L, route } from './customer-copy.js';
 /* ============================================================================
  * shop/cart.js — the shopping bag: a tiny reactive store + the slide-out drawer.
@@ -115,7 +116,15 @@ export function mountCart() {
     // keep the header bag badge (.hd-cart-badge, injected by site.js on non-shop pages) in sync
     document.querySelectorAll('.hd-cart-badge').forEach((bd) => { bd.textContent = String(n); bd.hidden = n === 0; });
     needsRender = true;
-    if (!drawer.hidden) render();
+    if (!drawer.hidden) {
+      const focused = drawer.contains(document.activeElement);
+      const index = [...drawer.querySelectorAll('.cart-remove')].indexOf(document.activeElement);
+      render();
+      if (focused) {
+        const buttons = drawer.querySelectorAll('.cart-remove');
+        (buttons[Math.min(index, buttons.length-1)] || drawer.querySelector('.cart-x')).focus({preventScroll:true});
+      }
+    }
   });
 
   function render() {
@@ -168,6 +177,7 @@ export function mountCart() {
     mid.append(txt('div', 'cart-line-name', t(p.name)));
     const v = p.variants && p.variants.find((x) => x.id === i.variantId);
     if (v) mid.append(txt('div', 'cart-line-var', t(v.label)));
+    if (serving(p)) mid.append(txt('div', 'cart-line-var', serving(p)));
     mid.append(txt('div', 'cart-line-qty', `${tr('cart.qty')}: ${i.qty}`));   // miumiu: qty as text, edit on the full bag
     mid.append(txt('div', 'cart-line-price', yuan(unitPrice(i) * i.qty)));
     const rm = el('button', 'cart-remove'); rm.type = 'button'; rm.textContent = tr('cart.remove');

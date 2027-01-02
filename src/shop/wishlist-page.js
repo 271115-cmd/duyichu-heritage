@@ -1,3 +1,4 @@
+import { unitLabel } from './servings.js';
 import { L, route } from './customer-copy.js';
 /* shop/wishlist-page.js — the full Wishlist page (after Miu Miu's wish-list):
  * a product grid of the saved items, or an empty state. Reads the same
@@ -53,7 +54,7 @@ export function mountWishlistPage() {
     const link = el('a', 'wish-body'); link.href = route(`/product.html?slug=${encodeURIComponent(slug)}`);
     link.style.textDecoration = 'none'; link.style.color = 'inherit'; link.style.display = 'block';
     link.append(el('div', 'wish-name', t(p.name)));
-    link.append(el('div', 'wish-price', yuan(p.price)));
+    link.append(el('div', 'wish-price', unitLabel(p)));
 
     const add = el('button', 'wish-add'); add.type = 'button'; add.textContent = L('Add to bag', '加入购物袋');
     add.addEventListener('click', () => {
@@ -68,8 +69,6 @@ export function mountWishlistPage() {
   };
 
   new MutationObserver(render).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
-  saved.subscribe ? saved.subscribe(render) : render();
-  // saved.js may not expose subscribe; re-render on storage + our own changes
-  window.addEventListener('storage', (e) => { if (e.key === 'duyichu_saved') render(); });
-  if (!saved.subscribe) render();
+  saved.subscribe(render);
 }
+

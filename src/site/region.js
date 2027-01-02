@@ -45,6 +45,9 @@ export function selectLanguage(lang) {
   save('duyichu_lang',lang);
   const segment = location.pathname.replace(/^\/(en|zh|ja|ko|fr|de|es|ru)(?=\/|$)/,'').replace(/^\/(index|experience-v4)(\.html)?$/,'/') || '/';
   const path = (lang==='en'?'':'/'+lang) + segment;
+  if (path !== location.pathname || document.documentElement.lang.split('-')[0] !== lang) {
+    window.dispatchEvent(new CustomEvent('duyichu:language-change', {detail:path}));
+  }
   if (path !== location.pathname) location.assign(path + location.search + location.hash);
   else if (document.documentElement.lang.split('-')[0] !== lang) location.reload();
 }

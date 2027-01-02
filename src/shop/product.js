@@ -1,3 +1,4 @@
+import { unitLabel, portionCheck } from './servings.js';
 import { route } from './customer-copy.js';
 /* ============================================================================
  * shop/product.js — the PDP ("The Object"): image-led detail, read from ?slug=.
@@ -53,7 +54,7 @@ export function initProduct() {
     /* right — the quiet info column, centred against the image */
     const info = el('div', 'pdp-info');
     info.append(txt('h1', 'pdp-name', t(p.name)));
-    info.append(txt('div', 'pdp-price', yuan(price())));
+    info.append(txt('div', 'pdp-price', unitLabel(p, price())));
     info.append(el('div', 'pdp-hr'));
 
     // option cards (only when there's a real choice) — miumiu size-picker register
@@ -74,9 +75,13 @@ export function initProduct() {
     const gq = el('div', 'pdp-group');
     gq.append(txt('div', 'pdp-label', tr('pdp.qty')));
     const qrow = el('div', 'pdp-qty');
-    qrow.append(qbtn('−', () => { qty = Math.max(1, qty - 1); render(); }),
-                txt('span', 'qty-n', String(qty)),
-                qbtn('+', () => { qty += 1; render(); }));
+    const count = txt('span', 'qty-n', String(qty));
+    count.setAttribute('aria-live', 'polite');
+    const step = delta => {
+      qty = Math.max(1, qty + delta);
+      count.textContent = String(qty);
+    };
+    qrow.append(qbtn('−', () => step(-1)), count, qbtn('+', () => step(1)));
     gq.append(qrow); info.append(gq);
 
     // add to bag — the full-width dark button
@@ -97,6 +102,7 @@ export function initProduct() {
     const sum = document.createElement('summary'); sum.textContent = tr('pdp.details');
     const body = el('div', 'pdp-acc-body');
     body.append(txt('p', null, t(p.desc)), txt('p', null, t(p.details)));
+    if (p.slug === 'shaomai-crab') body.append(txt('p', null, t(portionCheck)));
     det.append(sum, body);
     links.append(det);
 
@@ -135,7 +141,7 @@ export function initProduct() {
     others.forEach((o) => {
       const a = link(`/product.html?slug=${encodeURIComponent(o.slug)}`, 'rtile');
       const m = el('div', 'rtile-media'); fillMedia(m, o.img, o.mark, t(o.name));
-      a.append(m, txt('div', 'rtile-name', t(o.name)), txt('div', 'rtile-price', yuan(o.price)));
+      a.append(m, txt('div', 'rtile-name', t(o.name)), txt('div', 'rtile-price', unitLabel(o)));
       row.append(a);
     });
     sec.append(row);

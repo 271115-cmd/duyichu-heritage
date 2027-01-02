@@ -83,6 +83,35 @@ function rewriteHref(href, lang) {
   return href;
 }
 
+const summaries = {
+  'reserve.html': {
+    zh:'选择前门店的用餐日期、时间和人数，核对后发送预约申请，等候门店确认。',
+    ja:'前門店のご希望の日時と人数を選び、予約リクエストを送信してください。店舗からの返信で予約が確定します。',
+    ko:'첸먼점 방문 날짜와 시간, 인원을 선택해 예약을 요청하세요. 매장의 확인 후 예약이 확정됩니다.',
+    fr:'Choisissez la date, l’heure et le nombre de convives à Qianmen. Envoyez votre demande et attendez la confirmation du restaurant.',
+    de:'Wählen Sie Datum, Uhrzeit und Personenzahl für Qianmen. Senden Sie die Anfrage und warten Sie auf die Bestätigung des Restaurants.',
+    es:'Elija fecha, hora y número de comensales en Qianmen. Envíe la solicitud y espere la confirmación del restaurante.',
+    ru:'Выберите дату, время и число гостей для визита в ресторан на Цяньмэнь. Отправьте заявку и дождитесь подтверждения.',
+  },
+  'faq.html': {
+    zh:'了解都一处的营业时间、订座方式、烧麦馅料、过敏原和外带服务。',
+    ja:'Duyichuの営業時間、席の予約、焼売の具材、アレルギー、お持ち帰りについてのご案内です。',
+    ko:'영업시간, 좌석 예약, 사오마이 속 재료, 알레르기 유발 성분과 포장에 관한 안내입니다.',
+    fr:'Consultez les horaires, les modalités de réservation, les farces des shaomai, les allergènes et les options à emporter.',
+    de:'Antworten zu Öffnungszeiten, Tischreservierungen, Shaomai-Füllungen, Allergenen und Speisen zum Mitnehmen.',
+    es:'Consulte los horarios, las reservas, los rellenos de los shaomai, los alérgenos y las opciones para llevar.',
+    ru:'Часы работы, бронирование столика, начинки шаомай, аллергены и блюда навынос.',
+  },
+  'sitemap.html': {
+    zh:'浏览都一处的菜单、历史、门店地址、订座和礼品等页面。',
+    ja:'メニュー、歴史、店舗案内、ご予約、ギフトなどのページを一覧でご覧いただけます。',
+    ko:'메뉴, 역사, 매장 위치, 예약, 선물 등 사이트의 모든 페이지를 한눈에 볼 수 있습니다.',
+    fr:'Retrouvez le menu, l’histoire de Duyichu, les adresses, les réservations et les cadeaux.',
+    de:'Alle Seiten zu Speisekarte, Geschichte, Standorten, Reservierungen und Geschenken im Überblick.',
+    es:'Acceda al menú, la historia de Duyichu, las direcciones, las reservas y los regalos.',
+    ru:'Все страницы сайта, включая меню, историю ресторана, адреса, бронирование и подарки.',
+  },
+};
 let written = 0;
 for (const page of PAGES) {
   const readPath = 'dist/' + (page.src || page.file); // source to translate from
@@ -163,9 +192,15 @@ for (const page of PAGES) {
         root.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach((mt) => mt.setAttribute('content', lt));
       }
       // meta description (+ og:description / twitter:description)
-      const description = T[page.desc]?.[lang] || T[tk]?.[lang];
+      const key = {
+        'tour.html': 'tour.lede', 'scene.html': 'tour.lede', 'archives.html': 'arc.intro',
+        'bag.html': 'orderDraft', 'wishlist.html': 'account.saved',
+        'account.html': 'account.start', 'product.html': 'meta.gifts',
+      }[page.file];
+      const intro = root.querySelector('.legal-lede:not([hidden])')?.text.trim();
+      const description = summaries[page.file]?.[lang] || T[page.desc]?.[lang] || T[key]?.[lang] || intro || T[tk]?.[lang];
       if (description) {
-        const ld = fillTokens(description);
+        const ld = fillTokens(description).replace(/\s+/g, ' ').replace(/"/g, '&quot;');
         root.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach((mt) => mt.setAttribute('content', ld));
       }
       // keep internal links in-language

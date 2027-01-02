@@ -150,12 +150,15 @@
     import { initSite } from '/src/site/site.js';
     import { initProduct } from '/src/shop/product.js';
     import { prepareGift } from '/src/shop/pleats.js';
-    import { productBySlug } from '/src/shop/catalog.js';
+    import { pleatsCopy } from '/src/shop/pleats-copy.js';
+    import { unitLabel } from '/src/shop/servings.js';
+    import { productBySlug, t } from '/src/shop/catalog.js';
     import { keepsakes } from '/src/shop/keepsakes.js';
     import { CODES } from '/src/i18n.js';
 
     const slug = new URLSearchParams(location.search).get('slug');
-    if (productBySlug(slug) || keepsakes.some(item => item.slug === slug)) {
+    const item = productBySlug(slug) || keepsakes.find(item => item.slug === slug);
+    if (item) {
       const addLink = (code, alternate) => {
         const link = document.createElement('link');
         link.rel = alternate ? 'alternate' : 'canonical';
@@ -176,6 +179,15 @@
     initSite();
     if (initGift) initGift();
     else initProduct();
+    if (item) {
+      const description = item.preview
+        ? [t(item.name), t(pleatsCopy['pleats.preview']), t(pleatsCopy['pleats.' + item.description])]
+        : [t(item.name), unitLabel(item), t(item.blurb)];
+      const lang = document.documentElement.lang.split('-')[0];
+      const text = description.join(['zh','ja'].includes(lang) ? '。' : '. ');
+      document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')
+        .forEach(meta => { meta.content = text; });
+    }
   </script>
 </body>
 </html>
