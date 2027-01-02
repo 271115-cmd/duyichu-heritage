@@ -708,6 +708,17 @@ body.film-on.scene-light .header .hd-cart, body.film-on.scene-light .header .lan
 .rfield input, .rfield select, .rfield textarea {
   font: inherit; width: 100%; padding: .7rem .8rem; border: 2px solid var(--black);
   background: #fff; color: var(--black); border-radius: 0; }
+/* iOS date and time controls can size their native chrome outside the field. */
+#reservation-form .rform-row { min-width: 0; }
+#reservation-form input:is([type="date"], [type="time"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+}
+#reservation-form input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .rfield input:focus-visible, .rfield select:focus-visible, .rfield textarea:focus-visible {
   outline: 3px solid var(--hot); outline-offset: 1px; }
 .rfield textarea { resize: vertical; min-height: 82px; }

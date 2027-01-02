@@ -472,10 +472,19 @@ export function startTour(ctx) {
   function enterWalk(opts = {}) {
     if (!active) {
       active = true;
-      if (opts.atPose) {                             // FILM→TOUR in-place swap: keep the film's final pose
+      if (opts.skipped) {
+        // Film frames include closeups and the lift shaft. Start at the first
+        // walkable stop without replaying the introductory cutscene.
+        const entrance = stationById('S0');
+        fp.setPose(entrance);
+        curStationId = entrance.id;
+        curFloor = entrance.floor;
+        gateCab(true);
+        playedEntry = true;
+      } else if (opts.atPose) {                             // FILM→TOUR in-place swap: keep the film's final pose
         fp.velY = 0; fp.onGround = false;
         curFloor = camera.position.y > FLOOR_Y[1] + 0.6 ? 1 : 0;
-        // guard: a mid-I4-ride skipFilm() leaves the camera INSIDE the sealed cab shaft — snapping y there
+        // guard: a restored film pose could leave the camera INSIDE the sealed cab shaft — snapping y there
         // traps the walker behind the cab gate (1F) or drops them through the carved 2F floor hole.
         // Redirect to the safe lobby/arrival pose (the same spots the elevator cutscenes use).
         const p = camera.position, inShaft = p.x > -3.57 && p.x < -1.58 && p.z > 2.57 && p.z < 3.74;

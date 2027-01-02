@@ -222,13 +222,19 @@ export async function mountInterior(opts) {
   unsubs.push(player.on('cutscene:start', () => { life.reset(); if (machine.is('TOUR')) machine.to('CUTSCENE'); }));  // reset lag → no whip on frame 1
   unsubs.push(player.on('cutscene:end', () => { if (machine.is('CUTSCENE')) machine.to('TOUR'); }));
   unsubs.push(machine.on('change', ({ from, to }) => {
-    // FILM_END.explore / FILM_INT.skip → TOUR = the in-place camera-driver swap
+    // Only a completed film has a known walkable final view.
     // (USER DECISION 4: the tour spawns WHERE THE FILM ENDS — the altar-bookend pose is walkable)
     if (to === 'TOUR' && from !== 'CUTSCENE') {
       captions.set({ id: null });                       // clear any film dwell card before the first-person walk
       // fromFilmEnd = the film ran to completion (it toured BOTH floors) → tour marks both visited, so a later
       //   elevator trip is a RETURN (walk). A mid-film SKIP (from FILM_INT) only marks the floor you land on.
-      beginTour({ atPose: from === 'FILM_END' || from === 'FILM_INT', fromFilmEnd: from === 'FILM_END' });
+      const skipped = from === 'FILM_INT';
+      if (skipped) {
+        if (elevSel.active) elevSel.close();
+        camera.fov = END_FOV;
+        camera.updateProjectionMatrix();
+      }
+      beginTour({ skipped, atPose: from === 'FILM_END', fromFilmEnd: from === 'FILM_END' });
     }
   }));
   machine.setCheckpointProvider(() => ({ filmTime: player.now }));
@@ -316,7 +322,7 @@ export async function mountInterior(opts) {
     glideTo(stationId) { return beginTour().glideTo(stationId); },         // mobile station-glide (L1 tap-UI / harness)
     get stations() { return (tour || beginTour()).stations; },
     explore() { if (machine.is('FILM_END') || machine.is('FILM_INT')) machine.to('TOUR'); },   // end-card CTA
-    skipFilm() { if (machine.is('FILM_INT')) { player.pause(); machine.to('TOUR'); } },        // in-place swap
+    skipFilm() { if (machine.is('FILM_INT')) { player.pause(); machine.to('TOUR'); } },        // begin at the entrance
     counts: {
       colliders: world.colliders.length,
       floors: world.floors.length,
