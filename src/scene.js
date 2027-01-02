@@ -29,7 +29,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
-import Lenis from 'lenis';
+import { exteriorControls } from './exterior.js';
 // --- T10 exterior film ---  the SHARED cinema engine (FROZEN API): the exterior film is authored on the
 //   same player/machine the interior continues, so ONE timed film runs continuously across the L1↔L5 seam.
 import { createPlayer } from './cinema/player.js';
@@ -37,7 +37,7 @@ import { createMachine } from './cinema/machine.js';
 import { createCameraLife } from './cinema/camera-life.js';
 import { beat as mkBeat } from './cinema/timeline.js';
 // ── pure simulation modules (one-directional: season → weather → lighting/world/UI) ──
-import { computeSeason, SOLAR_TERMS, SOLAR_N, realSolarS } from './sim/season.js';
+import { computeSeason, realSolarS } from './sim/season.js';
 import { computeWeather } from './sim/weather.js';
 import { cr24, clamp01, lerp, smooth } from './sim/curves.js';   // --- TOD --- + smooth (low-sun halo gate)
 // --- TOD ---  real-time Beijing sun (orthogonal to season; a bounded modulator on top). L5 imports it too.
@@ -114,48 +114,6 @@ const GradeShader = {
     }`,
 };
 
-// ════════ 二十四节气 celestial ring — UI SINK (reads s → renders; never writes state) ════════
-const SOLAR_SEG = 1 / 24, SOLAR_CX = 100, SOLAR_CY = 100, SOLAR_R = 84;   // SOLAR_TERMS/SOLAR_N ← ./sim/season.js
-const SOLAR_CARD = new Set([0, 6, 12, 18]);   // 立春/立夏/立秋/立冬 — the four cardinals
-const _solarSmooth = t => t * t * (3 - 2 * t);
-let _solarEls = null;
-function solarInit() {
-  const id = x => document.getElementById(x);
-  _solarEls = { root: id('sc-solar'), ticks: id('solar-ticks'), marker: id('solar-marker'),
-    prog: id('solar-progress'), prev: id('solar-prev'), cur: id('solar-cur'), next: id('solar-next'),
-    py: id('solar-pinyin'), sr: id('solar-sr') };
-  if (!_solarEls.root || !_solarEls.ticks) return;
-  const NS = 'http://www.w3.org/2000/svg';
-  _solarEls.tickEls = [];   // --- T-JIEQI --- kept so the current term's tick can be highlighted statically
-  for (let i = 0; i < SOLAR_N; i++) {
-    const a = (i / SOLAR_N) * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
-    const inner = SOLAR_CARD.has(i) ? SOLAR_R - 7 : SOLAR_R - 4;
-    const ln = document.createElementNS(NS, 'line');
-    ln.setAttribute('x1', (SOLAR_CX + inner * c).toFixed(2)); ln.setAttribute('y1', (SOLAR_CY + inner * s).toFixed(2));
-    ln.setAttribute('x2', (SOLAR_CX + SOLAR_R * c).toFixed(2)); ln.setAttribute('y2', (SOLAR_CY + SOLAR_R * s).toFixed(2));
-    if (SOLAR_CARD.has(i)) ln.classList.add('is-cardinal');
-    _solarEls.ticks.appendChild(ln); _solarEls.tickEls.push(ln);
-  }
-  if (_solarEls.marker) _solarEls.marker.style.display = 'none';   // --- T-JIEQI --- no orbiting marker: the ring is a static calendar, not a cycle
-}
-// --- T-JIEQI ---  STATIC ring: highlight ONLY the current term's tick (today, or the debug pin) and
-//   dim the other 23; no orbit, no crossfade, no per-frame animation. Early-returns unless the term
-//   actually changes (i.e. at boot, at a real term boundary, or on a setS debug scrub).
-function updateSolarRing(s) {
-  if (!_solarEls || !_solarEls.root) return;
-  s = ((s % 1) + 1) % 1; const e = _solarEls;
-  const i = Math.floor(s / SOLAR_SEG) % SOLAR_N;
-  if (e.cur._i === i) return;
-  e.cur._i = i;
-  if (e.tickEls) e.tickEls.forEach((t, k) => t.classList.toggle('is-today', k === i));
-  if (e.prog) e.prog.setAttribute('stroke-dashoffset', (1 - s).toFixed(4));   // static year-position arc (set once per term)
-  e.cur.textContent = SOLAR_TERMS[i].cn; e.py.textContent = SOLAR_TERMS[i].py;
-  if (e.sr) e.sr.textContent = `节气 ${SOLAR_TERMS[i].cn} · ${SOLAR_TERMS[i].py}`;
-  e.cur.style.opacity = '0.92';
-  if (e.prev) { e.prev.textContent = ''; e.prev.style.opacity = '0'; }
-  if (e.next) { e.next.textContent = ''; e.next.style.opacity = '0'; }
-}
-// --- /T-JIEQI ---
 // ════════ scene driver + the one-directional apply pipeline ════════
 function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -235,10 +193,16 @@ function boot() {
   // --- /TOD ---
 
   // ── PMREM environment baked ONCE from the (now fixed) Sky ──
-  const pmrem = new THREE.PMREMGenerator(renderer); pmrem.compileEquirectangularShader();
+  // SwiftShader can propagate invalid sky reflections through bloom, blacking out the frame.
+  const gl = renderer.getContext();
+  const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+  const softwareSky = debugInfo && /SwiftShader/i.test(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
+  const pmrem = softwareSky ? null : new THREE.PMREMGenerator(renderer);
+  pmrem?.compileEquirectangularShader();
   const skyScene = new THREE.Scene();   // sky baked in isolation (no building)
   let envRT = null, lastEnvElev = -999, _lastEnvBakeT = -1e9;   // --- TOD --- revived: IBL re-bakes on Δelev, throttled, skipped at night
   function refreshEnv() {
+    if (!pmrem) return;
     skyScene.add(sky);                  // borrow the sky into the bake scene
     if (envRT) envRT.dispose();
     envRT = pmrem.fromScene(skyScene);
@@ -304,7 +268,6 @@ function boot() {
     const mins = clamp01(v) * 1440, hh = Math.floor(mins / 60), mm = Math.floor(mins % 60);
     return new Date(Date.UTC(bp.year, bp.month - 1, bp.day, hh - BEIJING_TZ_HOURS, mm, 0)); }
   // --- /TOD ---
-  solarInit(); updateSolarRing(S_TODAY);       // wire + first-paint the celestial ring at today's term
 
   // season particle systems + ground covers (kept)
   const FOOT = TARGET_SIZE * 0.62;
@@ -458,7 +421,6 @@ function boot() {
     const sun3 = resolveSun(performance.now());   // --- TOD --- real Beijing sun (throttled); orthogonal to season
     applyLighting(season, weather, sun3);    // → the light rig        (sink; TOD base × season modulator)
     applyWorld(season, weather, dt);         // → particles/ground/materials/fog (sink)
-    updateSolarRing(s);                      // → the celestial ring   (sink; reads s, never writes)
     updateClockUI(sun3);                     // --- TOD --- Beijing clock readout (read-only UI sink)
   }
 
@@ -494,6 +456,7 @@ function boot() {
     //   surfaces the moon never strikes (the west facade) rise just barely out of black — the eye's
     //   scotopic read, not the photometer's. Gated on moonVis → new-moon nights stay properly dark.
     hemi.intensity = MU.clamp((lerp(0.075, 0.17, df) + moonVis * 0.085) * lerp(0.9, 1.25, weather.haze * 0.6 + weather.snow * 0.4), 0.06, 0.26) * T.hemi;
+    if (softwareSky) hemi.intensity += lerp(0.12, 0.95, df);
     _hemiSky.setRGB(weather.skyTint.r, weather.skyTint.g, weather.skyTint.b, THREE.LinearSRGBColorSpace).lerp(_white.set('#c2ccd8'), 0.5)
       .lerp(_warmNoon, hiSun * 0.58);                                                     // --- T-WARM-NOON --- warm the midday sky-FILL (the cold-blue facade ambient was the main culprit)
     hemi.color.copy(_navySky).lerp(_hemiSky, df).lerp(_moonSky, moonVis * 0.5);           // day skylight · night deep navy · silver-blue moonlit-sky cast under a bright moon
@@ -720,8 +683,7 @@ function boot() {
     refreshEnv();              // initial IBL bake
     window.__sceneReady = true;
     hideLoader();
-    if (hint) hint.classList.remove('gone');
-    startFilm();               // --- T10 --- the facade is up → roll the exterior film (BOOT→FILM_EXT)
+    startFilm();               // Initialize the shared player, then wait for a playback request. (BOOT→FILM_EXT)
   },
   (ev) => { if (!ev.lengthComputable) return; const pct = Math.round((ev.loaded / ev.total) * 100);
     const f = document.getElementById('scl-fill'); const p = document.getElementById('scl-pct'); if (f) f.style.width = pct + '%'; if (p) p.textContent = pct + '%'; },
@@ -781,25 +743,11 @@ function boot() {
   }
   // --- /T7 ---
 
-  let lenis = null, lenisRaf = 0;
-  if (!reduce) {
-    lenis = new Lenis({ duration: 1.2, smoothWheel: true });
-    const raf = (t) => { lenis.raf(t); if (lenisRaf) lenisRaf = requestAnimationFrame(raf); };
-    lenisRaf = requestAnimationFrame(raf);
-  }
   const docT = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; };
 
   const look = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false, px: 0, py: 0 };
   let reqRender = () => {};
   const YAW_MAX = 1.2, PITCH_MAX = 0.6;
-  function onDown(e) { look.dragging = true; look.px = e.clientX; look.py = e.clientY; document.body.classList.add('is-looking'); if (hint) hint.classList.add('gone'); }
-  function onMove(e) { if (!look.dragging) return; const k = 0.0042;
-    look.tyaw = THREE.MathUtils.clamp(look.tyaw - (e.clientX - look.px) * k, -YAW_MAX, YAW_MAX);
-    look.tpitch = THREE.MathUtils.clamp(look.tpitch - (e.clientY - look.py) * k, -PITCH_MAX, PITCH_MAX);
-    look.px = e.clientX; look.py = e.clientY; if (frozen) reqRender(); }
-  function onUp() { look.dragging = false; document.body.classList.remove('is-looking'); }
-  canvas.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
-
   // ── post ── Render → Bloom(selective via threshold) → Grade → Output(ACES) ──
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(DPR);
@@ -816,20 +764,6 @@ function boot() {
     bloom.setSize(innerWidth / 2, innerHeight / 2); if (frozen) reqRender();
   }
   addEventListener('resize', onResize);
-
-  // overlay chrome
-  const title = document.getElementById('sc-title');
-  const caps = [...document.querySelectorAll('.cap')];
-  const railBtns = [...document.querySelectorAll('.rail button')];
-  var hint = document.getElementById('hint');
-  // --- T10 --- rail = CHAPTER JUMPS on the film clock (was scrollTo): each button seeks its beat. `player`
-  //   is defined just below; the click closure runs long after boot, so the reference is always initialised.
-  const RAIL_BEATS = ['E1', 'E2', 'E3', 'E4'];
-  railBtns.forEach((b, i) => b.addEventListener('click', () => { if (!_enteredInterior) player.seekChapter(RAIL_BEATS[i] || 'E1'); }));
-  // scroll no longer drives the camera or the seam (the film clock does) — kept as a defined no-op so the
-  //   teardown's removeEventListener('scroll', onScroll) stays valid; chrome is driven by player.on('beat:enter').
-  function onScroll() {}
-  addEventListener('scroll', onScroll, { passive: true });
 
   // ── frame loop ──
   const _p = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4();
@@ -875,44 +809,38 @@ function boot() {
 
   // film-clock gating: pause (Space / machine substate) and the verification freeze HOLD the clock; reduce FAST-FORWARDS.
   let _filmPlaying = false, _filmStarted = false;
-  const FF_REDUCE = 4;                      // reduced-motion fast-forward: N clamped(0.05) steps/frame ≈ 12× (≈42s → ~3.5s)
   function driveFilm(dt) {
     if (_enteredInterior) return;           // after the seam the INTERIOR owns the loop (exterior is torn down)
     if (!_filmPlaying || frozen || machine.paused) return;   // held → camera stays on the last-applied snapshot
-    if (reduce) { for (let k = 0; k < FF_REDUCE; k++) player.update(0.05); }
-    else player.update(dt);
+    player.update(dt);
   }
-  function startFilm() {                    // called once the model is up (facade present)
-    if (_filmStarted) return; _filmStarted = true;
-    _filmPlaying = true; player.play();     // emits film:start/season:lock (no boot listeners) → clock runs
+  let rewindGuide = true;
+  const viewer = exteriorControls({
+    camera, canvas, reduce, enter:enterInterior,
+    guide(playing, rewind) {
+      if (rewind) rewindGuide = true;
+      _filmPlaying = playing;
+      if (playing) {
+        if (rewindGuide) player.seek(0);
+        rewindGuide = false;
+        machine.resume();
+      } else machine.pause();
+    },
+  });
+  function startFilm() {
+    if (_filmStarted) return;
+    _filmStarted = true;
+    player.play();
     if (machine.is('BOOT')) machine.to('FILM_EXT');
+    viewer.show();
   }
   // SEAM — fire ONCE when the exterior film reaches its end (now === EXT_DUR): the camera has arrived at the
   //   door and the clock has stopped, so registering the interior beats never lands `now` inside an ext beat.
   let filmEndedOff = player.on('film:ended', () => enterInterior());
 
-  // CHROME driven by the FILM (not scroll): title on the establishing beat, caps + rail track the current beat.
-  const CAP_OF = { E1: 0, E2: 1, E3: 2, E4: 3, E5: 3 };
-  player.on('beat:enter', ({ id }) => {
-    const ci = CAP_OF[id]; if (ci == null) return;
-    if (title) title.classList.toggle('gone', id !== 'E1');   // the title holds on the establishing beat, then fades
-    if (hint) hint.classList.toggle('gone', id !== 'E1');     // "step inside" hint shows during establishing, fades after
-    caps.forEach((c, i) => c.classList.toggle('in', i === ci));
-    railBtns.forEach((b, i) => { const on = i === ci; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
+  player.on('beat:enter', ({id}) => {
+    if (/^E[1-5]$/.test(id)) viewer.mark(Math.min(3, Number(id[1])-1));
   });
-  player.seek(0);                          // NOW paint the establishing frame (E1) + its chrome (handler is wired above)
-
-  // the tall scroll-spacer drove the old scroll-cam; the film clock drives the camera now → retire it so the page doesn't dead-scroll
-  { const sp = document.querySelector('.scroll-spacer'); if (sp) sp.style.display = 'none'; }
-  // AFFORDANCES — skip/enter + Space-pause + rail = chapter jumps (seekChapter, not scroll)
-  const skipBtn = document.getElementById('sc-skip');
-  if (skipBtn) skipBtn.addEventListener('click', () => enterInterior());
-  function onFilmKey(e) {
-    if (e.key === 'Enter' || e.key === 'Escape') { enterInterior(); }
-    else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); machine.paused ? machine.resume() : machine.pause(); }
-    else return;
-  }
-  addEventListener('keydown', onFilmKey);
 
   // ════════ interior END-CARD + film SKIP (int-walk) ════════
   // The film continues on the SHARED machine past the seam (…→FILM_INT→FILM_END→TOUR). Nothing surfaced a
@@ -1015,7 +943,7 @@ function boot() {
     composer.render();
     raf = requestAnimationFrame(frame);
   }
-  // --- T10 --- ONE running loop (the film needs continuous updates, incl. reduced-motion fast-forward). `reqRender`
+  // --- T10 --- ONE running loop for live lighting and optional playback. `reqRender`
   //   stays for the VERIFICATION hold (freeze()) so a single still can be re-rendered while the clock is paused.
   {
     let pending = false;
@@ -1025,10 +953,11 @@ function boot() {
   raf = requestAnimationFrame(frame);
 
   function onVisibility() {   // --- T9 interior --- named so teardownExterior can remove it
-    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (lenisRaf) { cancelAnimationFrame(lenisRaf); lenisRaf = 0; } }
+    if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; }
     else { t0 = performance.now(); lastNow = performance.now();
       _lastSunT = -1e9;                    // --- TOD --- SNAP the sun to real-now after a (possibly hours-long) hidden gap — never interpolate across it
-      if (!raf && !_enteredInterior) raf = requestAnimationFrame(frame); if (lenis && !lenisRaf) { const r = (tt) => { lenis.raf(tt); if (lenisRaf) lenisRaf = requestAnimationFrame(r); }; lenisRaf = requestAnimationFrame(r); } }
+      if (!raf && !_enteredInterior) raf = requestAnimationFrame(frame);
+    }
   }
   document.addEventListener('visibilitychange', onVisibility);
 
@@ -1044,24 +973,16 @@ function boot() {
     const dObj = (o) => { if (!o) return; if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } const mt = o.material; Array.isArray(mt) ? mt.forEach(dMat) : dMat(mt); };
     // 1 — stop every loop
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    if (lenisRaf) { cancelAnimationFrame(lenisRaf); lenisRaf = 0; }
-    if (lenis) { try { lenis.destroy(); } catch (e) {} lenis = null; }
     // 2 — remove every listener we own (resize · scroll×2 · visibilitychange · pointer×4 · keydown)   --- T-JIEQI --- onFirstScroll gone
+    viewer.dispose();
     removeEventListener('resize', onResize);
-    removeEventListener('scroll', onScroll);
-    removeEventListener('scroll', reqRender);
-    removeEventListener('keydown', onFilmKey);   // --- T10 --- the film skip/pause key handler
     document.removeEventListener('visibilitychange', onVisibility);
-    canvas.removeEventListener('pointerdown', onDown);
-    removeEventListener('pointermove', onMove);
-    removeEventListener('pointerup', onUp);
-    removeEventListener('pointercancel', onUp);
     // 3 — post chain
     try { composer.dispose(); } catch (e) {}
     bloom.dispose(); grade.dispose?.(); outputPass.dispose?.();
     // 4 — IBL
     if (envRT) { envRT.dispose(); envRT = null; }
-    pmrem.dispose();
+    pmrem?.dispose();
     // 5 — the model (geometries + materials + their maps/textures; WeakSet dedups shared instances)
     if (model) { model.traverse((o) => { if (o.isMesh) dObj(o); }); model = null; }
     // 6 — particles + their canvas textures + ground planes + steam
@@ -1091,9 +1012,8 @@ function boot() {
   }
   function enterInterior() {
     if (_enteredInterior) return; _enteredInterior = true;
-    // hide the EXTERIOR film chrome so it never overlays the interior once the mask lifts (the interior has its own captions)
-    if (title) title.classList.add('gone'); if (hint) hint.classList.add('gone');
-    document.querySelectorAll('.rail, .caps, .sc-skip').forEach((el) => { el.style.display = 'none'; });
+    viewer.hide();
+    machine.resume();
     // --- T10 --- one film across the seam: stop listening for the ext film end, drive the machine
     //   FILM_EXT→SEAM_WAIT, then hand the SHARED player+machine to the interior in mode:'film'. The interior
     //   registers its beats onto the same player and continues `now` (== EXT_DUR) straight into them; we finish
@@ -1125,8 +1045,8 @@ function boot() {
     try {
       const mask = document.getElementById('sc-enter-mask');
       if (mask) { mask.style.opacity = '0'; setTimeout(() => { try { mask.remove(); } catch (e) {} }, 460); }
-      if (title) title.classList.remove('gone'); if (hint) hint.classList.remove('gone');
-      document.querySelectorAll('.rail, .caps, .sc-skip').forEach((el) => { el.style.display = ''; });
+      viewer.show();
+      filmEndedOff = player.on('film:ended', () => enterInterior());
       _enteredInterior = false;   // allow the guest to try the seam again
     } catch (e) { const m = document.getElementById('sc-enter-mask'); if (m) m.remove(); }   // at least free the pointer-blocking mask
   }
@@ -1212,7 +1132,7 @@ function boot() {
     enterInteriorNow: () => enterInterior(),
     filmInfo: () => ({ mode: machine.state, paused: machine.paused, now: +player.now.toFixed(2), duration: +player.duration.toFixed(2), extDur: +EXT_DUR.toFixed(2), entered: _enteredInterior, playing: _filmPlaying, beats: EXT_BEATS.map((b) => b.id) }),
     // force a fresh frame regardless of the preview's rAF pause-on-blur (film-aware: re-apply the current snapshot, not scroll)
-    renderNow: (v) => { if (v != null) window.__scene.setS(v); if (camLock) applyCamera(0, 0); else if (!_enteredInterior) player.seek(player.now); updateEnvironment(0); grade.uniforms.uTime.value = 0; sky.position.copy(camera.position); composer.render(); return window.__scene.info(); },
+    renderNow: (v) => { if (v != null) window.__scene.setS(v); if (camLock) applyCamera(0, 0); else if (!_enteredInterior && _filmPlaying) player.seek(player.now); updateEnvironment(0); grade.uniforms.uTime.value = 0; sky.position.copy(camera.position); composer.render(); return window.__scene.info(); },
     setExposureBias: (b) => { window.__expBias = b; },
     placeCam: (px,py,pz, lx,ly,lz) => { camera.position.set(px,py,pz); camera.lookAt(lx,ly,lz); },
     lockCam: (px,py,pz, lx,ly,lz) => { camLock = { p: new THREE.Vector3(px,py,pz), l: new THREE.Vector3(lx,ly,lz) }; return window.__scene.renderNow(); },

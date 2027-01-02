@@ -1,0 +1,39 @@
+#viewer-bar, #viewer-panel {
+  font: 15px/1.45 var(--disp); color:#fff; letter-spacing:normal;
+}
+#viewer-bar {
+  position:fixed; inset:auto 0 0; z-index:6; display:flex; justify-content:space-between;
+  padding:62px max(10px,2.6vw,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,2.6vw,env(safe-area-inset-left));
+  background:linear-gradient(transparent,rgba(8,8,8,.8)); pointer-events:none; transition:opacity .4s;
+}
+#viewer-bar[hidden], #viewer-bar [hidden], .no-webgl #viewer-bar, .outside .sc-home {display:none!important}
+#viewer-bar.idle, body:has(#viewer-panel[open]) #viewer-bar {opacity:0}
+#viewer-bar.idle :is(a,button) {pointer-events:none}
+#viewer-bar div, #viewer-bar span {display:flex;align-items:center;gap:9px}
+#viewer-bar :is(a,button), #viewer-panel button {
+  color:inherit; font:inherit; background:none; cursor:pointer; text-decoration:none;
+  border:0; padding:10px; min-height:46px;min-width:46px; pointer-events:auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+}
+#viewer-bar button, #viewer-bar a {text-shadow:0 1px 4px #000}
+#viewer-bar svg, #viewer-close svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+#viewer-bar :is(a,button):hover, #viewer-panel button:hover {color:#ffdfaa}
+#viewer-panel {margin:auto 0 auto auto;max-height:100%;height:100%;width:min(350px,90vw);border:0;
+ padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));background:#151513f7;overscroll-behavior:contain}
+#viewer-panel::backdrop {background:#0003}
+#viewer-panel header {display:flex;justify-content:space-between;align-items:center;color:#dac8a8;margin-bottom:7vh}
+#viewer-panel button[data-pose] {font:26px/1.35 var(--cjk);width:100%;justify-content:space-between;padding:10px 0;color:#c5c0b9}
+#viewer-panel button[aria-current=true] {color:white}
+#viewer-panel button[aria-current=true]::after {content:'';width:6px;height:6px;border-radius:50%;background:#efc382}
+#viewer-panel figure {margin:24px 0 36px;line-height:1.6;color:#e3ddd5}
+#viewer-panel footer {color:#dbc8a5;font-size:14px;display:flex;gap:12px;flex-wrap:wrap}
+#viewer-bar :focus-visible,#viewer-panel :focus-visible {outline:2px solid white;outline-offset:-2px}
+@media(max-width:850px){
+ #viewer-bar div {gap:0}
+ #viewer-bar .wide {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #viewer-bar :is(a,button){padding:6px;gap:5px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#viewer-bar{transition:none}}
+@media(max-width:360px){
+ #viewer-bar #viewer-views span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

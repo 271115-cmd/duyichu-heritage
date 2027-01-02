@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <title>Qianmen in 3D, Duyichu</title>
-  <meta name="description" content="A baked, lantern lit miniature of the historic 都一处 Duyichu storefront at Qianmen, scroll to move through it, drag to look around.">
+  <meta name="description" content="Explore Duyichu in 3D, or play the guided tour.">
   <meta name="theme-color" content="#0c0a08">
   <link rel="stylesheet" href="/src/scene.css">
   <link rel="preload" href="/duyichu-detail.glb" as="fetch" crossorigin="anonymous">
@@ -22,63 +22,37 @@
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="grade" aria-hidden="true"></div>
 
-  <!-- title, fades on first scroll -->
-  <header class="sc-title" id="sc-title">
-    <p class="sc-kicker">前门, Qianmen</p>
-    <h1 class="sc-h1"><span class="cn" lang="zh-Hans">都一处</span><span class="en">Duyichu</span></h1>
-  </header>
-
-  <!-- scene captions (fixed overlay; fade in by scroll range) — readable by AT (the
-       narrative is the page's text alternative; only the canvas itself is aria-hidden) -->
-  <div class="caps">
-    <figure class="cap" data-from="0.05" data-to="0.15"><span class="cap-cn" lang="zh-Hans">门面</span><span class="cap-en" data-i18n="scene.1">The cream and terracotta facades face Qianmen Street.</span></figure>
-    <figure class="cap" data-from="0.22" data-to="0.34"><span class="cap-cn" lang="zh-Hant">柱廊</span><span class="cap-en" data-i18n="scene.2">Paired columns rise to the curved pediment.</span></figure>
-    <figure class="cap" data-from="0.49" data-to="0.61"><span class="cap-cn" lang="zh-Hans">露台</span><span class="cap-en" data-i18n="scene.3">A lattice railing runs along the balcony beneath the red eaves.</span></figure>
-    <figure class="cap" data-from="0.72" data-to="0.85"><span class="cap-cn" lang="zh-Hans">灯火</span><span class="cap-en" data-i18n="scene.4">Light from the dining room reaches the street through the windows.</span></figure>
-  </div>
-
-  <!-- chapter rail -->
-  <nav class="rail" aria-label="Chapters">
-    <button type="button" data-t="0.02"><span lang="zh-Hans">门</span> <b data-i18n="scene.front">Entrance</b></button>
-    <button type="button" data-t="0.28"><span lang="zh-Hant">柱</span> <b data-i18n="scene.columns">Columns</b></button>
-    <button type="button" data-t="0.55"><span lang="zh-Hans">台</span> <b data-i18n="scene.balcony">Balcony</b></button>
-    <button type="button" data-t="0.79"><span lang="zh-Hans">灯</span> <b data-i18n="scene.light">Lanterns</b></button>
-  </nav>
-
-  <!-- ── 二十四节气 celestial ring — a STATIC calendar, not a cycle (--- T-JIEQI ---) ──
-       Today's real term tick is highlighted; the other 23 stay dim. No orbiting
-       marker, no drift preview — the season simply IS today's 节气, always. -->
-  <div id="sc-solar" class="sc-solar is-locked" aria-hidden="true">
-    <svg class="solar-ring" viewBox="0 0 200 200" role="presentation" focusable="false">
-      <circle class="solar-orbit" cx="100" cy="100" r="84"/>
-      <g class="solar-ticks" id="solar-ticks"></g>
-      <circle class="solar-progress" id="solar-progress" cx="100" cy="100" r="84"
-              pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-    </svg>
-    <div class="solar-label">
-      <span class="solar-term solar-prev" id="solar-prev" lang="zh-Hans"></span>
-      <span class="solar-term solar-cur" id="solar-cur" lang="zh-Hans"></span>
-      <span class="solar-term solar-next" id="solar-next" lang="zh-Hans"></span>
-      <span class="solar-pinyin" id="solar-pinyin"></span>
+  <h1 class="sc-visually-hidden" data-i18n="scene.name">Qianmen in 3D</h1>
+  <a href="/" class="sc-home">都一处</a>
+  <nav id="viewer-bar" hidden>
+    <div>
+      <a href="/tour.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2L10 4M2 12L10 20"/></svg><span class="sc-visually-hidden" data-i18n="nav.tour">3D tour</span></a>
+      <button id="viewer-views" aria-haspopup="dialog" aria-controls="viewer-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H21M3 12H21M3 18H21"/></svg><span class="" data-i18n="viewer.views">Views</span></button>
     </div>
-    <p class="sc-visually-hidden" id="solar-sr" aria-live="polite"></p>
-  </div>
+    <div>
+      <button id="viewer-play">
+        <span data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg><span class="wide" data-i18n="viewer.play">Guided tour</span></span>
+        <span data-pause hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4V20M16 4V20"/></svg><span class="wide" data-i18n="viewer.pause">Pause</span></span>
+      </button>
+      <button id="viewer-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4V11H11"/></svg><span class="wide" data-i18n="viewer.reset">Reset view</span></button>
+      <button id="sc-skip"><span class="" data-i18n="viewer.enter">Enter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H22L14 4M22 12L14 20"/></svg></button>
+    </div>
+  </nav>
+  <dialog id="viewer-panel" aria-labelledby="viewer-heading">
+    <header><span id="viewer-heading" data-i18n="tour.location">Qianmen, Beijing</span>
+      <button id="viewer-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4"/></svg><span class="sc-visually-hidden" data-i18n="aria.close">Close</span></button>
+    </header>
+    <button type="button" data-pose="0" data-i18n="scene.front">Entrance</button>
+<button type="button" data-pose="1" data-i18n="scene.columns">Columns</button>
+<button type="button" data-pose="2" data-i18n="scene.balcony">Balcony</button>
+<button type="button" data-pose="3" data-i18n="scene.light">Lanterns</button>
 
-  <!-- --- TOD --- real Beijing clock beside the 二十四节气 ring (decorative, read-only; time + 节气) -->
-  <div id="sc-clock" class="sc-clock" aria-hidden="true">
-    <span class="sc-clock-time" id="sc-clock-time">--:--</span>
-    <span class="sc-clock-meta" id="sc-clock-meta"></span>
-  </div>
-
-  <a href="/" class="sc-home"><span aria-hidden="true">← </span><span lang="zh-Hans">都一处</span></a>
-  <div class="hint" id="hint"><span class="hint-scroll" data-i18n="scene.film">Tour in progress</span><span class="hint-drag" data-i18n="scene.inside">Press Enter to go inside</span></div>
-
-  <!-- --- T10 --- skip/enter the film → hand off to the interior (also Enter/Esc key) -->
-  <button type="button" class="sc-skip" id="sc-skip"><span class="cn" lang="zh-Hans">入内</span><span class="en" data-i18n="scene.enter">Enter the restaurant</span><span aria-hidden="true"> →</span></button>
-
-  <!-- tall spacer drives the scroll → camera path -->
-  <div class="scroll-spacer"></div>
-
+    <figure hidden data-i18n="scene.1">The cream and terracotta facades face Qianmen Street.</figure>
+<figure hidden data-i18n="scene.2">Paired columns rise to the curved pediment.</figure>
+<figure hidden data-i18n="scene.3">A lattice railing runs along the balcony beneath the red eaves.</figure>
+<figure hidden data-i18n="scene.4">Light from the dining room reaches the street through the windows.</figure>
+    <footer><span id="sc-clock-time"></span><span id="sc-clock-meta"></span></footer>
+  </dialog>
   <!-- flat fallback (no WebGL / reduced-motion-preferred): a readable still + text -->
   <div class="sc-fallback" id="sc-fallback" hidden>
     <img src="/diorama-fallback.jpg" alt="A lantern lit miniature of the 都一处 Duyichu storefront at Qianmen." />
