@@ -20,11 +20,13 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { T, CODES, FOUNDED } from '../src/i18n.js';
 import { pleatsCopy } from '../src/shop/pleats-copy.js';
-import { productBySlug } from '../src/shop/catalog.js';
+import { keepsakes } from '../src/shop/keepsakes.js';
+import { PRODUCTS, productBySlug } from '../src/shop/catalog.js';
 import { UI } from '../src/shop/shop-i18n.js';
 Object.assign(T, pleatsCopy, { 'plp.eyebrow': UI['plp.eyebrow'], 'sort.by': UI['sort.by'] });
 
 const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').replace(/\/$/, '');
+const productPages = [...PRODUCTS, ...keepsakes].map(({slug}) => ({seg:'product?slug='+encodeURIComponent(slug)}));
 const YEAR = new Date().getFullYear();
 const fillTokens = (s) => (s.indexOf('{') === -1 ? s : s.replace(/\{YEARS\}/g, YEAR - FOUNDED).replace(/\{NOW\}/g, YEAR));
 
@@ -170,11 +172,19 @@ for (const page of PAGES) {
       root.querySelectorAll('a[href]').forEach((a) => { a.setAttribute('href', rewriteHref(a.getAttribute('href'), lang)); });
     }
 
+    // Keep fragment targets only in the visible translation.
+    for (const block of root.querySelectorAll('.legal-body')) {
+      for (const section of block.querySelectorAll('[id]')) {
+        section.setAttribute('data-section-id', section.getAttribute('id'));
+        if (block.hasAttribute('hidden')) section.removeAttribute('id');
+      }
+    }
     // hreflang alternates + x-default + self canonical
     const links = [`<link rel="canonical" href="${urlFor(page.seg, lang)}">`];
     for (const c of CODES) links.push(`<link rel="alternate" hreflang="${c}" href="${urlFor(page.seg, c)}">`);
     links.push(`<link rel="alternate" hreflang="x-default" href="${urlFor(page.seg, 'en')}">`);
-    head.insertAdjacentHTML('beforeend', '\n  ' + links.join('\n  ') + '\n');
+    // Product metadata is resolved from the validated slug in the shared template.
+    if (page.file !== 'product.html') head.insertAdjacentHTML('beforeend', '\n  ' + links.join('\n  ') + '\n');
 
     const out = doctype + root.toString();
     if (lang === 'en') {
@@ -194,7 +204,7 @@ console.log(`[prerender] wrote ${written} localized page(s) across ${CODES.lengt
 // public/sitemap.xml template (fill in your domain) is shipped as-is.
 if (SITE_URL) {
   const lastmod = new Date().toISOString().slice(0, 10);
-  const sitemapPages = PAGES.filter((page) => !page.noSitemap);
+  const sitemapPages = PAGES.filter((page) => !page.noSitemap).concat(productPages);
   const entries = sitemapPages.flatMap((page) => CODES.map((lang) => {
     const alts = CODES.map((c) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${urlFor(page.seg, c)}"/>`).join('\n');
     return `  <url>\n    <loc>${urlFor(page.seg, lang)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alts}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(page.seg, 'en')}"/>\n  </url>`;

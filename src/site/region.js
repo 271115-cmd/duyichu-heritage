@@ -1,6 +1,15 @@
 import './region.css';
 
 const languages = {zh:'简体中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',ru:'Русский'};
+const noMatch = {
+  en:'No matching country or region. Try another name.',
+  zh:'未找到匹配的国家或地区，请换个名称。', ja:'該当する国・地域がありません。別の名前を入力してください。',
+  ko:'일치하는 국가나 지역이 없습니다. 다른 이름을 입력하세요.',
+  fr:'Aucun pays ou région trouvé. Essayez un autre nom.',
+  de:'Kein Treffer. Bitte einen anderen Namen eingeben.',
+  es:'Sin coincidencias. Prueba con otro nombre.',
+  ru:'Ничего не найдено. Введите другое название.',
+};
 const prompts = {
   en:['Hello,','Select your country or region and your language to continue.','Country or region','Language','Apply'],
   zh:['您好，','请选择您所在的国家或地区及使用语言。','国家或地区','语言','确认'],
@@ -50,8 +59,8 @@ export function chooseRegion(start=initial) {
   dialog.innerHTML = `<form>
     <p>${greet}</p><p id="dy-intro">${intro}</p>
     <label for="dy-place">${label}</label>
-    <div class="dy-area"><input id="dy-place" role="combobox" aria-controls="dy-places" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" required>
-    <div id="dy-places" role="listbox" hidden></div></div>
+    <div class="dy-area"><input id="dy-place" aria-describedby="dy-feedback" role="combobox" aria-controls="dy-places" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" required>
+    <div id="dy-places" role="listbox" hidden></div></div><div id="dy-feedback" role="status"></div>
     <p id="dy-language">${language}</p>
     <div class="dy-languages" role="radiogroup" aria-labelledby="dy-language">${Object.entries(languages).map(([code,name])=>`<label lang="${code}"><input type="radio" name="locale" value="${code}" ${code===lang?'checked autofocus':''}><span></span>${name}</label>`).join('')}</div>
     <button type="submit">${apply}</button></form>`;
@@ -65,9 +74,16 @@ export function chooseRegion(start=initial) {
   function closeList(){
     list.hidden=true; field.setAttribute('aria-expanded','false'); field.removeAttribute('aria-activedescendant');active=-1;
   }
-  function pick(entry){choice=entry;field.value=entry.name;submit.disabled=false;closeList();}
+  const feedback=form.querySelector('#dy-feedback');
+  function reportMatch(missing){
+    feedback.textContent=missing ? noMatch[lang] : '';
+    field.setAttribute('aria-invalid',String(missing));
+  }
+  function pick(entry){reportMatch(false);choice=entry;field.value=entry.name;submit.disabled=false;closeList();}
   function show(query=''){
     shown=entries.filter(x=>[x.name,x.code,x.english].some(v=>clean(v).includes(query)));
+    reportMatch(!shown.length);
+    field.removeAttribute('aria-activedescendant');
     list.replaceChildren(); active=-1;
     for (const [i,x] of shown.entries()){
       const item=document.createElement('div'); item.setAttribute('role','option'); item.id='dy-place-'+i;
@@ -77,7 +93,7 @@ export function chooseRegion(start=initial) {
     }
     list.hidden=!shown.length;field.setAttribute('aria-expanded',String(!list.hidden));
   }
-  field.addEventListener('click',()=>{field.select();show()});
+  field.addEventListener('click',()=>{field.select();show(choice ? '' : clean(field.value))});
   field.addEventListener('input',()=>{
     const q=clean(field.value);
     choice=entries.find(x=>[x.name,x.english,x.code].some(v=>clean(v)===q));
@@ -87,7 +103,7 @@ export function chooseRegion(start=initial) {
     if (event.key==='Tab') return closeList();
     if (event.key==='Enter' && active>=0){event.preventDefault();return pick(shown[active]);}
     if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
-    event.preventDefault();if(list.hidden)show();if(!shown.length)return;
+    event.preventDefault();if(list.hidden)show(choice ? '' : clean(field.value));if(!shown.length)return;
     active=(active+(event.key==='ArrowUp'?-1:1)+shown.length)%shown.length;
     for (const [i,item] of [...list.children].entries()) item.setAttribute('aria-selected',String(i===active));
     const item=list.children[active]; field.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});

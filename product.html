@@ -150,6 +150,28 @@
     import { initSite } from '/src/site/site.js';
     import { initProduct } from '/src/shop/product.js';
     import { prepareGift } from '/src/shop/pleats.js';
+    import { productBySlug } from '/src/shop/catalog.js';
+    import { keepsakes } from '/src/shop/keepsakes.js';
+    import { CODES } from '/src/i18n.js';
+
+    const slug = new URLSearchParams(location.search).get('slug');
+    if (productBySlug(slug) || keepsakes.some(item => item.slug === slug)) {
+      const addLink = (code, alternate) => {
+        const link = document.createElement('link');
+        link.rel = alternate ? 'alternate' : 'canonical';
+        if (alternate) link.hreflang = alternate;
+        link.href = (code === 'en' ? '/' : '/' + code + '/') + 'product?slug=' + encodeURIComponent(slug);
+        document.head.append(link);
+      };
+      addLink(document.documentElement.lang);
+      for (const code of CODES) addLink(code, code);
+      addLink('en', 'x-default');
+    } else {
+      const robots = document.createElement('meta');
+      robots.name = 'robots';
+      robots.content = 'noindex';
+      document.head.append(robots);
+    }
     const initGift = prepareGift();
     initSite();
     if (initGift) initGift();

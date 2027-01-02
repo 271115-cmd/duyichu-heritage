@@ -1,6 +1,8 @@
 import { validContact } from '../contact.js';
 import { chooseRegion, selectLanguage, regionLabel } from './region.js';
-import { productBySlug, t as catalogText } from '../shop/catalog.js';
+import { pleatsCopy } from '../shop/pleats-copy.js';
+import { keepsakes } from '../shop/keepsakes.js';
+import { PRODUCTS, productBySlug, t as catalogText } from '../shop/catalog.js';
 /**
  * 都一处 Duyichu — photo-forward site + Buttermax motion layer.
  * -------------------------------------------------------------------------
@@ -56,6 +58,10 @@ function applyLang(lang) {
   // (e.g. the visa note is hidden for domestic zh). data-hide-lang="zh,ja" → hide for those.
   document.querySelectorAll('[data-hide-lang]').forEach((el) => {
     el.hidden = el.dataset.hideLang.split(',').map((s) => s.trim()).includes(lang);
+  });
+  document.querySelectorAll('.legal-body [data-section-id]').forEach(section => {
+    if (section.closest('.legal-body').hidden) section.removeAttribute('id');
+    else section.id = section.dataset.sectionId;
   });
   attr('[data-i18n-ph]', 'i18nPh', 'placeholder');
   const title = T[document.body.dataset.titleKey]?.[lang];
@@ -621,8 +627,8 @@ const searchLabels = {
 const dishSlugs = ['shaomai-pork','shaomai-vegetable','shaomai-lamb','shaomai-assorted','shaomai-sanxian','shaomai-shrimp','shaomai-seafood','shaomai-crab'];
 SEARCH_INDEX.filter(d=>d.cat==='dish').forEach((d,i)=>{d.slug=dishSlugs[i]});
 for (const d of SEARCH_INDEX.filter(d=>d.cat==='gift')) d.slug = d.h.split('slug=')[1];
-const _sLabel = d => d.slug ? catalogText(productBySlug(d.slug)?.name) : tstr(searchLabels[d.l]?.[0],d.l);
-const _sSub = d => d.slug ? '¥'+productBySlug(d.slug)?.price : tstr(searchLabels[d.l]?.[1], _sLang()==='zh'?d.sz:d.s);
+const _sLabel = d => d.product ? catalogText(d.product.name) : d.slug ? catalogText(productBySlug(d.slug)?.name) : tstr(searchLabels[d.l]?.[0],d.l);
+const _sSub = d => d.product?.preview ? catalogText(pleatsCopy['pleats.preview']) : d.slug ? '¥'+productBySlug(d.slug)?.price : tstr(searchLabels[d.l]?.[1], _sLang()==='zh'?d.sz:d.s);
 // scoring: exact word 100 · word-prefix 78 · substring 52 · fuzzy subsequence 24
 function _sFuzzy(hay, needle) { let i = 0; for (const c of hay) { if (c === needle[i]) i++; if (i === needle.length) return true; } return false; }
 function _sTokenScore(text, tok, allowFuzzy) {
@@ -647,9 +653,16 @@ function _sScore(d, tokens) {
   }
   return total + (_sCatPrio[d.cat] || 0);            // small category tiebreak (pages > dishes > houses > help/gifts)
 }
-function _sRecentGet() { try { return JSON.parse(localStorage.getItem('duyichu_recent') || '[]'); } catch (e) { return []; } }
-function _sRecentAdd(q) { q = q.trim(); if (!q) return; try { let r = _sRecentGet().filter((x) => x.toLowerCase() !== q.toLowerCase()); r.unshift(q); localStorage.setItem('duyichu_recent', JSON.stringify(r.slice(0, 6))); } catch (e) { /* private mode */ } }
-function _sRecentClear() { try { localStorage.removeItem('duyichu_recent'); } catch (e) { /* private mode */ } }
+// Only retain suggestions for this document. Remove legacy persistent history.
+try { localStorage.removeItem('duyichu_recent'); } catch {}
+let recentQueries = [];
+function _sRecentGet() { return recentQueries; }
+function _sRecentAdd(q) {
+  q = q.trim();
+  if (q) recentQueries = [q, ...recentQueries.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+}
+function _sRecentClear() { recentQueries = []; }
+window.addEventListener('pagehide', _sRecentClear);
 // highlight the earliest-matching token inside a label (DOM-safe — query never touches innerHTML)
 function _sMark(text, tokens) {
   const frag = document.createDocumentFragment(); const low = text.toLowerCase();
@@ -791,12 +804,14 @@ function buildSearch() {
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = SEARCH_INDEX.map((d) => ({ d, sc: _sScore(d, tokens) })).filter((o) => o.sc > 0)
       .sort((a, b) => b.sc - a.sc || _sLabel(a.d).localeCompare(_sLabel(b.d)));
-    if (!hits.length && !list.querySelector('.hd-ans')) { emptyMsg(); return; }
-    hits.forEach((o) => list.appendChild(rowEl(o.d, tokens)));
+    if (!hits.length && !rows.length) { emptyMsg(); return; }
+    hits.forEach(({d}) => {
+      if (!d.slug || !rows.some(row => row.search === '?slug='+d.slug)) list.appendChild(rowEl(d, tokens));
+    });
   };
   const renderResults = (q, data) => {                  // Pagefind full-text: thumb + title + snippet + deep-links
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!data.length && !list.querySelector('.hd-ans')) { emptyMsg(); return; }
+    if (!data.length && !rows.length) { emptyMsg(); return; }
     data.forEach((d) => {
       const g = document.createElement('div'); g.className = 'hd-srg';
       const a = document.createElement('a'); a.className = 'hd-sr hd-sr--ft'; a.href = _sLocalizeUrl(d.url);
@@ -824,6 +839,14 @@ function buildSearch() {
     const mine = ++seq; query = q; const qt = q.trim();
     list.textContent = ''; rows = []; active = -1;
     if (!qt) { renderSuggestions(); return; }
+    // Catalog names are not individual pages in the full text index.
+    const normalize = value => value.normalize('NFKC').toLocaleLowerCase(_sLang()).trim().replace(/\s+/g, ' ');
+    const exact = [...PRODUCTS, ...keepsakes].find(item => normalize(catalogText(item.name)) === normalize(qt));
+    if (exact) {
+      const row = rowEl({cat:'gift', product:exact, slug:exact.slug, h:'/product?slug='+encodeURIComponent(exact.slug)}, null);
+      list.appendChild(row);
+      setActive(0);
+    }
     const ans = _sAnswerKind(qt); if (ans) {
       const answer = _sAnswerCard(ans, saveRecent);
       list.appendChild(answer);
@@ -836,7 +859,7 @@ function buildSearch() {
       const data = await Promise.all(s.results.slice(0, 8).map((r) => r.data())); if (mine !== seq) return;
       renderResults(qt, data);
     } else { renderCurated(qt); }
-    if (rows.length) setActive(0);                       // pre-select the top hit for ↵
+    if (rows.length && active < 0) setActive(0);                       // pre-select the top hit for ↵
   };
 
   const close = () => { releaseTrap(); ov.classList.remove('on'); document.documentElement.style.overflow = ''; setTimeout(() => { ov.hidden = true; }, 300); };

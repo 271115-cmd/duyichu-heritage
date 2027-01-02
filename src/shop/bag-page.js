@@ -31,6 +31,7 @@ export function mountBagPage() {
     head.append(h1);
     root.append(head);
 
+    if (!items.length) confirming = false;
     if (confirming) { root.append(confirmPanel()); return; }
 
     if (!items.length) {
@@ -88,7 +89,7 @@ export function mountBagPage() {
     box.append(sub);
 
     const go = el('button', 'ap-btn bag-checkout'); go.type = 'button'; go.textContent = L('Go to checkout', '去结算');
-    go.addEventListener('click', () => { confirming = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    go.addEventListener('click', () => { cart.sync(); if (!cart.count()) return; confirming = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     box.append(go);
 
     const fine = el('p', 'bag-fineprint');

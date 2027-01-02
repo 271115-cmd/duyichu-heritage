@@ -16,12 +16,24 @@ import { trapFocus, releaseTrap } from '../focus-trap.js';
 
 const KEY = 'duyichu_cart';
 const subs = new Set();
+let inMemory = false;
 let state = load();
 let _open = null;   // set by mountCart(); lets the PDP slide the bag open via openCart()
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { items: [] }; } catch { return { items: [] }; } }
+function syncBag() {
+  if (inMemory) return;
+  const latest = load();
+  if (JSON.stringify(latest) === JSON.stringify(state)) return;
+  state = latest;
+  subs.forEach(fn => fn(state));
+}
+window.addEventListener('storage', e => {
+  if (e.key === KEY || e.key === null) syncBag();
+});
+window.addEventListener('pageshow', syncBag);
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { inMemory = true; }
   subs.forEach((fn) => fn(state));
 }
 const idOf = (id, v) => id + '::' + (v || '');
@@ -32,22 +44,26 @@ function unitPrice(item) {
 }
 
 export const cart = {
+  sync: syncBag,
   items() { return state.items; },
   count() { return state.items.reduce((n, i) => n + i.qty, 0); },
   subtotal() { return state.items.reduce((s, i) => s + unitPrice(i) * i.qty, 0); },
   add(id, variantId, qty = 1) {
+    syncBag();
     const k = idOf(id, variantId);
     const hit = state.items.find((i) => idOf(i.id, i.variantId) === k);
     if (hit) hit.qty += qty; else state.items.push({ id, variantId, qty });
     persist();
   },
   setQty(id, variantId, qty) {
+    syncBag();
     const it = state.items.find((i) => idOf(i.id, i.variantId) === idOf(id, variantId));
     if (!it) return;
     it.qty = Math.max(0, qty);
     if (it.qty === 0) cart.remove(id, variantId); else persist();
   },
   remove(id, variantId) {
+    syncBag();
     state.items = state.items.filter((i) => idOf(i.id, i.variantId) !== idOf(id, variantId));
     persist();
   },
