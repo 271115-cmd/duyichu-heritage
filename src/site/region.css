@@ -1,5 +1,5 @@
 html:has(#dy-region[open]) .cookie-notice { visibility:hidden; }
-html:has(#dy-region[open]) { overflow: hidden; }
+html:has(#dy-region[open]) { overflow: hidden; overscroll-behavior: none; }
 #dy-region {
   position: fixed; inset: 0; margin: auto; width: 401px; max-width: calc(100% - 40px);
   height: fit-content; max-height: calc(100dvh - 40px); padding: 40px; border: 0;
@@ -15,7 +15,7 @@ html:has(#dy-region[open]) { overflow: hidden; }
 #dy-region .dy-area { position:relative; }
 #dy-region .dy-area::after { content:''; position:absolute; top:6px; right:12px; width:7px;height:7px;transform:rotate(45deg);border:solid #6c6c6c;border-width:0 1px 1px 0;pointer-events:none; }
 #dy-region #dy-place { display:block; border:none; border-radius:0; background:transparent; border-bottom:1px solid #b4b4b4; width:100%; height:23px; padding:0 24px 0 8px; letter-spacing:1.2px; font-weight:300; cursor:text; }
-#dy-region #dy-places { position:absolute; inset:100% 0 auto; overflow:auto; max-height:min(195px,30dvh); background:#fdfcfc; z-index:1; }
+#dy-region #dy-places { position:absolute; inset:100% 0 auto; overflow:auto; overscroll-behavior:contain; max-height:min(195px,30dvh); background:#fdfcfc; z-index:1; }
 #dy-region [role=option] { display:flex; justify-content:space-between; padding:8px; cursor:pointer; }
 #dy-region [role=option]:is(:hover,[aria-selected=true]) { background:#eee; }
 #dy-region #dy-language { margin:50px 0 20px; }
