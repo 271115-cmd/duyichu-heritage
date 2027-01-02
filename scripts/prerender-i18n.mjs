@@ -101,7 +101,10 @@ for (const page of PAGES) {
     htmlEl.setAttribute('data-prelang', lang);
 
     root.querySelectorAll('[data-hide-lang]').forEach(el => {
-      if (el.getAttribute('data-hide-lang').split(',').includes(lang)) el.setAttribute('hidden', '');
+      if (el.getAttribute('data-hide-lang').split(',').includes(lang)) {
+        el.setAttribute('hidden', '');
+        el.setAttribute('data-pagefind-ignore', 'all');
+      }
       else el.removeAttribute('hidden');
     });
     if (lang !== 'en') {

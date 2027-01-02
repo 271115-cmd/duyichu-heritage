@@ -41,6 +41,13 @@ export const CODES = LANGS.map((l) => l.code);
 /* Per-key translations. `en` is omitted — it is the page markup.
    <br> and <em> are preserved; <em> wraps the emphasised phrase. */
 export const T = {
+  'contactError': {"en": "Enter a valid phone number or email address.", "zh": "请填写有效的电话号码或邮箱。", "ja": "正しい電話番号かメールアドレスを入力してください。", "ko": "올바른 전화번호나 이메일 주소를 입력해 주세요.", "fr": "Saisissez un numéro de téléphone ou une adresse courriel valide.", "de": "Bitte eine gültige Telefonnummer oder E-Mail-Adresse eingeben.", "es": "Introduce un teléfono o correo válido.", "ru": "Укажите действующий номер телефона или адрес электронной почты."},
+  'orderDraft': {"en": "Your request is unsent. Send the email draft to the Qianmen restaurant. Staff will confirm availability and payment details. No payment is taken online.", "zh": "申请尚未发送。请将邮件草稿发送给前门店，门店将确认库存和付款方式。网站不收款。", "ja": "まだ送信されていません。下書きを前門店にメールでお送りください。在庫とお支払い方法を店舗からご連絡します。オンライン決済はありません。", "ko": "아직 전송되지 않았습니다. 이메일 초안을 첸먼점에 보내 주세요. 매장에서 재고와 결제 방법을 안내합니다. 온라인 결제는 없습니다.", "fr": "Demande non envoyée. Envoyez le courriel au restaurant de Qianmen. Le restaurant confirmera la disponibilité et le mode de paiement. Aucun paiement en ligne.", "de": "Noch nicht gesendet. Senden Sie den E-Mail-Entwurf an das Restaurant in Qianmen. Das Team bestätigt Verfügbarkeit und Zahlungsweise. Keine Onlinezahlung.", "es": "Solicitud sin enviar. Envía el correo al restaurante de Qianmen. El equipo confirmará la disponibilidad y la forma de pago. No se cobra en línea.", "ru": "Заявка ещё не отправлена. Отправьте письмо в ресторан на Цяньмэнь. Сотрудники подтвердят наличие и способ оплаты. Оплаты на сайте нет."},
+  'pickup': {"en": "Pickup at Qianmen", "zh": "前门店自取", "ja": "前門店で受け取り", "ko": "첸먼점 픽업", "fr": "Retrait à Qianmen", "de": "Abholung in Qianmen", "es": "Recogida en Qianmen", "ru": "Самовывоз с Цяньмэнь"},
+  'delivery': {"en": "Request delivery", "zh": "咨询配送", "ja": "配達を希望", "ko": "배송 문의", "fr": "Demander une livraison", "de": "Lieferung anfragen", "es": "Solicitar envío", "ru": "Запросить доставку"},
+  'area': {"en": "Delivery area", "zh": "配送区域", "ja": "お届け先の地域", "ko": "배송 지역", "fr": "Zone de livraison", "de": "Liefergebiet", "es": "Zona de entrega", "ru": "Район доставки"},
+  'method': {"en": "Order preference", "zh": "取货方式", "ja": "受け取り方法", "ko": "수령 방법", "fr": "Mode de réception", "de": "Erhalt der Bestellung", "es": "Forma de entrega", "ru": "Способ получения"},
+  'news': {"en": "Newsletter signups are currently closed.", "zh": "邮件订阅暂未开放。", "ja": "ニュースレターの登録は現在休止中です。", "ko": "현재 뉴스레터 구독 신청을 받지 않습니다.", "fr": "Les inscriptions à la newsletter sont fermées.", "de": "Derzeit ist keine Newsletteranmeldung möglich.", "es": "La suscripción al boletín está cerrada.", "ru": "Подписка на рассылку пока закрыта."},
   // ── navigation ──
   'nav.home':    { zh:`首页`, ja:`ホーム`, ko:`홈`, fr:`Accueil`, de:`Start`, es:`Inicio`, ru:`Главная` },
   'nav.origin':  { zh:`起源`, ja:`起源`, ko:`기원`, fr:`Origine`, de:`Ursprung`, es:`Origen`, ru:`Истоки` },
@@ -499,7 +506,7 @@ export const T = {
   'ct.book.label': { zh:`订座`, ja:`席のご予約`, ko:`자리 예약`, fr:`Réserver une table`, de:`Tisch buchen`, es:`Reservar una mesa`, ru:`Бронь стола` },
   'ct.book.title': { zh:`预订您的<em>餐位</em>`, ja:`お席を<em>ご予約</em>`, ko:`<em>자리</em>를 예약하세요`, fr:`Réservez votre <em>table</em>`, de:`Reservieren Sie Ihren <em>Tisch</em>`, es:`Reserve su <em>mesa</em>`, ru:`Забронируйте <em>стол</em>` },
   'ct.f.name':  { zh:`姓名`, ja:`お名前`, ko:`이름`, fr:`Nom`, de:`Name`, es:`Nombre`, ru:`Имя` },
-  'ct.f.phone': { zh:`电话`, ja:`電話`, ko:`전화`, fr:`Téléphone`, de:`Telefon`, es:`Teléfono`, ru:`Телефон` },
+  'ct.f.phone': {"en": "Phone or email", "zh": "电话或邮箱", "ja": "電話番号またはメール", "ko": "전화번호 또는 이메일", "fr": "Téléphone ou courriel", "de": "Telefon oder E-Mail", "es": "Teléfono o correo", "ru": "Телефон или почта"},
   'ct.f.date':  { zh:`日期`, ja:`日付`, ko:`날짜`, fr:`Date`, de:`Datum`, es:`Fecha`, ru:`Дата` },
   'ct.f.time':  { zh:`时间`, ja:`時間`, ko:`시간`, fr:`Heure`, de:`Uhrzeit`, es:`Hora`, ru:`Время` },
   'ct.f.guests':{ zh:`人数`, ja:`人数`, ko:`인원`, fr:`Convives`, de:`Gäste`, es:`Comensales`, ru:`Гостей` },
@@ -590,7 +597,7 @@ export const T = {
   'faq.eyebrow': { en:`Before you come`, zh:`来店之前` },
   'faq.title': { en:`Common questions`, zh:`常见问题` },
   'faq.q1': { en:`Visiting with or without a reservation`, zh:`需要预订吗，还是可以直接前往？` },
-  'faq.a1': { en:`You are welcome to visit without a reservation. For weekends, holidays, or a group, we recommend booking ahead. Use the reservation page, message duyichu1738 on WeChat, or call +86 10 6301 2841.`, zh:`欢迎随到随吃。周末、节假日或团体用餐建议提前预订——可用预订页面、微信（duyichu1738）或致电 +86 10 6301 2841。` },
+  'faq.a1': { en:`You are welcome to visit without a reservation. For weekends, holidays, or a group, we recommend booking ahead. Use the reservation page, message duyichu1738 on WeChat, or call +86 10 6702 1671.`, zh:`欢迎随到随吃。周末、节假日或团体用餐建议提前预订——可用预订页面、微信（duyichu1738）或致电 +86 10 6702 1671。` },
   'faq.q2': { en:`What to order on your first visit`, zh:`第一次吃烧麦，该点什么？` },
   'faq.a2': { en:`Shaomai are steamed dumplings with an open top and 24 pleats made by hand. Start with the classic pork filling. Fresh shrimp and three delicacies are house favourites. Order a few kinds and share.`, zh:`烧麦是顶端开口、手工捏出二十四褶的蒸点。初次来访推荐经典猪肉馅；鲜虾与三鲜亦是招牌。不妨多点几种，一同分享。` },
   'faq.q3': { en:`Vegetarian options and allergens`, zh:`有素食或过敏友好的选择吗？` },
@@ -598,7 +605,7 @@ export const T = {
   'faq.q4': { en:`Groups and private events`, zh:`可以接待团体或私人宴请吗？` },
   'faq.a4': { en:`You can request a private room on the reservation form. For a larger party or a special occasion, note the size and date in your request and we will confirm the arrangements.`, zh:`可以——本店设有包间（可在预订表单中选择）。如为大型聚会或特别场合，请在预订中注明人数与日期，我们将与您确认安排。` },
   'faq.q5': { en:`Takeaway and delivery`, zh:`可以打包或寄送烧麦吗？` },
-  'faq.a5': { en:`Frozen shaomai and gift boxes are in our shop, packed to travel. Steam from frozen in about 8 minutes. Beijing cold chain delivery is available. For shipping further afield, please ask the house.`, zh:`可以——礼品页提供速冻烧麦与礼盒，包装便于携带；冷冻直接蒸制约 8 分钟即成。北京地区可冷链配送；如需寄往更远地区，请咨询门店。` },
+  'faq.a5': {"en": "See Gifts for current items. Ask the Qianmen restaurant about pickup, delivery, frozen shaomai or gift boxes before ordering.", "zh": "在礼品页查看当前商品。自取、配送、速冻烧麦及礼盒供应情况，请在下单前咨询前门店。", "ja": "最新の商品はギフトページをご覧ください。お受け取り、配達、冷凍焼売、ギフトセットについてはご注文前に前門店にお問い合わせください。", "ko": "현재 상품은 선물 페이지에서 확인하세요. 픽업, 배송, 냉동 샤오마이와 선물 세트는 주문 전에 첸먼점에 문의해 주세요.", "fr": "Consultez les articles sous Cadeaux. Avant de commander, renseignez-vous auprès du restaurant de Qianmen sur le retrait, la livraison, les shaomai surgelés et les coffrets.", "de": "Das aktuelle Angebot finden Sie unter Geschenke. Fragen Sie vor der Bestellung in Qianmen nach Abholung, Lieferung, tiefgekühlten Shaomai und Geschenkboxen.", "es": "Consulta los artículos en Regalos. Antes de pedir, pregunta en el restaurante de Qianmen por la recogida, el envío, los shaomai congelados y las cajas de regalo.", "ru": "Текущий ассортимент представлен в разделе «Подарки». Перед заказом уточните в ресторане на Цяньмэнь условия самовывоза и доставки, наличие замороженных шаомай и подарочных наборов."},
   'faq.q6': { en:`Visiting without speaking Chinese`, zh:`我不会中文，会有问题吗？` },
   'faq.a6': { en:`Not at all. Our front desk can help you in English, this site is in eight languages, and the menu is allergen labelled. Show this page or your booking when you arrive.`, zh:`完全不会。前台可用英文为您服务，本站提供八种语言，菜单亦附致敏原标识。到店时出示本页或您的预订即可。` },
   'faq.more': { en:`Still have a question`, zh:`还有其他问题？` },
@@ -1566,12 +1573,12 @@ const _fillDrafts = {
   "ru": "Сегодня"
  },
  "faq.a1": {
-  "ja": "予約なしのご来店も歓迎いたします。週末・祝祭日・団体でのご利用は、事前のご予約をおすすめします——予約ページ、WeChat（duyichu1738）、またはお電話 +86 10 6301 2841 をご利用ください。",
-  "ko": "예약 없이 오셔도 환영합니다. 주말, 공휴일 또는 단체 이용 시에는 미리 예약하시길 권해 드립니다 — 예약 페이지, WeChat(duyichu1738), 또는 전화 +86 10 6301 2841로 연락 주십시오.",
-  "fr": "Les visites sans réservation sont les bienvenues. Pour les week-ends, les jours fériés ou un groupe, nous vous recommandons de réserver à l’avance — via la page de réservation, WeChat (duyichu1738) ou en appelant le +86 10 6301 2841.",
-  "de": "Gäste ohne Reservierung sind willkommen. Für Wochenenden, Feiertage oder Gruppen empfehlen wir, im Voraus zu buchen — über die Reservierungsseite, WeChat (duyichu1738) oder telefonisch unter +86 10 6301 2841.",
-  "es": "Se admiten visitas sin reserva. Para fines de semana, festivos o grupos, recomendamos reservar con antelación — a través de la página de reservas, WeChat (duyichu1738) o llamando al +86 10 6301 2841.",
-  "ru": "Гостям без предварительной записи мы всегда рады. На выходные, праздничные дни или для группы рекомендуем бронировать заранее — через страницу бронирования, в WeChat (duyichu1738) или по телефону +86 10 6301 2841."
+  "ja": "予約なしのご来店も歓迎いたします。週末・祝祭日・団体でのご利用は、事前のご予約をおすすめします——予約ページ、WeChat（duyichu1738）、またはお電話 +86 10 6702 1671 をご利用ください。",
+  "ko": "예약 없이 오셔도 환영합니다. 주말, 공휴일 또는 단체 이용 시에는 미리 예약하시길 권해 드립니다 — 예약 페이지, WeChat(duyichu1738), 또는 전화 +86 10 6702 1671로 연락 주십시오.",
+  "fr": "Les visites sans réservation sont les bienvenues. Pour les week-ends, les jours fériés ou un groupe, nous vous recommandons de réserver à l’avance — via la page de réservation, WeChat (duyichu1738) ou en appelant le +86 10 6702 1671.",
+  "de": "Gäste ohne Reservierung sind willkommen. Für Wochenenden, Feiertage oder Gruppen empfehlen wir, im Voraus zu buchen — über die Reservierungsseite, WeChat (duyichu1738) oder telefonisch unter +86 10 6702 1671.",
+  "es": "Se admiten visitas sin reserva. Para fines de semana, festivos o grupos, recomendamos reservar con antelación — a través de la página de reservas, WeChat (duyichu1738) o llamando al +86 10 6702 1671.",
+  "ru": "Гостям без предварительной записи мы всегда рады. На выходные, праздничные дни или для группы рекомендуем бронировать заранее — через страницу бронирования, в WeChat (duyichu1738) или по телефону +86 10 6702 1671."
  },
  "faq.a4": {
   "ja": "はい——個室をご用意しております（予約フォームでお選びいただけます）。大人数のご宴会や特別な席をご希望の場合は、ご予約時に人数と日付をご記入ください。追って手配を確認させていただきます。",
@@ -2036,14 +2043,6 @@ const _fillDrafts = {
   "de": "shaomai sind oben offene, gedämpfte Teigtaschen, von Hand in vierundzwanzig Falten gelegt. Wer zum ersten Mal kommt, greift gern zum klassischen Schwein; frische Garnele und die Drei Köstlichkeiten sind die Favoriten des Hauses. Bestellen Sie ein paar Sorten und teilen Sie.",
   "es": "Los shaomai son dumplings al vapor abiertos por arriba, plegados a mano en veinticuatro pliegues. Para la primera vez, el cerdo clásico es una gran elección; la gamba fresca y los tres manjares son los favoritos de la casa. Pida varias clases y compártalas.",
   "ru": "shaomai — это приготовленные на пару пельмешки, открытые сверху, со сложенными вручную двадцатью четырьмя складками. Для первого раза хороша классическая свинина; свежая креветка и «три деликатеса» — любимцы дома. Закажите несколько видов и разделите на всех."
- },
- "faq.a5": {
-  "ja": "はい——冷凍 shaomai と化粧箱をショップにご用意しています。持ち運びやすい包装で、冷凍のまま約8分蒸せば出来上がり。Beijing 市内はコールドチェーン（冷蔵）配送に対応しております。より遠方への発送は、店舗までお問い合わせください。",
-  "ko": "네——냉동 shaomai와 선물 상자를 상점에서 준비하고 있습니다. 휴대하기 좋게 포장되며, 냉동 상태로 약 8분간 찌면 됩니다. Beijing 시내는 콜드체인 배송이 가능합니다. 더 먼 지역으로의 발송은 매장에 문의해 주세요.",
-  "fr": "Oui — des shaomai surgelés et des coffrets-cadeaux sont proposés dans notre boutique, conditionnés pour le voyage ; il suffit de les cuire à la vapeur, encore congelés, environ 8 minutes. La livraison en chaîne du froid est assurée à Beijing ; pour un envoi plus lointain, veuillez vous adresser à la maison.",
-  "de": "Ja — gefrorene shaomai und Geschenkkartons finden Sie in unserem Shop, reisefertig verpackt; gefroren in etwa 8 Minuten dämpfen. In Beijing ist eine Lieferung per Kühlkette möglich; für den Versand darüber hinaus wenden Sie sich bitte an das Haus.",
-  "es": "Sí — en nuestra tienda encontrará shaomai congelados y estuches de regalo, listos para llevar; se cuecen al vapor, aún congelados, en unos 8 minutos. Hay entrega con cadena de frío en Beijing; para envíos más lejanos, consulte con la casa.",
-  "ru": "Да — замороженные shaomai и подарочные коробки есть в нашем магазине, упакованные в дорогу; готовьте на пару прямо из морозильника около 8 минут. По Beijing доступна доставка холодовой цепью; для отправки в более далёкие места, пожалуйста, обратитесь в заведение."
  },
  "meta.master": {
   "ja": "Wu Huaxia——Duyichu の shaomai 製作技芸を受け継ぐ第八代の守り手。二十四のひだの背後にある一双の手であり、全国人民代表大会の代表、そして国家級無形文化遺産に列せられた技を守る担い手。",

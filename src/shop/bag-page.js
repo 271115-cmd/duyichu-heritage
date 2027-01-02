@@ -1,3 +1,6 @@
+import { T } from '../i18n.js';
+import { validContact } from '../contact.js';
+const msg = key => T[key][document.documentElement.lang.split('-')[0]] || T[key].en;
 import { L, route } from './customer-copy.js';
 /* shop/bag-page.js — the full Shopping Bag page (after Miu Miu's shopping-bag):
  * a two-column layout — line items on the left, an order summary + secure-payments
@@ -104,13 +107,12 @@ export function mountBagPage() {
       inner.append(pays);
     }));
     box.append(accordion(L('Contact us for help', '需要帮助？联系我们'), false, (inner) => {
-      const p = el('p', null, L('Call ', '致电 ')); const a = el('a', null, '+86 10 6301 2841'); a.href = 'tel:+861063012841';
+      const p = el('p', null, L('Call ', '致电 ')); const a = el('a', null, '+86 10 6702 1671'); a.href = 'tel:+861067021671';
       p.append(a, L(' or email ', ' 或邮件 ')); const m = el('a', null, 'reservations@duyichu.com'); m.href = 'mailto:reservations@duyichu.com';
       p.append(m, '.'); inner.append(p);
     }));
     box.append(accordion(L('Delivery and returns', '配送与退换'), false, (inner) => {
-      inner.append(el('p', null, L('Gift orders are arranged with the house after checkout, pickup at the Qianmen shop or local delivery in Beijing. Frozen shaomai travels chilled.',
-        '结算后由门店安排礼品：前门店自取或北京市内配送；速冻烧麦冷链发送。')));
+      inner.append(el('p', null, msg('faq.a5')));
       inner.append(el('p', null, L('If a keepsake arrives damaged or wrong, tell the house within 7 days and we will replace or refund it. For food safety, fresh and frozen items cannot be returned once opened or thawed, unless they were faulty.',
         '如收到的礼品有破损或错发，请于 7 日内联系门店，我们将予以换货或退款。出于食品安全，鲜食与速冻商品一经开封或解冻恕不退换，质量问题除外。')));
     }));
@@ -128,10 +130,9 @@ export function mountBagPage() {
   };
 
   const confirmPanel = () => {
-    const box = el('div', 'bag-confirm');
+    const box = el('form', 'bag-confirm');
     box.append(el('h2', null, L('Confirm your order', '确认订单')));
-    box.append(el('p', null, L('Thank you. We do not take payment online yet. The house will confirm your order and arrange pickup or delivery via WeChat or by phone. Here is your order',
-      '谢谢。本站暂不在线收款——门店将通过微信或电话与您确认订单并安排自取或配送。以下是您的订单：')));
+    box.append(el('p', null, msg('orderDraft')));
     const listBox = el('div', 'bag-confirm__list');
     cart.items().forEach((i) => {
       const p = productBySlug(i.id); const v = variantOf(p, i.variantId);
@@ -146,9 +147,44 @@ export function mountBagPage() {
     box.append(listBox);
 
     const acts = el('div'); acts.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;margin-top:22px';
-    const mailto = el('a', 'ap-btn'); mailto.style.width = 'auto'; mailto.style.padding = '15px 30px';
+    const field = (key, tag = 'input') => {
+      const wrap = el('div', 'rfield');
+      wrap.style.marginTop = '16px';
+      const label = el('label', null, msg(key));
+      const control = el(tag);
+      control.id = label.htmlFor = 'order-' + key.replaceAll('.', '-');
+      control.required = true;
+      wrap.append(label, control);
+      box.append(wrap);
+      return control;
+    };
+    const contact = field('ct.f.phone');
+    contact.addEventListener('input', () => contact.setCustomValidity(''));
+    const method = field('method', 'select');
+    for (const key of ['pickup', 'delivery']) method.add(new Option(msg(key), key));
+    const area = field('area');
+    const toggle = () => {
+      area.disabled = method.value !== 'delivery';
+      area.parentElement.style.display = area.disabled ? 'none' : '';
+    };
+    method.addEventListener('change', toggle);
+    toggle();
+    const mailto = el('button', 'ap-btn');
+    mailto.type = 'submit';
+    mailto.style.cssText = 'width:auto;padding:15px 30px';
     const body = cart.items().map((i) => { const p = productBySlug(i.id); const v = variantOf(p, i.variantId); if (document.documentElement.lang === 'en') return [p ? t(p.name) : i.id, v && t(v.label), 'quantity ' + i.qty, yuan(unitPrice(i) * i.qty)].filter(Boolean).join(', '); return `${p ? t(p.name) : i.id}${v ? ' · ' + t(v.label) : ''} × ${i.qty} — ${yuan(unitPrice(i) * i.qty)}`; }).join('\n');
-    mailto.href = `mailto:reservations@duyichu.com?subject=${encodeURIComponent('Duyichu order, 都一处订单')}&body=${encodeURIComponent(body + '\n\n' + L('Total', '合计') + (document.documentElement.lang === 'en' ? ' ' : ': ') + yuan(cart.subtotal()))}`;
+    box.addEventListener('submit', event => {
+      event.preventDefault();
+      contact.setCustomValidity(validContact(contact.value) ? '' : msg('contactError'));
+      area.value = area.value.trim();
+      if (!box.reportValidity()) return;
+      const draft = [
+        body, L('Total', '合计') + ' ' + yuan(cart.subtotal()),
+        'Qianmen 前门店', 'Contact 联系方式, ' + contact.value.trim(),
+        method.value === 'pickup' ? 'Pickup 自取' : 'Delivery request 配送咨询, ' + area.value,
+      ].join('\n');
+      location.href = 'mailto:reservations@duyichu.com?subject=' + encodeURIComponent('Duyichu order, 都一处订单') + '&body=' + encodeURIComponent(draft);
+    });
     mailto.textContent = L('Email the house to confirm', '邮件确认订单');
     const back = el('button', 'ap-btn ap-btn--ghost'); back.type = 'button'; back.style.width = 'auto'; back.style.padding = '15px 30px';
     back.textContent = L('Back to bag', '返回购物袋');

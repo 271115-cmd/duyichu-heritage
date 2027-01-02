@@ -1,3 +1,4 @@
+import { validContact } from '../contact.js';
 import { chooseRegion, selectLanguage, regionLabel } from './region.js';
 import { productBySlug, t as catalogText } from '../shop/catalog.js';
 /**
@@ -707,7 +708,7 @@ function _sThumb(url) {
 }
 // instant-answer cards for the four highest-intent queries (facts are the house's real ones)
 const _sAnswers = [
-  { kind: 'hours',   re: /\b(hours?|open(ing)?|clos(e|ing)|time|when)\b|营业|开门|关门|几点|时间/i },
+  { kind: 'hours',   re: /\b(hours?|open(ing)?|clos(e|ing)|time|when)\b|营业|开门|关门|几点|时间|営業時間|開店|閉店|영업\s*시간|horaires?|ouverture|öffnungszeiten|oeffnungszeiten|horarios?|часы\s+работы|время\s+работы/i },
   { kind: 'phone',   re: /\b(phone|call|tel|telephone|number)\b|电话|致电|号码/i },
   { kind: 'address', re: /\b(address|where|location|map|directions?|subway|metro|getting there)\b|地址|在哪|位置|怎么去|地铁|交通|路线/i },
   { kind: 'reserve', re: /\b(book(ing)?|reserv(e|ation)?|table)\b|预订|订位|订桌|订餐|预约/i },
@@ -717,7 +718,7 @@ function _sAnswerCard(kind, onNav) {
   const zh = _sLang() === 'zh';
   const F = {
     hours:   { k: zh ? '营业时间' : 'Opening hours',   v: zh ? '每日 10:00 – 21:00' : 'Daily · 10:00 – 21:00',                       cta: zh ? '查看门店 →' : 'Visit →',    href: '/visit.html' },
-    phone:   { k: zh ? '致电订位' : 'Call us',         v: '+86 10 6301 2841',                                                       cta: zh ? '拨打 →' : 'Call →',        href: 'tel:+861063012841' },
+    phone:   { k: zh ? '致电订位' : 'Call us',         v: '+86 10 6702 1671',                                                       cta: zh ? '拨打 →' : 'Call →',        href: 'tel:+861067021671' },
     address: { k: zh ? '前门旗舰店' : 'Qianmen flagship', v: zh ? '北京市东城区前门大街 38 号' : 'No. 38 Qianmen Street, Dongcheng, Beijing', cta: zh ? '路线 →' : 'Directions →',  href: '/visit.html' },
     reserve: { k: zh ? '预订餐位' : 'Reserve a table', v: zh ? '前门店 · 建议提前预订' : 'Book at the Qianmen house',                cta: zh ? '预订 →' : 'Reserve →',     href: '/reserve.html' },
   }[kind];
@@ -823,7 +824,11 @@ function buildSearch() {
     const mine = ++seq; query = q; const qt = q.trim();
     list.textContent = ''; rows = []; active = -1;
     if (!qt) { renderSuggestions(); return; }
-    const ans = _sAnswerKind(qt); if (ans) list.appendChild(_sAnswerCard(ans, saveRecent));   // instant answer on top
+    const ans = _sAnswerKind(qt); if (ans) {
+      const answer = _sAnswerCard(ans, saveRecent);
+      list.appendChild(answer);
+      rows.push(answer.querySelector('a'));
+    }   // instant answer on top
     const pf = await loadPagefind(); if (mine !== seq) return;
     if (pf) {
       let s = null; try { s = await pf.debouncedSearch(qt); } catch (e) { s = null; }
@@ -856,7 +861,7 @@ function buildSearch() {
 let _csOv = null;
 function openContact() { if (!_csOv) _csOv = buildContact(); _csOv.open(); }
 function buildContact() {
-  const PHONE = '+86 10 6301 2841', TEL = '+861063012841', EMAIL = 'reservations@duyichu.com';
+  const PHONE = '+86 10 6702 1671', TEL = '+861067021671', EMAIL = 'reservations@duyichu.com';
   const IC = {
     phone: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg>',
     mail: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg>',
@@ -914,7 +919,7 @@ function buildContact() {
  * real handles — see FOOTER_SOCIAL). */
 const FOOTER_COLS = [
   { h: 'ft.contacts', en: 'Contacts', links: [
-    { i: 'cs.call',       en: 'Call us',        href: 'tel:+861063012841' },
+    { i: 'cs.call',       en: 'Call us',        href: 'tel:+861067021671' },
     { i: 'ft.email',      en: 'Email us',       href: 'mailto:reservations@duyichu.com' },
     { i: 'nav.contactUs', en: 'Contact us',     href: '#contact' },
     { i: 'cs.store',      en: 'Locations',   href: '/visit.html' },
@@ -943,14 +948,8 @@ const FOOTER_COLS = [
     { i: 'ft.credits',       en: 'Image credits',   href: '/image-credits.txt' },
   ] },
 ];
-// Follow us — Beijing platforms. Placeholder hrefs: the owner drops in the real
-// account URLs (WeChat official account, Weibo, 小红书, 抖音, 大众点评).
 const FOOTER_SOCIAL = [
-  { k: 'WeChat',      cn: '微信',      href: '#' },
-  { k: 'Weibo',       cn: '微博',      href: '#' },
-  { k: 'RED',         cn: '小红书',    href: '#' },
-  { k: 'Douyin',      cn: '抖音',      href: '#' },
-  { k: 'Dianping',    cn: '大众点评',  href: '#' },
+  { k: 'Dianping', cn: '大众点评', href: 'https://m.dianping.com/shopinfo/G8zj4afGaZygBE16' },
 ];
 
 function buildFooter() {
@@ -979,15 +978,7 @@ function buildFooter() {
   foot.innerHTML = `
     <div class="ft-top">
       <div class="ft-intro">
-        <form class="ft-news" novalidate>
-          <div class="ft-news__h" data-i18n="ft.newsletter">Subscribe to our newsletter</div>
-          <div class="ft-news__row">
-            <input class="ft-news__input" type="email" required autocomplete="email" aria-label="Email address" data-i18n-aria="ft.emailPh" data-i18n-ph="ft.emailPh" placeholder="Email address" />
-            <button class="ft-news__btn" type="submit" data-i18n="ft.subscribe">Subscribe</button>
-          </div>
-          <p class="ft-news__note" data-i18n="ft.newsNote">By subscribing you agree to receive our news and confirm you have read our Privacy Policy. You can unsubscribe at any time.</p>
-          <p class="ft-news__ok" data-i18n="ft.thanks" hidden>Thank you. Our newsletter isn't open yet — please check back soon.</p>
-        </form>
+        <div class="ft-news"><p class="ft-news__h" data-i18n="news">Newsletter signups are currently closed.</p></div>
         <div class="ft-social">
           <span class="ft-social__h" data-i18n="ft.follow">Follow us</span>
           <div class="ft-social__row">${social}</div>
@@ -1020,20 +1011,6 @@ function buildFooter() {
     if (a.dataset.ftAct === 'contact') openContact();
     else if (a.dataset.ftAct === 'cookies') reopenCookies();
   }));
-  // social placeholders — don't jump to '#'; a real handle replaces href later
-  foot.querySelectorAll('.ft-social__a').forEach((a) => { if (a.getAttribute('href') === '#') a.addEventListener('click', (e) => e.preventDefault()); });
-  // newsletter — there is no mailing-list backend yet. We validate the address but never
-  // pretend to store it: the confirmation says sign-up isn't open (it used to say "you're on the list").
-  const form = foot.querySelector('.ft-news');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = form.querySelector('.ft-news__input');
-    if (!input.value || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.value)) { input.focus(); input.setAttribute('aria-invalid', 'true'); return; }
-    input.removeAttribute('aria-invalid');
-    form.querySelector('.ft-news__row').hidden = true;
-    form.querySelector('.ft-news__note').hidden = true;
-    form.querySelector('.ft-news__ok').hidden = false;
-  });
   // language selector
   const rbtn = foot.querySelector('.ft-region__btn'); const lmenu = foot.querySelector('.ft-lang');
   rbtn.addEventListener('click', () => chooseRegion(_sLang()));
@@ -1451,7 +1428,7 @@ function setupReservation() {
   const details = document.getElementById('rc-details');
   const emailBtn = document.getElementById('rc-email');
   const copyBtn = document.getElementById('rc-copy');
-  const tr = (k) => { const r = T[k] || {}; const l = document.documentElement.lang || 'en'; return r[l] != null ? r[l] : (r.en != null ? r.en : k); };
+  const tr = (k) => { const r = T[k] || {}; const l = document.documentElement.lang.split('-')[0] || 'en'; return r[l] != null ? r[l] : (r.en != null ? r.en : k); };
   let lastText = '';
   const dateField = form.elements.namedItem('date');
   const timeField = form.elements.namedItem('time');
@@ -1463,8 +1440,21 @@ function setupReservation() {
   function refreshLimits() {
     const parts = Object.fromEntries(beijing.formatToParts(new Date()).map(p => [p.type, p.value]));
     dateField.min = [parts.year, parts.month, parts.day].join('-');
-    timeField.min = dateField.value === dateField.min ? parts.hour + ':' + parts.minute : '';
+    const now = parts.hour + ':' + parts.minute;
+    if (now > timeField.max) {
+      const tomorrow = new Date(dateField.min + 'T00:00:00Z');
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      dateField.min = tomorrow.toISOString().slice(0, 10);
+    }
+    timeField.min = dateField.value === dateField.min && now > '10:00' && now <= timeField.max ? now : '10:00';
   }
+  const contact = form.elements.namedItem('phone');
+  const validate = () => {
+    contact.setCustomValidity(validContact(contact.value) ? '' : tr('contactError'));
+    const name = form.elements.namedItem('name');
+    if (!name.value.trim()) name.value = '';
+  };
+  contact.addEventListener('input', () => contact.setCustomValidity(''));
   refreshLimits();
   dateField.addEventListener('input', refreshLimits);
   form.addEventListener('focusin', refreshLimits);
@@ -1478,6 +1468,7 @@ function setupReservation() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     refreshLimits();
+    validate();
     if (!form.reportValidity()) return;
     const f = new FormData(form);
     const val = (k) => (f.get(k) || '').toString().trim();
@@ -1493,7 +1484,11 @@ function setupReservation() {
     ].filter(Boolean).join('\n');
     const subject = encodeURIComponent(`Reservation — ${name} · ${guests} · ${date} ${time}`);
     if (emailBtn) emailBtn.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(lastText)}`;
-    if (details) details.textContent = lastText;
+    if (details) details.textContent = Array.from(form.querySelectorAll('label[for]')).map(label => {
+      const field = label.control;
+      const value = field.selectedOptions ? field.selectedOptions[0].textContent : field.value.trim();
+      return value ? label.textContent + ', ' + value : '';
+    }).filter(Boolean).join('\n');
     form.hidden = true;
     confirmBox.hidden = false;
     confirmBox.focus({ preventScroll: true });
@@ -1503,8 +1498,8 @@ function setupReservation() {
   if (copyBtn) copyBtn.addEventListener('click', () => {
     const restore = copyBtn.textContent;
     const done = () => { copyBtn.textContent = tr('v.book.copied'); setTimeout(() => { copyBtn.textContent = restore; }, 1800); };
-    if (navigator.clipboard && lastText) navigator.clipboard.writeText(lastText).then(done).catch(done);
-    else done();
+    if (navigator.clipboard && lastText) navigator.clipboard.writeText(lastText).then(done).catch(() => window.prompt(restore, lastText));
+    else window.prompt(restore, lastText);
   });
 }
 
