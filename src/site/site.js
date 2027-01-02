@@ -285,6 +285,7 @@ function setupMobileNav() {
   }
 
   const overlay = document.createElement('div');
+  overlay.setAttribute('data-lenis-prevent', '');
   overlay.className = 'nav-overlay'; overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', tstr('nav.menuToggle','Menu')); overlay.hidden = true;
 
@@ -305,14 +306,27 @@ function setupMobileNav() {
   const cats = document.createElement('div'); cats.className = 'nav-cats';
   const expand = document.createElement('div'); expand.className = 'nav-mm-expand';
 
+  const narrowDrawer = matchMedia('(max-width: 760px)');
+  const syncDrawer = () => {
+    const expanded = overlay.classList.contains('mm-open');
+    primary.inert = expanded && narrowDrawer.matches;
+    expand.inert = !expanded;
+  };
+  narrowDrawer.addEventListener('change', syncDrawer);
+  syncDrawer();
   const activate = (key) => {
     cats.querySelectorAll('.nav-cat').forEach((b) => b.setAttribute('aria-current', b.dataset.cat === key ? 'true' : 'false'));
     expand.querySelectorAll('.nav-mm-panel').forEach((p) => { p.hidden = p.dataset.cat !== key; });
     overlay.classList.add('mm-open');
+    syncDrawer();
+    const active = expand.querySelector('.nav-mm-panel:not([hidden])');
+    active.scrollTop = 0;
+    if (narrowDrawer.matches) active.querySelector('.nav-sub-back').focus({ preventScroll: true });
   };
   const collapse = () => {
     cats.querySelectorAll('.nav-cat').forEach((b) => b.setAttribute('aria-current', 'false'));
     overlay.classList.remove('mm-open');
+    syncDrawer();
   };
 
   NAV_TREE.forEach((item) => {
@@ -334,7 +348,7 @@ function setupMobileNav() {
     const links = document.createElement('div'); links.className = 'nav-mm-links';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'nav-sub-back';
     back.innerHTML = '‹&nbsp;<span data-i18n="nav.back">Back</span>';
-    back.addEventListener('click', collapse);
+    back.addEventListener('click', () => { collapse(); btn.focus({ preventScroll: true }); });
     links.appendChild(back);
     (item.sub || []).forEach((c) => {
       const a = document.createElement('a'); a.className = 'nav-sublink'; a.href = c.href;
@@ -446,6 +460,7 @@ function setupMobileNav() {
   // wrap=true for auto-advance (loops past the ends); false for the arrows (bounded, like Miu Miu)
   const deckShow = (i, wrap = true) => {
     deckIndex = wrap ? ((i % DECK_N + DECK_N) % DECK_N) : Math.max(0, Math.min(DECK_N - 1, i));
+    [...deckTrack.children].forEach((slide, n) => { slide.inert = n !== deckIndex; });
     deckTrack.style.transform = `translateX(${-deckIndex * 100}%)`;
     deckToggle.hidden = !NAV_DECK[deckIndex].video;   // play/pause belongs to the video slide only (Miu Miu)
     refreshCap(); updateArrows(); deckPlayActive();
@@ -505,7 +520,8 @@ function setupMobileNav() {
     document.body.classList.add('nav-menu-open');   // registers the header's white bar behind the scrim
     // .on flips visibility:hidden→visible; the overlay's children aren't focusable
     // until then, so trap AFTER the class lands (next frame), not synchronously.
-    overlay.hidden = false; requestAnimationFrame(() => { overlay.classList.add('on'); trapFocus(overlay, burger); });
+    overlay.hidden = false; primary.scrollTop = 0;
+    requestAnimationFrame(() => { overlay.classList.add('on'); trapFocus(overlay, burger); });
     deckStart();                                    // start the featured carousel + play its video
     burger.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; };
   // CLOSE (exactly Miu Miu): just REMOVE .on — the base CSS rules ARE the close

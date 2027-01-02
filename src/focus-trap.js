@@ -13,7 +13,8 @@ export function trapFocus(container, returnTo) {
   if (first) first.focus();
   trapHandler = (e) => {
     if (e.key !== 'Tab') return;
-    const f = [...container.querySelectorAll(FOCUSABLE)];
+    const f = [...container.querySelectorAll(FOCUSABLE)].filter(el =>
+      !el.closest('[inert], [hidden]') && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
     if (!f.length) return;
     const a = f[0], z = f[f.length - 1];
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
