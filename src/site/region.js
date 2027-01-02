@@ -2,7 +2,7 @@ import './region.css';
 
 const languages = {zh:'简体中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',ru:'Русский'};
 const prompts = {
-  en:['Hello,','Please select your Country · Region and language to continue.','Country · Region','Language','Apply'],
+  en:['Hello,','Select your country or region and your language to continue.','Country or region','Language','Apply'],
   zh:['您好，','请选择您所在的国家或地区及使用语言。','国家或地区','语言','确认'],
   ja:['こんにちは。','国・地域と言語を選択してください。','国・地域','言語','適用'],
   ko:['안녕하세요.','국가 또는 지역과 언어를 선택해 주세요.','국가 · 지역','언어','적용'],
@@ -29,7 +29,7 @@ const display = (code,lang) => {
 };
 export function regionLabel(lang) {
   const target = document.querySelector('.ft-region__cur');
-  if (target) target.textContent = display(country,lang) + ' · ' + languages[lang];
+  if (target) target.textContent = display(country,lang) + (lang === 'en' ? ', ' : ' · ') + languages[lang];
 }
 export function selectLanguage(lang) {
   if (!valid(lang)) return;
@@ -113,4 +113,51 @@ if (typeof document !== 'undefined') {
   else if (pre==='en' && initial!=='en' && read('duyichu_lang')===initial) {
     location.replace('/'+initial+location.pathname+location.search+location.hash);
   }
+}
+
+// These labels are created after the static translations have been applied.
+// Limit the English edits to site copy. Never format input values or guest notes.
+function englishLabels() {
+  if (document.documentElement.lang !== 'en') return;
+  const set = (node, text) => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
+  const watch = (node, format) => {
+    if (!node) return;
+    const render = () => format(node);
+    new MutationObserver(render).observe(node, {childList:true, subtree:true});
+    render();
+  };
+  set(document.querySelector('.ft-copy'), 'Copyright 1738 to ' + new Date().getFullYear() + ' 都一处 Duyichu. All rights reserved.');
+  set(document.querySelector('.ft-news__ok'), 'Thank you. Our newsletter is not open yet. Please check back soon.');
+  set(document.querySelector('.cs-hours [data-i18n="cs.hours"]'), 'Daily 10 am to 9 pm, Beijing time');
+  const cookieLink = () => set(document.querySelector('.ck-more'), 'Cookie policy');
+  cookieLink();
+  document.querySelector('[data-ft-act="cookies"]')?.addEventListener('click', () => queueMicrotask(cookieLink));
+  watch(document.querySelector('#hd-searchov-list'), list => {
+    for (const item of list.querySelectorAll('.hd-ans__v, .hd-sr__s')) {
+      set(item, item.textContent.replaceAll(' · ', ', '));
+    }
+  });
+  watch(document.querySelector('#rc-details'), node => {
+    const labels = ['Name 姓名','Phone or email 联系方式','Date 日期','Time 时间','Guests 人数','Seating 座位','Requests 备注'];
+    const lines = node.textContent.split('\n');
+    if (lines[0] !== '都一处 — Reservation Request / 预订申请') return;
+    lines[0] = '都一处, Reservation request, 预订申请';
+    for (let i=1; i<lines.length && i<=labels.length; i++) {
+      lines[i] = lines[i].replace(/^[^:]+: /, labels[i-1] + ', ');
+    }
+    set(node, lines.join('\n'));
+  });
+  watch(document.querySelector('#sc-clock-meta'), node => {
+    set(node,node.textContent.replace(/^(\d+) · (\d+) · (\d+) · /,'$1.$2.$3, '));
+  });
+  watch(document.querySelector('#solar-sr'), node => set(node,node.textContent.replace(' · ', ', ')));
+  for (const node of document.querySelectorAll('.cin-hint,.cin-sr')) {
+    watch(node, el => set(el, el.textContent.replaceAll(' · ', ', ').replace(/(\d+) \/ (\d+)/g,'$1 of $2')));
+  }
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'complete') englishLabels();
+  else document.addEventListener('DOMContentLoaded', englishLabels, {once:true});
 }

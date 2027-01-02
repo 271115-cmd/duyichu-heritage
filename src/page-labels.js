@@ -1,30 +1,30 @@
 // English source titles and their navigation equivalents in each locale.
 const titles = {
-  "title.careers": "Careers | Duyichu",
-  "title.home": "Duyichu | Beijing shaomai since 1738",
-  "title.bag": "Shopping bag | Duyichu",
-  "title.accessibility": "Accessibility | Duyichu",
-  "title.sitemap": "Sitemap | Duyichu",
-  "title.legalNotice": "Legal Notice | Duyichu",
-  "title.product": "Gift details | Duyichu",
-  "title.tour": "3D tour | Duyichu",
-  "title.menu": "Shaomai menu | Duyichu",
-  "title.scene": "Qianmen in 3D | Duyichu",
-  "title.master": "Wu Huaxia | Duyichu",
-  "title.process": "Making shaomai | Duyichu",
-  "title.shaomai": "Shaomai | Duyichu",
-  "title.visit": "Beijing locations | Duyichu",
-  "title.cookies": "Cookie Policy | Duyichu",
-  "title.account": "Account | Duyichu",
-  "title.gifts": "Gifts | Duyichu",
-  "title.privacy": "Privacy Policy | Duyichu",
-  "title.faq": "FAQ | Duyichu",
-  "title.archive": "Archive | Duyichu",
-  "title.legacy": "Heritage | Duyichu",
-  "title.sustainability": "Sustainability | Duyichu",
-  "title.reserve": "Book a table | Duyichu",
-  "title.terms": "Terms of Use | Duyichu",
-  "title.wishlist": "Wishlist | Duyichu"
+  "title.careers": "Careers, Duyichu",
+  "title.home": "Duyichu, Beijing shaomai since 1738",
+  "title.bag": "Shopping bag, Duyichu",
+  "title.accessibility": "Accessibility, Duyichu",
+  "title.sitemap": "Sitemap, Duyichu",
+  "title.legalNotice": "Legal Notice, Duyichu",
+  "title.product": "Gift details, Duyichu",
+  "title.tour": "3D tour, Duyichu",
+  "title.menu": "Shaomai menu, Duyichu",
+  "title.scene": "Qianmen in 3D, Duyichu",
+  "title.master": "Wu Huaxia, Duyichu",
+  "title.process": "Making shaomai, Duyichu",
+  "title.shaomai": "Shaomai, Duyichu",
+  "title.visit": "Beijing locations, Duyichu",
+  "title.cookies": "Cookie Policy, Duyichu",
+  "title.account": "Account, Duyichu",
+  "title.gifts": "Gifts, Duyichu",
+  "title.privacy": "Privacy Policy, Duyichu",
+  "title.faq": "FAQ, Duyichu",
+  "title.archive": "Archive, Duyichu",
+  "title.legacy": "Heritage, Duyichu",
+  "title.sustainability": "Sustainability, Duyichu",
+  "title.reserve": "Book a table, Duyichu",
+  "title.terms": "Terms of Use, Duyichu",
+  "title.wishlist": "Wishlist, Duyichu"
 };
 const titleLabels = {
   "title.master": "nav.master",
@@ -42,12 +42,12 @@ const titleLabels = {
 };
 const copy = {
   "design.since": {"en": "Since", "zh": "始于", "ja": "創業", "ko": "창업", "fr": "Depuis", "de": "Seit", "es": "Desde", "ru": "С"},
-  "design.branches": {"en": "Three locations · Beijing", "zh": "三店 · 北京", "ja": "北京 · 3店舗", "ko": "베이징 · 세 지점", "fr": "Trois adresses · Pékin", "de": "Drei Standorte · Peking", "es": "Tres locales · Pekín", "ru": "Три ресторана · Пекин"},
+  "design.branches": {"en": "Three locations, Beijing", "zh": "三店 · 北京", "ja": "北京 · 3店舗", "ko": "베이징 · 세 지점", "fr": "Trois adresses · Pékin", "de": "Drei Standorte · Peking", "es": "Tres locales · Pekín", "ru": "Три ресторана · Пекин"},
   "design.scroll": {"en": "Scroll to follow each step.", "zh": "滚动查看每道工序。", "ja": "スクロールして各工程をご覧ください。", "ko": "스크롤하여 각 단계를 살펴보세요.", "fr": "Faites défiler pour voir les étapes.", "de": "Scrollen Sie durch die einzelnen Schritte.", "es": "Desplázate para ver cada paso.", "ru": "Прокрутите страницу, чтобы увидеть каждый этап."},
   "design.collect": {"en": "Seeking material", "zh": "征集中", "ja": "資料募集中", "ko": "자료 수집 중", "fr": "Collecte en cours", "de": "Gesucht", "es": "En búsqueda", "ru": "Идёт сбор"},
   "design.records": {"en": "Photographs and documents", "zh": "照片与文献", "ja": "写真と資料", "ko": "사진과 문서", "fr": "Photos et documents", "de": "Fotos und Dokumente", "es": "Fotos y documentos", "ru": "Фотографии и документы"},
   "design.plate0": {"en": "Xianyukou", "zh": "鲜鱼口", "ja": "鮮魚口", "ko": "셴위커우", "fr": "Xianyukou", "de": "Xianyukou", "es": "Xianyukou", "ru": "Сяньюйкоу"},
-  "design.plate1": {"en": "New Year’s Eve", "zh": "除夕", "ja": "大晦日", "ko": "섣달그믐", "fr": "Réveillon du Nouvel An", "de": "Neujahrsabend", "es": "Nochevieja", "ru": "Канун Нового года"},
+  "design.plate1": {"en": "The eve of the Lunar New Year", "zh": "除夕", "ja": "大晦日", "ko": "섣달그믐", "fr": "Réveillon du Nouvel An", "de": "Neujahrsabend", "es": "Nochevieja", "ru": "Канун Нового года"},
   "design.plate2": {"en": "The plaque", "zh": "匾额", "ja": "扁額", "ko": "현판", "fr": "L’enseigne", "de": "Das Schild", "es": "El letrero", "ru": "Вывеска"},
   "design.plate3": {"en": "Shopfront", "zh": "门面", "ja": "店先", "ko": "가게 외관", "fr": "Façade", "de": "Fassade", "es": "Fachada", "ru": "Фасад"},
   "design.plate4": {"en": "Dining room", "zh": "大堂", "ja": "食堂", "ko": "식당 내부", "fr": "Salle", "de": "Gastraum", "es": "Comedor", "ru": "Зал"},
@@ -102,7 +102,7 @@ const copy = {
   "pr.6": {"en": "Shape by hand", "zh": "用手塑形", "ja": "手で形を整える", "ko": "손으로 모양 잡기", "fr": "Façonner à la main", "de": "Von Hand formen", "es": "Dar forma a mano", "ru": "Придать форму"},
   "pr.7": {"en": "Open the top", "zh": "理出石榴嘴", "ja": "上部を開く", "ko": "윗부분 펴기", "fr": "Ouvrir le sommet", "de": "Oben öffnen", "es": "Abrir la parte superior", "ru": "Раскрыть верхушку"},
   "pr.8": {"en": "Steam in a bamboo basket", "zh": "上屉蒸制", "ja": "せいろで蒸す", "ko": "대나무 찜통에 찌기", "fr": "Cuire à la vapeur", "de": "Im Bambuskorb dämpfen", "es": "Cocer al vapor", "ru": "Приготовить на пару"},
-  "arc.intro": {"en": "The illustrations reconstruct scenes from Duyichu’s history. We are still collecting photographs and documents.", "zh": "插图再现了都一处的历史场景。老照片与文献仍在征集中。", "ja": "挿絵は都一処の歴史を再現しています。写真や資料を引き続き募集しています。", "ko": "삽화는 두이추의 역사를 재현합니다. 사진과 자료를 계속 수집하고 있습니다.", "fr": "Ces illustrations reconstituent l’histoire de Duyichu. Nous recherchons encore des photos et des documents.", "de": "Die Bilder zeigen rekonstruierte Szenen aus der Geschichte von Duyichu. Wir sammeln weiterhin Fotos und Dokumente.", "es": "Las ilustraciones recrean la historia de Duyichu. Seguimos reuniendo fotos y documentos.", "ru": "Иллюстрации воссоздают историю Дуичу. Мы продолжаем собирать фотографии и документы."},
+  "arc.intro": {"en": "The illustrations reconstruct scenes from the history of Duyichu. We are still collecting photographs and documents.", "zh": "插图再现了都一处的历史场景。老照片与文献仍在征集中。", "ja": "挿絵は都一処の歴史を再現しています。写真や資料を引き続き募集しています。", "ko": "삽화는 두이추의 역사를 재현합니다. 사진과 자료를 계속 수집하고 있습니다.", "fr": "Ces illustrations reconstituent l’histoire de Duyichu. Nous recherchons encore des photos et des documents.", "de": "Die Bilder zeigen rekonstruierte Szenen aus der Geschichte von Duyichu. Wir sammeln weiterhin Fotos und Dokumente.", "es": "Las ilustraciones recrean la historia de Duyichu. Seguimos reuniendo fotos y documentos.", "ru": "Иллюстрации воссоздают историю Дуичу. Мы продолжаем собирать фотографии и документы."},
   "pr.lead": {"en": "A thin edge gives the wrapper room to form 24 pleats.", "zh": "面皮边缘擀得薄，才能捏出二十四道褶。", "ja": "皮の縁を薄く伸ばすと、24のひだが作れます。", "ko": "피 가장자리를 얇게 밀어 주름 24개를 잡습니다.", "fr": "Le bord fin de la pâte permet de former 24 plis.", "de": "Der dünne Teigrand lässt sich in 24 Falten legen.", "es": "El borde fino de la masa permite formar 24 pliegues.", "ru": "Тонкий край теста позволяет сделать 24 складки."},
   "pr.out": {"en": "The top stays open so you can see the filling.", "zh": "顶部留口，能看见里面的馅料。", "ja": "上部を開けて具が見えるようにします。", "ko": "윗부분을 열어 소가 보이게 합니다.", "fr": "Le dessus reste ouvert pour laisser voir la farce.", "de": "Oben bleibt die Füllung sichtbar.", "es": "La parte superior queda abierta y deja ver el relleno.", "ru": "Через открытый верх видна начинка."},
   "arc.1": {"en": "The first wine shop", "zh": "鲜鱼口酒铺", "ja": "最初の酒屋", "ko": "첫 주점", "fr": "La première taverne", "de": "Die erste Weinstube", "es": "La primera taberna", "ru": "Первая винная лавка"},
@@ -112,16 +112,16 @@ const copy = {
   "arc.5": {"en": "National heritage listing", "zh": "列入国家级非遗名录", "ja": "国家無形文化遺産に登録", "ko": "국가 무형문화유산 등재", "fr": "Inscription au patrimoine national", "de": "Nationales Kulturerbe", "es": "Patrimonio nacional", "ru": "Национальное наследие"},
   "arc.6": {"en": "Qianmen today", "zh": "今日前门", "ja": "現在の前門", "ko": "오늘의 첸먼", "fr": "Qianmen aujourd’hui", "de": "Qianmen heute", "es": "Qianmen hoy", "ru": "Цяньмэнь сегодня"},
   "arc.n1": {"en": "Wang Ruifu opened a wine shop at Xianyukou, near Qianmen. A broken gourd marked the entrance.", "zh": "王瑞福在前门鲜鱼口开了酒铺，门口挂着一个破葫芦。", "ja": "王瑞福は前門近くの鮮魚口で酒屋を開き、割れたひょうたんを目印にしました。", "ko": "왕루이푸는 첸먼 근처 셴위커우에 주점을 열고 깨진 호리병을 걸었습니다.", "fr": "Wang Ruifu ouvre une taverne à Xianyukou, près de Qianmen. Une calebasse cassée marque l’entrée.", "de": "Wang Ruifu eröffnete in Xianyukou bei Qianmen eine Weinstube. Am Eingang hing ein zerbrochener Flaschenkürbis.", "es": "Wang Ruifu abrió una taberna en Xianyukou, cerca de Qianmen. Una calabaza rota señalaba la entrada.", "ru": "Ван Жуйфу открыл винную лавку в Сяньюйкоу у Цяньмэнь. У входа висела треснувшая тыква."},
-  "arc.n2": {"en": "According to the restaurant’s story, the Qianlong Emperor found only one shop open on New Year’s Eve. He named it Duyichu, “the only place.”", "zh": "相传除夕夜，乾隆皇帝只见这一家酒铺开门，便赐名“都一处”。", "ja": "伝承によると、大晦日にここだけが営業していたため、乾隆帝が「都一処」と名付けました。", "ko": "전해지는 이야기에 따르면 섣달그믐에 이 가게만 열려 있어 건륭제가 두이추라는 이름을 지었습니다.", "fr": "Selon la tradition, l’empereur Qianlong ne trouva qu’une taverne ouverte le soir du Nouvel An. Il la nomma Duyichu, « le seul endroit ».", "de": "Der Überlieferung nach fand Kaiser Qianlong am Neujahrsabend nur ein offenes Lokal. Er nannte es Duyichu, „der einzige Ort“.", "es": "Según la tradición, el emperador Qianlong encontró una sola taberna abierta en Nochevieja y la llamó Duyichu, «el único lugar».", "ru": "По преданию, в канун Нового года император Цяньлун нашёл лишь одну открытую лавку и назвал её Дуичу — «единственное место»."},
+  "arc.n2": {"en": "According to the story told at the restaurant, the Qianlong Emperor found only one shop open on the eve of the Lunar New Year. He named it Duyichu, the only place.", "zh": "相传除夕夜，乾隆皇帝只见这一家酒铺开门，便赐名“都一处”。", "ja": "伝承によると、大晦日にここだけが営業していたため、乾隆帝が「都一処」と名付けました。", "ko": "전해지는 이야기에 따르면 섣달그믐에 이 가게만 열려 있어 건륭제가 두이추라는 이름을 지었습니다.", "fr": "Selon la tradition, l’empereur Qianlong ne trouva qu’une taverne ouverte le soir du Nouvel An. Il la nomma Duyichu, « le seul endroit ».", "de": "Der Überlieferung nach fand Kaiser Qianlong am Neujahrsabend nur ein offenes Lokal. Er nannte es Duyichu, „der einzige Ort“.", "es": "Según la tradición, el emperador Qianlong encontró una sola taberna abierta en Nochevieja y la llamó Duyichu, «el único lugar».", "ru": "По преданию, в канун Нового года император Цяньлун нашёл лишь одну открытую лавку и назвал её Дуичу — «единственное место»."},
   "arc.n3": {"en": "We are looking for photographs of the entrance, dining room and kitchen from this period.", "zh": "我们正在征集这一时期的门面、餐厅和后厨照片。", "ja": "当時の店先、客席、厨房の写真を探しています。", "ko": "이 시기의 입구와 홀, 주방 사진을 찾고 있습니다.", "fr": "Nous recherchons des photos de la façade, de la salle et de la cuisine de cette époque.", "de": "Wir suchen Fotos von Eingang, Gastraum und Küche aus dieser Zeit.", "es": "Buscamos fotos de la entrada, el comedor y la cocina de esta época.", "ru": "Мы ищем снимки входа, зала и кухни того времени."},
   "arc.n4": {"en": "Duyichu reopened in a larger building north of Xianyukou.", "zh": "都一处迁至鲜鱼口北侧更宽敞的新址。", "ja": "鮮魚口の北側にある広い建物に移転しました。", "ko": "셴위커우 북쪽의 더 넓은 건물로 이전했습니다.", "fr": "Duyichu rouvre dans un bâtiment plus spacieux au nord de Xianyukou.", "de": "Duyichu zog in ein größeres Gebäude nördlich von Xianyukou.", "es": "Duyichu reabrió en un edificio más grande al norte de Xianyukou.", "ru": "Ресторан переехал в более просторное здание к северу от Сяньюйкоу."},
-  "arc.n5": {"en": "China added Duyichu’s shaomai-making technique to its national list of intangible cultural heritage.", "zh": "都一处烧麦制作技艺列入国家级非物质文化遗产名录。", "ja": "都一処の焼売作りが中国の国家無形文化遺産に登録されました。", "ko": "두이추의 사오마이 제조 기술이 중국 국가 무형문화유산에 등재됐습니다.", "fr": "La Chine inscrit la préparation des shaomai de Duyichu au patrimoine culturel immatériel national.", "de": "China nahm die Zubereitung der Shaomai von Duyichu in die nationale Liste des immateriellen Kulturerbes auf.", "es": "China incluyó la elaboración de shaomai de Duyichu en su lista nacional del patrimonio cultural inmaterial.", "ru": "Технику приготовления шаомай в Дуичу включили в список нематериального культурного наследия Китая."},
+  "arc.n5": {"en": "China added the technique of making shaomai at Duyichu to its national list of intangible cultural heritage.", "zh": "都一处烧麦制作技艺列入国家级非物质文化遗产名录。", "ja": "都一処の焼売作りが中国の国家無形文化遺産に登録されました。", "ko": "두이추의 사오마이 제조 기술이 중국 국가 무형문화유산에 등재됐습니다.", "fr": "La Chine inscrit la préparation des shaomai de Duyichu au patrimoine culturel immatériel national.", "de": "China nahm die Zubereitung der Shaomai von Duyichu in die nationale Liste des immateriellen Kulturerbes auf.", "es": "China incluyó la elaboración de shaomai de Duyichu en su lista nacional del patrimonio cultural inmaterial.", "ru": "Технику приготовления шаомай в Дуичу включили в список нематериального культурного наследия Китая."},
   "arc.n6": {"en": "At Qianmen, the cooks still shape each shaomai by hand, gathering the wrapper into 24 pleats.", "zh": "在前门店，师傅们依然手工捏出二十四道褶。", "ja": "前門店では今も手で24のひだを作ります。", "ko": "첸먼점에서는 지금도 손으로 주름 24개를 잡습니다.", "fr": "À Qianmen, les cuisiniers forment toujours les 24 plis à la main.", "de": "In Qianmen werden die 24 Falten bis heute von Hand geformt.", "es": "En Qianmen se siguen formando los 24 pliegues a mano.", "ru": "В Цяньмэнь повара по-прежнему делают 24 складки вручную."},
   "arc.kind": {"en": "Illustration", "zh": "复原插图", "ja": "復元図", "ko": "복원도", "fr": "Illustration", "de": "Illustration", "es": "Ilustración", "ru": "Иллюстрация"},
   "ms.lede": {"en": "Wu Huaxia teaches apprentices at the Qianmen restaurant.", "zh": "吴华侠在前门店传授烧麦制作技艺。", "ja": "呉華侠は前門店で弟子を指導しています。", "ko": "우화샤는 첸먼점에서 제자를 가르칩니다.", "fr": "Wu Huaxia forme les apprentis au restaurant de Qianmen.", "de": "Wu Huaxia bildet Lehrlinge im Restaurant in Qianmen aus.", "es": "Wu Huaxia enseña a los aprendices en el restaurante de Qianmen.", "ru": "У Хуася обучает учеников в ресторане на Цяньмэнь."},
   "ms.body1": {"en": "She works a rolling pin around the edge of the wrapper to make it thinner than the centre. The centre holds the filling while the edge gathers into 24 pleats.", "zh": "她用走槌把面皮边缘擀薄。中间稍厚，托住馅料，边缘则捏出二十四道褶。", "ja": "麺棒で皮の縁を薄く伸ばします。厚みのある中央で具を支え、縁には24のひだを作ります。", "ko": "밀대로 피 가장자리를 얇게 밉니다. 두꺼운 가운데는 소를 받치고 가장자리는 주름 24개로 접습니다.", "fr": "Elle affine le bord de la pâte au rouleau. Le centre plus épais soutient la farce et le bord forme 24 plis.", "de": "Sie rollt den Teig am Rand dünner aus. Die dickere Mitte trägt die Füllung, am Rand entstehen 24 Falten.", "es": "Afina el borde de la masa con el rodillo. El centro más grueso sostiene el relleno y el borde forma 24 pliegues.", "ru": "Она раскатывает края теста тоньше середины. Середина удерживает начинку, а по краю образуются 24 складки."},
   "v.start": {"en": "Start a request", "zh": "填写预订信息", "ja": "予約を申し込む", "ko": "예약 신청", "fr": "Faire une demande", "de": "Anfrage starten", "es": "Iniciar solicitud", "ru": "Оставить заявку"},
-  "ms.role": {"en": "Eighth-generation shaomai master at Duyichu", "zh": "都一处烧麦制作技艺第八代传承人", "ja": "都一処の焼売作りの八代目継承者", "ko": "두이추 사오마이 기술의 8대 전승자", "fr": "Huitième génération à perpétuer le savoir-faire de Duyichu", "de": "Meisterin der achten Generation bei Duyichu", "es": "Maestra de shaomai de la octava generación de Duyichu", "ru": "Мастер шаомай в восьмом поколении"},
+  "ms.role": {"en": "Shaomai master at Duyichu, eighth generation", "zh": "都一处烧麦制作技艺第八代传承人", "ja": "都一処の焼売作りの八代目継承者", "ko": "두이추 사오마이 기술의 8대 전승자", "fr": "Huitième génération à perpétuer le savoir-faire de Duyichu", "de": "Meisterin der achten Generation bei Duyichu", "es": "Maestra de shaomai de la octava generación de Duyichu", "ru": "Мастер шаомай в восьмом поколении"},
   "v.lg.hint": {"en": "Swipe to see all three locations", "zh": "左右滑动查看三家门店", "ja": "スワイプして3店舗を見る", "ko": "밀어서 매장 세 곳 보기", "fr": "Balayez pour voir les trois adresses", "de": "Wischen, um alle drei Standorte zu sehen", "es": "Desliza para ver los tres locales", "ru": "Смахните, чтобы увидеть все три адреса"},
   "loc.metro": {"en": "Qianmen Station, lines 2 and 8. Five minutes on foot.", "zh": "地铁2号线或8号线前门站，步行约5分钟。", "ja": "地下鉄2・8号線前門駅から徒歩5分。", "ko": "지하철 2·8호선 첸먼역에서 도보 5분.", "fr": "À cinq minutes à pied de la station Qianmen, lignes 2 et 8.", "de": "Fünf Gehminuten vom Bahnhof Qianmen, Linien 2 und 8.", "es": "A cinco minutos a pie de la estación Qianmen, líneas 2 y 8.", "ru": "Пять минут пешком от станции Цяньмэнь, линии 2 и 8."},
   "ct.f.namePh": {"en": "Your name", "zh": "姓名", "ja": "お名前", "ko": "성함", "fr": "Votre nom", "de": "Ihr Name", "es": "Tu nombre", "ru": "Ваше имя"},
@@ -150,6 +150,17 @@ const copy = {
 };
 
 export function applyPageLabels(T) {
+  // Shared captions keep their original separators outside English.
+  for (const [key, en, original] of [
+    ["archive.volume", "卷 I, 1738, 今", "卷 I · 1738 — 今"],
+    ["archive.lateQing", "清末民初, c. 1900 to 1949", "清末民初 · c. 1900 – 1949"],
+    ["process.wuLink", "吴华侠, Wu Huaxia", "吴华侠 · Wu Huaxia →"],
+    ["reserve.wechatID", "WeChat, duyichu1738", "WeChat · duyichu1738"],
+    ["scene.fallbackBrand", "都一处, Duyichu", "都一处 · Duyichu"],
+  ]) {
+    T[key] = { en, zh:original, ja:original, ko:original, fr:original, de:original, es:original, ru:original };
+  }
+  T['legal.copyright'] = { en:'Copyright Duyichu', zh:'© Duyichu', ja:'© Duyichu', ko:'© Duyichu', fr:'© Duyichu', de:'© Duyichu', es:'© Duyichu', ru:'© Duyichu' };
   // Preserve the original home panel independently of the request form.
   T['home.bookingTitle'] = T['v.book.title'];
   T['home.bookingResponse'] = T['v.book.response'];
@@ -172,7 +183,7 @@ export function applyPageLabels(T) {
   "shop.related": {"en": "Related gifts", "zh": "相关礼品", "ja": "関連ギフト", "ko": "관련 선물", "fr": "Cadeaux similaires", "de": "Ähnliche Geschenke", "es": "Regalos relacionados", "ru": "Похожие подарки"},
   "film.scroll": {"en": "Scroll to the film", "zh": "滚动观看影片", "ja": "スクロールして動画を見る", "ko": "스크롤하여 영상 보기", "fr": "Faire défiler jusqu’au film", "de": "Zum Film scrollen", "es": "Desplázate hasta el vídeo", "ru": "Прокрутите до фильма"},
   "film.chapters": {"en": "Chapters", "zh": "章节", "ja": "章", "ko": "장", "fr": "Chapitres", "de": "Kapitel", "es": "Capítulos", "ru": "Главы"},
-  "photo.plaque": {"en": "Duyichu’s imperial plaque", "zh": "都一处御赐匾额", "ja": "都一処の勅賜の扁額", "ko": "황제가 하사한 두이추 현판", "fr": "Enseigne impériale de Duyichu", "de": "Kaiserliche Tafel von Duyichu", "es": "Letrero imperial de Duyichu", "ru": "Императорская вывеска Duyichu"},
+  "photo.plaque": {"en": "The imperial plaque at Duyichu", "zh": "都一处御赐匾额", "ja": "都一処の勅賜の扁額", "ko": "황제가 하사한 두이추 현판", "fr": "Enseigne impériale de Duyichu", "de": "Kaiserliche Tafel von Duyichu", "es": "Letrero imperial de Duyichu", "ru": "Императорская вывеска Duyichu"},
 });
   T['nav.findus'] = T['cs.store'] = T['mm.houses'] = T['nav.contact'];
   T['archive.subtitle'] = { ...T['nav.archive'], zh: '都一处' };

@@ -169,13 +169,13 @@ function setupCard(root) {
     else words('都一处', 360, 64, 28, ink);
     terms.forEach((_, i) => fold(i, i === k));
     words(terms[k] || '择日', 360, 314, 51, red);
-    words(zh && k >= 0 ? '二十四节气' : translated[k] || '2026 / 2027', 360, 359, 14, ink, sans, 162);
+    words(zh && k >= 0 ? '二十四节气' : translated[k] || (lang() === 'en' ? '2026 to 2027' : '2026 / 2027'), 360, 359, 14, ink, sans, 162);
     const group = zh ? '与 ' + name + ' 同桌' : name;
     words(name ? group : (zh ? '前门都一处 · 同桌一日' : t(T['ct.tag']) || 'Qianmen  ·  Beijing'), 360, 593, 32, ink);
     words(date.value.replaceAll('-', '  .  '), 360, 647, 20, red, sans);
-    const caption = k < 0 ? '2026 / 2027' : zh || terms[k] === translated[k] ? terms[k] : terms[k] + ' · ' + translated[k];
+    const caption = k < 0 ? (lang() === 'en' ? '2026 to 2027' : '2026 / 2027') : zh || terms[k] === translated[k] ? terms[k] : terms[k] + (lang() === 'en' ? ', ' : ' · ') + translated[k];
     if (output.textContent !== caption) output.textContent = caption;
-    canvas.setAttribute('aria-label', t(pleatsCopy['pleats.card']) + ' · ' + date.value);
+    canvas.setAttribute('aria-label', t(pleatsCopy['pleats.card']) + (lang() === 'en' ? ', ' + date.value.replaceAll('-', '.') : ' · ' + date.value));
     button.disabled = k < 0;
   }
 
@@ -238,7 +238,7 @@ export function prepareGift() {
     setupDetails(root);
     setupCard(root);
     const refresh = () => {
-      document.title = t(gift.name) + (lang() === 'zh' ? ' | 都一处' : ' | Duyichu');
+      document.title = t(gift.name) + (lang() === 'zh' ? ' | 都一处' : lang() === 'en' ? ', Duyichu' : ' | Duyichu');
     };
     refresh();
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

@@ -20,7 +20,7 @@ export function mountWishlistPage() {
 
     const head = el('div', 'wish-head');
     const h1 = el('h1', 'ap-title'); h1.append(L('Wishlist', '心愿单') + ' ');
-    h1.append(el('span', 'ap-count', '(' + slugs.length + ')'));
+    h1.append(el('span', 'ap-count', document.documentElement.lang === 'en' ? String(slugs.length) : '(' + slugs.length + ')'));
     head.append(h1);
     root.append(head);
 
@@ -59,7 +59,7 @@ export function mountWishlistPage() {
     add.addEventListener('click', () => {
       const vid = (p.variants && p.variants[0]) ? p.variants[0].id : null;
       cart.add(p.slug, vid, 1);
-      add.textContent = L('Added ✓', '已加入 ✓');
+      add.textContent = L('Added', '已加入 ✓');
       setTimeout(() => { add.textContent = L('Add to bag', '加入购物袋'); }, 1500);
     });
 

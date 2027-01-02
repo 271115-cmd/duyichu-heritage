@@ -36,7 +36,7 @@ export function initProduct() {
       root.append(link(backToShop(), 'link-hot', tr('pdp.back')));
       return;
     }
-    document.title = `${t(p.name)} | ${document.documentElement.lang.startsWith('zh') ? '都一处' : 'Duyichu'}`;
+    document.title = `${t(p.name)}${document.documentElement.lang === "en" ? ", " : " | "}${document.documentElement.lang.startsWith('zh') ? '都一处' : 'Duyichu'}`;
     root.append(link(backToShop(), 'pdp-back', tr('pdp.back')));
 
     const wrap = el('div', 'pdp-wrap');

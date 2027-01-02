@@ -109,7 +109,7 @@ export const pleatsCopy = {
     "ru": "Складки медленно расправляются. В комплекте абрикосовая коробка и карточка 24 сезонов. Несъедобно."
   },
   "pleats.who": {
-    "en": "Who shared your table?",
+    "en": "Names of your guests",
     "zh": "那天，和谁同桌？",
     "ja": "誰と食卓を囲みましたか？",
     "ko": "누구와 함께하셨나요?",
@@ -129,7 +129,7 @@ export const pleatsCopy = {
     "ru": "Дата визита"
   },
   "pleats.people": {
-    "en": "Names (optional)",
+    "en": "Names, optional",
     "zh": "同桌的人（选填）",
     "ja": "お名前（任意）",
     "ko": "이름 (선택)",

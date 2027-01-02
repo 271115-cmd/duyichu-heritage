@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <title>Qianmen in 3D | Duyichu</title>
-  <meta name="description" content="A baked, lantern-lit miniature of the historic 都一处 Duyichu storefront at Qianmen — scroll to move through it, drag to look around.">
+  <title>Qianmen in 3D, Duyichu</title>
+  <meta name="description" content="A baked, lantern lit miniature of the historic 都一处 Duyichu storefront at Qianmen, scroll to move through it, drag to look around.">
   <meta name="theme-color" content="#0c0a08">
   <link rel="stylesheet" href="/src/scene.css">
   <link rel="preload" href="/duyichu-detail.glb" as="fetch" crossorigin="anonymous">
@@ -24,7 +24,7 @@
 
   <!-- title, fades on first scroll -->
   <header class="sc-title" id="sc-title">
-    <p class="sc-kicker">前门 · Qianmen</p>
+    <p class="sc-kicker">前门, Qianmen</p>
     <h1 class="sc-h1"><span class="cn" lang="zh-Hans">都一处</span><span class="en">Duyichu</span></h1>
   </header>
 
@@ -81,9 +81,9 @@
 
   <!-- flat fallback (no WebGL / reduced-motion-preferred): a readable still + text -->
   <div class="sc-fallback" id="sc-fallback" hidden>
-    <img src="/diorama-fallback.jpg" alt="A lantern-lit miniature of the 都一处 Duyichu storefront at Qianmen." />
+    <img src="/diorama-fallback.jpg" alt="A lantern lit miniature of the 都一处 Duyichu storefront at Qianmen." />
     <div class="sc-fallback-copy">
-      <h1>都一处 · Duyichu</h1>
+      <h1 data-i18n="scene.fallbackBrand">都一处, Duyichu</h1>
       <p data-i18n="scene.unsupported">The 3D tour requires WebGL. Try a browser with hardware acceleration enabled.</p>
     </div>
   </div>
