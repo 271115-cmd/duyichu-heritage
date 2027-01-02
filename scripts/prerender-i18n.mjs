@@ -66,7 +66,7 @@ const PAGES = [
 const SEGS = PAGES.map((p) => p.seg);
 
 const urlFor = (seg, lang) => SITE_URL + (lang === 'en' ? '/' + seg : '/' + lang + '/' + seg);
-const htmlLangAttr = (lang) => (lang === 'zh' ? 'zh-CN' : lang);
+// Match the runtime language code so Pagefind never falls back to a different index.
 
 // rewrite an internal page link to stay inside the chosen language
 function rewriteHref(href, lang) {
@@ -97,7 +97,7 @@ for (const page of PAGES) {
     const body = root.querySelector('body');
     if (!htmlEl || !head) { console.error('[prerender] cannot find <html>/<head> in', readPath, 'for', lang); process.exitCode = 1; continue; }
 
-    htmlEl.setAttribute('lang', htmlLangAttr(lang));
+    htmlEl.setAttribute('lang', lang);
     htmlEl.setAttribute('data-prelang', lang);
 
     root.querySelectorAll('[data-hide-lang]').forEach(el => {
