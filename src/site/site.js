@@ -935,16 +935,40 @@ function buildContact() {
     row('/reserve.html', 'cs.reserve', 'Reserve a table', IC.cal),
   );
   const hours = document.createElement('p'); hours.className = 'cs-hours';
-  hours.innerHTML = '<span data-i18n="cs.hoursL">Service hours</span><br><span data-i18n="cs.hours">Daily 10:00 – 21:00 · Beijing (CST)</span>';
+  hours.innerHTML = '<span data-i18n="cs.hoursL">Service hours</span><br><span data-i18n="cs.hours">Daily from 10 am to 9 pm, Beijing time.</span>';
   panel.append(x, title, rows, hours);
   ov.append(panel); document.body.appendChild(ov);
-  const close = () => { releaseTrap(); ov.classList.remove('on'); document.documentElement.style.overflow = '';
-    document.body.classList.remove('cs-open'); setTimeout(() => { ov.hidden = true; }, 360); };
+  let hideTimer, openFrame, opened = false, previousOverflow;
+  const close = () => {
+    if (!opened) return;
+    opened = false;
+    cancelAnimationFrame(openFrame);
+    ov.classList.remove('on');
+    document.documentElement.style.overflow = previousOverflow;
+    document.body.classList.remove('cs-open');
+    hideTimer = setTimeout(() => { ov.hidden = true; }, 360);
+    releaseTrap();
+  };
   const open = () => {
-    ov.hidden = false; requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); });
+    if (opened) return;
+    opened = true;
+    clearTimeout(hideTimer);
+    previousOverflow = document.documentElement.style.overflow;
+    ov.hidden = false;
+    openFrame = requestAnimationFrame(() => { ov.classList.add('on'); trapFocus(ov); });
     document.documentElement.style.overflow = 'hidden';
     document.body.classList.add('cs-open');   // keeps the hero header revealed behind the drawer
-    try { applyLang((document.documentElement.lang || 'en').split('-')[0]); } catch (e) { /* keep en */ }
+    // Keep the translation local. Setting html.lang rebuilds the product page.
+    ov.querySelectorAll('[data-i18n]').forEach(el => {
+      if (!_orig.has(el)) _orig.set(el, el.innerHTML);
+      const original = _orig.get(el);
+      el.innerHTML = _sLang() === 'en' ? original : tstr(el.dataset.i18n, original);
+    });
+    ov.setAttribute('aria-label', title.textContent);
+    x.setAttribute('aria-label', tstr('aria.close', 'Close'));
+    rows.querySelectorAll('a[href^="/"]').forEach(a => {
+      a.setAttribute('href', _sLocalizeUrl(a.getAttribute('href')));
+    });
   };
   x.addEventListener('click', close);
   ov.addEventListener('click', (e) => { if (e.target === ov) close(); });   // click the scrim to close
@@ -1047,10 +1071,23 @@ function buildFooter() {
 
   // ── wiring ──
   // column accordions (mobile): toggle open; on desktop they're always open (CSS)
-  foot.querySelectorAll('.ft-col__h').forEach((h) => h.addEventListener('click', () => {
-    const col = h.closest('.ft-col'); const open = col.classList.toggle('open');
-    h.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }));
+  const compactFooter = matchMedia('(max-width: 900px)');
+  foot.querySelectorAll('.ft-col__h').forEach(h => {
+    const col = h.closest('.ft-col');
+    const links = col.querySelector('.ft-col__links');
+    const sync = () => {
+      const expanded = !compactFooter.matches || col.classList.contains('open');
+      if (!expanded && links.contains(document.activeElement)) h.focus();
+      h.setAttribute('aria-expanded', String(expanded));
+      links.inert = !expanded;
+    };
+    h.addEventListener('click', () => {
+      if (compactFooter.matches) col.classList.toggle('open');
+      sync();
+    });
+    compactFooter.addEventListener('change', sync);
+    sync();
+  });
   // special action links (Contact us drawer / Cookie settings)
   foot.querySelectorAll('[data-ft-act]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
@@ -1996,7 +2033,7 @@ function setupFilm() {
 
   // Finish scrolling the active panel before moving to another chapter.
   const blocked = () => document.querySelector('dialog[open], .hd-searchov:not([hidden])') ||
-    document.body.matches('.nav-menu-open,.cs-open');
+    document.body.matches('.nav-menu-open,.cs-open,.cart-open');
   const room = (s, dy, top = s.scrollTop) => s.id !== "home" && s.id !== "intro" && (
     dy < 0 ? top > 1 : top + s.clientHeight < s.scrollHeight - 1);
   let lastScroll = 0;

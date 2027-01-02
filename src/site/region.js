@@ -149,7 +149,7 @@ function englishLabels() {
   };
   set(document.querySelector('.ft-copy'), 'Copyright 1738 to ' + new Date().getFullYear() + ' 都一处 Duyichu. All rights reserved.');
   set(document.querySelector('.ft-news__ok'), 'Thank you. Our newsletter is not open yet. Please check back soon.');
-  set(document.querySelector('.cs-hours [data-i18n="cs.hours"]'), 'Daily 10 am to 9 pm, Beijing time');
+  set(document.querySelector('.cs-hours [data-i18n="cs.hours"]'), 'Daily from 10 am to 9 pm, Beijing time.');
   const cookieLink = () => set(document.querySelector('.ck-more'), 'Cookie policy');
   cookieLink();
   document.querySelector('[data-ft-act="cookies"]')?.addEventListener('click', () => queueMicrotask(cookieLink));

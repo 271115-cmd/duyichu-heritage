@@ -100,6 +100,12 @@ function setupCard(root) {
   dialog.querySelector('.gift-close').onclick = () => dialog.close();
   const form = dialog.querySelector('form');
   const date = form.querySelector('#visit-day');
+  const dateHelp = {
+    en: 'Choose a date from 2026 to 2030.', zh: '请选择2026年至2030年之间的日期。',
+    ja: '2026年から2030年までの日付を選んでください。', ko: '2026년부터 2030년 사이의 날짜를 선택하세요.',
+    fr: 'Choisissez une date entre 2026 et 2030.', de: 'Wählen Sie ein Datum zwischen 2026 und 2030.',
+    es: 'Elige una fecha entre 2026 y 2030.', ru: 'Выберите дату с 2026 по 2030 год.',
+  };
   const names = form.querySelector('#visit-names');
   const canvas = root.querySelector('canvas');
   const output = root.querySelector('output');
@@ -169,11 +175,11 @@ function setupCard(root) {
     else words('都一处', 360, 64, 28, ink);
     terms.forEach((_, i) => fold(i, i === k));
     words(terms[k] || '择日', 360, 314, 51, red);
-    words(zh && k >= 0 ? '二十四节气' : translated[k] || (lang() === 'en' ? '2026 to 2027' : '2026 / 2027'), 360, 359, 14, ink, sans, 162);
+    words(zh && k >= 0 ? '二十四节气' : translated[k] || (lang() === 'en' ? '2026 to 2030' : '2026 / 2030'), 360, 359, 14, ink, sans, 162);
     const group = zh ? '与 ' + name + ' 同桌' : name;
     words(name ? group : (zh ? '前门都一处 · 同桌一日' : t(T['ct.tag']) || 'Qianmen  ·  Beijing'), 360, 593, 32, ink);
     words(date.value.replaceAll('-', '  .  '), 360, 647, 20, red, sans);
-    const caption = k < 0 ? (lang() === 'en' ? '2026 to 2027' : '2026 / 2027') : zh || terms[k] === translated[k] ? terms[k] : terms[k] + (lang() === 'en' ? ', ' : ' · ') + translated[k];
+    const caption = k < 0 ? dateHelp[lang()] : zh || terms[k] === translated[k] ? terms[k] : terms[k] + (lang() === 'en' ? ', ' : ' · ') + translated[k];
     if (output.textContent !== caption) output.textContent = caption;
     canvas.setAttribute('aria-label', t(pleatsCopy['pleats.card']) + (lang() === 'en' ? ', ' + date.value.replaceAll('-', '.') : ' · ' + date.value));
     button.disabled = k < 0;

@@ -135,6 +135,7 @@ export function mountCart() {
     drawer.append(head(items.length ? `${tr('cart.title')}: (${cart.count()})` : tr('cart.title'), close));
 
     const body = el('div', 'cart-body');
+    body.setAttribute('data-lenis-prevent', '');
     if (!items.length) {
       const e = el('div', 'cart-empty');
       e.append(txt('p', 'cart-empty-msg', tr('cart.empty')));

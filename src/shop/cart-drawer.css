@@ -31,6 +31,7 @@
   display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(0,0,0,.18);
   transform: translateX(100%); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
 .cart-drawer.on { transform: none; }
+.cart-drawer[hidden] { display: none; }
 
 /* head — "YOUR SELECTION: (N)" (miumiu mini-bag) */
 .cart-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px 16px; }
@@ -40,7 +41,7 @@
 .cart-x:hover { color: var(--hot); }
 
 /* body + empty state */
-.cart-body { flex: 1; overflow-y: auto; padding: 0 24px; }
+.cart-body { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 24px; }
 .cart-empty { padding: 60px 0; text-align: center; }
 .cart-empty-msg { font-family: var(--sans); font-size: 14px; color: rgba(0,0,0,.55); }
 .cart-drawer .link-hot { display: inline-block; margin-top: 12px; font-family: var(--sans);
