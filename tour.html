@@ -11,33 +11,36 @@
   <link rel="preload" as="image" href="/images/plaque.webp" type="image/webp" fetchpriority="high" />
   <link rel="stylesheet" href="/src/site/site.css" />
   <style>
-    /* The Tour landing — a lightweight poster. The heavy real-time 3D lives on
-       /scene.html and loads ONLY when the visitor chooses "Enter the house",
-       so this page (and the homepage) stay HTML-fast — the China-perf strategy. */
-    .tour { position: relative; width: 100%; height: 100vh; min-height: 560px;
-      overflow: hidden; background: var(--black); }
-    .tour-bg { position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; opacity: .5; filter: saturate(1.05); }
-    .tour-scrim { position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.82) 100%); }
-    .tour-inner { position: absolute; inset: 0; z-index: 2; display: flex;
-      flex-direction: column; justify-content: flex-end; gap: 2.4vh;
-      padding: 0 max(36px,var(--gutter)) 8vh; }
-    .tour-eyebrow { font-size: 13px; letter-spacing: .26em; text-transform: uppercase;
-      color: var(--hot); }
-    .tour-title { font-family: var(--song); font-size: var(--t-huge); line-height: .96;
-      letter-spacing: .06em; color: var(--white); text-shadow: 0 6px 60px rgba(0,0,0,.7); margin: 0; }
-    .tour-lede { max-width: 46ch; color: var(--dim-inv);
-      font-size: clamp(15px, 1.35vw, 21px); line-height: 1.55; }
-    .tour-cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 1vh; }
-    .tour-note { font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--faint-inv); }
-    .tour-frame { position: absolute; inset: 16px; z-index: 2; pointer-events: none;
-      border: var(--rule) solid var(--white); }
-    @media (max-width: 960px) {
-      .tour-title { font-size: 15vw; }
-      .tour-inner { padding-bottom: 12vh; }
-      .tour-frame { inset: 10px; }
+    .tour { position:relative; isolation:isolate; display:grid; place-items:center;
+      min-height:100vh; min-height:100svh; padding:calc(90px + 6svh) 5vw 90px;
+      background:#161614; color:#fff; text-align:center; font-family:'Work Sans Variable',var(--sans); }
+    .tour-bg, .tour::before { position:absolute; inset:0; width:100%; height:100%; }
+    .tour-bg { z-index:-2; object-fit:cover; }
+    .tour::before { content:''; z-index:-1;
+      background:linear-gradient(#0b0704c9,#0d09076e 33%,#0d090791 72%,#0d0907a8); }
+    .tour-inner { min-width:0; }
+    .tour-eyebrow { margin-bottom:1.5em; text-transform:uppercase;
+      font-size:clamp(11px,.92vw,15px); letter-spacing:.2em; font-weight:450; }
+    .tour-title { font:400 clamp(68px,8.3vw,160px)/.98 'Times New Roman',var(--song),serif;
+      letter-spacing:-.047em; text-wrap:balance; }
+    .tour-title:is(:lang(zh),:lang(ja),:lang(ko)) { line-height:1.2; letter-spacing:0; word-break:keep-all; }
+    .tour-enter { display:inline-flex; align-items:center; justify-content:center; gap:24px;
+      margin-top:42px; padding:17px 27px; background:#fffefa; color:#171613;
+      font-size:clamp(15px,1.15vw,21px); font-weight:450; line-height:1.2;
+      text-decoration:none; transition:background-color .2s; }
+    .tour-enter svg { flex:none; width:25px; }
+    .tour-enter:hover { background:#eee8df; }
+    .tour-enter:focus-visible { outline:3px solid white; outline-offset:5px; }
+    @media(max-width:760px) {
+      .tour-bg { object-position:57% center; }
+      .tour-title { font-size:min(16vw,90px); }
+      .tour-title:is(:lang(de),:lang(fr),:lang(es),:lang(ru),:lang(ja),:lang(ko)) { font-size:min(11vw,74px); }
+      .tour-enter { margin-top:32px; padding:15px 21px; gap:18px; }
+    }
+    @media(max-height:480px) {
+      .tour { padding-block:88px 28px; }
+      .tour-title { font-size:min(10vw,15svh); }
+      .tour-enter { margin-top:20px; }
     }
   </style>
 </head>
@@ -75,18 +78,14 @@
 
   <main data-pagefind-body>
     <section class="tour">
-      <img class="tour-bg" src="/diorama-fallback.jpg" alt="" aria-hidden="true" />
-      <div class="tour-scrim"></div>
-      
-      <div class="tour-frame" aria-hidden="true"></div>
+      <img class="tour-bg" src="/images/arrival.webp" fetchpriority="high" alt="" />
       <div class="tour-inner">
-        <div class="tour-eyebrow" data-i18n="tour.eyebrow">Qianmen, Beijing</div>
-        <h1 class="tour-title">都一处</h1>
-        <p class="tour-lede" data-i18n="tour.lede">Explore the Qianmen restaurant in 3D, from the street entrance to the kitchen.</p>
-        <div class="tour-cta">
-          <a href="/scene.html" class="btn btn-hot" data-i18n="tour.enter">Start the tour</a>
-          <span class="tour-note" data-i18n="tour.note">Best viewed on a computer</span>
-        </div>
+        <div class="tour-eyebrow" data-i18n="tour.location">Qianmen, Beijing</div>
+        <h1 class="tour-title" data-i18n="tour.inside">Inside Duyichu</h1>
+        <a href="/scene.html" class="tour-enter">
+          <span data-i18n="tour.start3d">Start the 3D tour</span>
+          <svg viewBox="0 0 28 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 8H26M19 1L26 8L19 15"/></svg>
+        </a>
       </div>
     </section>
   </main>
