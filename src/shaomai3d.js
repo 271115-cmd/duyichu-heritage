@@ -24,7 +24,13 @@ export function initShaomai3d() {
   const canvas = document.getElementById('sm-canvas');
   if (!canvas) return;
 
+  let failed = false;
   const showFallback = () => {
+    failed = true;
+    document.querySelectorAll('.sm-label, .sm-hero').forEach(el => {
+      el.style.removeProperty('transform');
+      el.style.removeProperty('opacity');
+    });
     document.body.classList.add('no-webgl');
     const fb = document.getElementById('sm-fallback'); if (fb) fb.hidden = false;
   };
@@ -104,10 +110,10 @@ export function initShaomai3d() {
   // smooth as you scroll. The "clip" is a separate snap (below) that eases the
   // scroll to the nearest centre once it settles, so a shaomai always ends framed.
   const layout = (p) => {
+    if (failed || reduce) return;
     const e = Math.max(0, Math.min(COUNT - 1, p / DC));  // slot position; ends hold centred
     conveyor.position.x = -e * GAP;
     if (heroEl) heroEl.style.opacity = String(1 - smooth(0.0, 0.06, p));
-    if (reduce) return;                            // static layout: CSS handles the labels
     for (let i = 0; i < labelEls.length; i++) {
       const d = e - i;                              // 0 when this panel is centred
       const tx = -d * slidePx();                    // enters from the right (+), leaves to the left (−)
@@ -146,7 +152,10 @@ export function initShaomai3d() {
     layout(progress());                             // place everything for the current scroll
     renderer.shadowMap.needsUpdate = true;          // bake the first self-shadow
     renderer.render(scene, camera);                 // paint one frame now (in case rAF is throttled)
-  }, undefined, showFallback);
+  }, undefined, () => {
+    renderer.setAnimationLoop(null);
+    showFallback();
+  });
 
   const resize = () => {
     const w = wrap.clientWidth, h = wrap.clientHeight;
@@ -166,6 +175,7 @@ export function initShaomai3d() {
   if (!reduce) {
     let idle = null;
     const snapToCentre = () => {
+      if (failed) return;
       const p = progress();
       if (p > 0.9) return;                          // past the last panel → let the reader flow into the close
       let c = CENTERS[0];

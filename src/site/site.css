@@ -1925,7 +1925,7 @@ html:is(:lang(de), :lang(ru)) #reserve .section-title { font-size: clamp(30px, 4
 @media(min-width:761px) {
   .film-home #heritage .hz-band-text { width:51vw; padding-inline:4vw; align-self:safe center; }
 }
-.film-home #visit .house-card__photo { height:clamp(135px,22svh,280px); aspect-ratio:auto; }
+.film-home #visit .house-card__photo { height:clamp(135px,20svh,280px); aspect-ratio:auto; }
 .film-home #visit :is(.facts,.scene-cta,.houses-nav) { margin-top:1.6svh; }
 .houses-nav button { border-color:#aaa39c; color:#fff; }
 .houses-nav button:disabled { opacity:.55; }
@@ -1964,13 +1964,13 @@ body.film-home.scene-light .film-counter { color:#191613; text-shadow:0 1px 4px 
   .film-home :is(#recognition,#visit,#explore,#reserve) .section-title { font-size:min(9vw,52px); line-height:1.07; }
   .film-home:lang(de) :is(#recognition,#visit,#explore,#reserve) .section-title,
   .film-home:lang(ru) :is(#recognition,#visit,#explore,#reserve) .section-title { font-size:min(7.6vw,48px); }
-  .film-home #visit .house-card__photo { height:clamp(112px,18svh,170px); }
+  .film-home #visit .house-card__photo { height:clamp(104px,18svh,170px); }
   .film-home .mosaic-mark .sub { letter-spacing:.095em; }
   .film-home .mosaic-mark::before { width:180vw; height:98svh; }
   .film-home .mosaic-cta { gap:5vw; }
 }
 body:not(.sm-static):not(.no-webgl) .sm-stage-sticky { height:calc(100svh - 96px); top:96px; }
-body:not(.sm-static):not(.no-webgl) .sm-viewer { bottom:clamp(145px,22svh,195px); }
+body:not(.sm-static):not(.no-webgl) .sm-viewer { bottom:clamp(162px,22svh,195px); }
 body:not(.sm-static):not(.no-webgl) .sm-label { bottom:4svh; }
 .sm-fx-idx { font-size:14px; color:#ffbd88; }
 .sm-fx-en { font-size:clamp(15px,1.15vw,17px); color:#f5ecdf; }
@@ -1988,4 +1988,9 @@ body:not(.sm-static):not(.no-webgl) .sm-label { bottom:4svh; }
   .film-home #visit .house-card__body { padding-inline:14px; gap:2px; }
   .film-home #visit .house-card__name .en { letter-spacing:.08em; }
   .film-home #visit :is(.facts,.scene-cta) { margin-top:7px; }
+}
+
+@media(max-height:700px) and (max-width:760px) {
+  .film-home #visit .house-card__photo { height:104px; }
+  .film-home #visit .houses-rail { padding-bottom:4px; }
 }
