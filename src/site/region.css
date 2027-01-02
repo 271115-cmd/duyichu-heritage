@@ -31,4 +31,3 @@ html:has(#dy-region[open]) { overflow: hidden; overscroll-behavior: none; }
 #dy-region .dy-languages { row-gap:0; }
 #dy-region .dy-languages label { min-height:32px; }
 #dy-region input[type=radio] { inset:0; }
-#dy-region :checked + span::before { background:#342d28; border-color:#342d28; }

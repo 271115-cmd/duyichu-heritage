@@ -1927,25 +1927,16 @@ html:is(:lang(de), :lang(ru)) #reserve .section-title { font-size: clamp(30px, 4
 }
 .film-home #visit .house-card__photo { height:clamp(135px,20svh,280px); aspect-ratio:auto; }
 .film-home #visit :is(.facts,.scene-cta,.houses-nav) { margin-top:1.6svh; }
-.houses-nav button { border-color:#aaa39c; color:#fff; }
-.houses-nav button:disabled { opacity:.55; }
-.film-home .recognition-cap { font-size:clamp(15px,1.4vw,18px); line-height:1.55; color:#f4dfc2; margin:1.8vh auto 0; max-width:60ch; }
-.award-view { display:block; color:#fff; text-decoration:underline; text-underline-offset:4px; cursor:zoom-in; }
+.film-home .recognition-cap { font-size:clamp(15px,1.4vw,18px); line-height:1.55; margin:1.8vh auto 0; max-width:60ch; }
+.award-view { display:block; text-decoration:underline; text-underline-offset:4px; cursor:zoom-in; }
 .award-view span { display:inline-block; padding:14px; font-size:14px; }
 .award-view .recognition-plaques { margin-top:3vh; }
-.film-home #reserve .blockbtn { background:var(--hot-ink); border-color:var(--hot-ink); color:#fff; line-height:1.15; }
-.film-home #reserve .blockbtn:hover { background:#191613; }
-.footer.ft :is(.ft-news__note,.ft-social__en,.ft-copy) { font-size:13px; line-height:1.5; color:#cecbc7; }
+.film-home #reserve .blockbtn { line-height:1.15; }
+.footer.ft :is(.ft-news__note,.ft-social__en,.ft-copy) { font-size:13px; line-height:1.5; }
 .ft-col.open .ft-col__links { max-height:none; }
-.film-home .mosaic-mark::before {
-  background:radial-gradient(closest-side at 50% 63%,#000e 0%,#000c 48%,transparent 100%);
-}
 .film-home .mosaic-mark .sub { font-size:14px; padding-inline:6vw; letter-spacing:.16em; line-height:1.55; }
-.film-home .mosaic-mark :is(.sub,.btn-hot) { color:#ffb18a; text-shadow:0 1px 4px #000; }
-.film-home .mosaic-cta .btn { min-height:44px; display:inline-flex; align-items:center; text-shadow:0 1px 5px #000; }
-.film-home .home-scroll,.film-home .film-counter { color:white; font-size:13px; text-shadow:0 1px 4px #000,0 0 8px #000; }
-.film-home .film-counter .film-sep { opacity:.85; }
-body.film-home.scene-light .film-counter { color:#191613; text-shadow:0 1px 4px white; }
+.film-home .mosaic-cta .btn { min-height:44px; display:inline-flex; align-items:center; }
+.film-home .home-scroll,.film-home .film-counter { font-size:13px; }
 .film-on #home .home-scroll { bottom:62px; }
 @media(max-width:760px) {
   .film-home #heritage .hz-band-img { height:40svh; }
@@ -1957,24 +1948,20 @@ body.film-home.scene-light .film-counter { color:#191613; text-shadow:0 1px 4px 
   .film-home:lang(ru) :is(#recognition,#visit,#explore,#reserve) .section-title { font-size:min(7.6vw,48px); }
   .film-home #visit .house-card__photo { height:clamp(104px,18svh,170px); }
   .film-home .mosaic-mark .sub { letter-spacing:.095em; }
-  .film-home .mosaic-mark::before { width:180vw; height:98svh; }
   .film-home .mosaic-cta { gap:5vw; }
 }
 body:not(.sm-static):not(.no-webgl) .sm-stage-sticky { height:calc(100svh - 96px); top:96px; }
 body:not(.sm-static):not(.no-webgl) .sm-viewer { bottom:clamp(162px,22svh,195px); }
 body:not(.sm-static):not(.no-webgl) .sm-label { bottom:4svh; }
-.sm-fx-idx { font-size:14px; color:#ffbd88; }
-.sm-fx-en { font-size:clamp(15px,1.15vw,17px); color:#f5ecdf; }
+.sm-fx-idx { font-size:14px; }
+.sm-fx-en { font-size:clamp(15px,1.15vw,17px); }
 .film-on :is(#visit,#explore,#reserve,footer.ft).film-scene { scroll-padding-block:8px; }
 .film-home #visit .house-card__body { padding-block:12px; }
 .film-home #visit .house-card__dir { padding-top:9px; }
 .film-home #visit .houses { margin-top:1.5svh; }
 .film-home #visit .facts { font-size:clamp(16px,2vw,30px); line-height:1.2; }
 .film-home #visit .scene-cta { line-height:1.25; }
-.film-home #craft .hz-kicker,.film-home #craft .eyebrow { color:#ffbb93; text-shadow:0 1px 4px #000; }
-.film-home #craft .craft-onramp__scrim { background:linear-gradient(90deg,#060402ef,#060402a6 46%,transparent 80%); }
 @media(max-width:760px) {
-  .film-home #craft .craft-onramp__scrim { background:linear-gradient(transparent 20%,#060402b8 54%,#060402f0); }
   .film-home #visit .houses-hint { margin-bottom:8px; }
   .film-home #visit .house-card__body { padding-inline:14px; gap:2px; }
   .film-home #visit .house-card__name .en { letter-spacing:.08em; }
