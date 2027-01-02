@@ -1157,15 +1157,15 @@ body:not(.subpage):not(.shop-page).cs-open .header .hd-cart { color: #17130c; }
   transform: translateX(calc(-1 * var(--nav-close-x, 100%)));
   transition: transform .18s linear .22s; }
 .nav-overlay.on .nav-mm { transform: none; transition: transform .25s linear; }
-/* PROPORTIONAL widths matched to Miu Miu's ratio (measured live @2560: 3 equal columns of
-   500px = 19.5vw each; menu total 58.6%, scrim 41.4%). We hold that ratio at EVERY size:
-   primary 19.5vw + expand 39vw (= 2 columns) = a menu always ~58.5% of the width, so the dim
-   page always shows to the right. Top padding clears the ✕/Search bar. */
-.nav-mm-primary { position: relative; z-index: 2; flex: none; width: 19.5vw;
+/* Fit the close control and the longest Search translation in the first column.
+   Keep the original proportions above the minimum and the phone layout below. */
+.nav-menu-open .header .hd-search { visibility: hidden; }
+.nav-mm { --nav-column: max(224px, 19.5vw); }
+.nav-mm-primary { position: relative; z-index: 2; flex: none; width: var(--nav-column);
   background: #fff; display: flex; flex-direction: column; border-right: 1px solid rgba(20,17,12,.16);
   padding: clamp(90px,10.5vh,128px) 2em clamp(20px,2.5vh,32px); overflow: hidden; }
-.nav-mm-expand { position: absolute; top: 0; bottom: 0; left: 19.5vw; z-index: 1;
-  width: 39vw; background: #fff; overflow: hidden; border-right: 1px solid rgba(20,17,12,.16);
+.nav-mm-expand { position: absolute; top: 0; bottom: 0; left: var(--nav-column); z-index: 1;
+  width: calc(2 * var(--nav-column)); background: #fff; overflow: hidden; border-right: 1px solid rgba(20,17,12,.16);
   transform: translateX(-100%); transition: transform .4s ease-in-out; }
 .nav-overlay.mm-open .nav-mm-expand { transform: none; }
 
