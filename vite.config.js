@@ -1,7 +1,21 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  plugins: [{
+    name: 'inline-loader-plaque',
+    transformIndexHtml(html) {
+      if (!html.includes('id="loader-plaque"')) return html;
+      // Keep the loading mark out of setupPlaque's asynchronous image swap.
+      const svg = readFileSync(resolve(__dirname, 'src/site/loader-plaque.svg'), 'utf8')
+        .trim().replace('<svg ', '<svg class="plaque-img" aria-hidden="true" style="display:block" ');
+      const result = html.replace(/<div data-plaque="plaque-img" id="loader-plaque">\s*<div class="loader-brand">[^<]*<\/div>\s*<\/div>/,
+        () => '<div id="loader-plaque">' + svg + '</div>');
+      if (result === html) throw new Error('Unexpected loader plaque markup');
+      return result;
+    },
+  }],
   build: {
     rollupOptions: {
       input: {
