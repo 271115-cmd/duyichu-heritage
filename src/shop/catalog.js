@@ -56,19 +56,19 @@ export const PRODUCTS = [
     id: 'shaomai-assorted', slug: 'shaomai-assorted', category: 'shaomai', price: 55, mark: '什',
     img: 'shaomai-assorted', gallery: gal('shaomai-assorted'),
     name:  { en: 'Assorted Shaomai', zh: '什锦烧麦' },
-    blurb: { en: 'Two each of three delicacy, pork, lamb and vegetable.', zh: '三鲜、猪肉、羊肉、素馅各两只。' },
-    desc:  { en: 'One steamer, four fillings, three delicacy, pork, lamb, and vegetable, two of each, for the table that cannot choose.',
+    blurb: { en: 'Two each of three delicacies, pork, lamb and vegetable.', zh: '三鲜、猪肉、羊肉、素馅各两只。' },
+    desc:  { en: 'One steamer, four fillings, three delicacies, pork, lamb, and vegetable, two of each, for the table that cannot choose.',
              zh: '一屉四味——三鲜、猪肉、羊肉、素馅各两只，为难以取舍的一桌而备。' },
-    details: { en: 'Steamed to order, by the basket. Allergens include wheat, pork, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、猪肉、贝类。' },
+    details: { en: `Steamed to order, by the basket. Allergens include wheat, pork, ${crustaceans.en.toLowerCase()}.`, zh: `现包现蒸，以屉计。致敏原：小麦、猪肉、${crustaceans.zh}。` },
   },
   {
     id: 'shaomai-sanxian', slug: 'shaomai-sanxian', category: 'shaomai', price: 58, mark: '鲜',
     img: 'shaomai-sanxian', gallery: gal('shaomai-sanxian'),
-    name:  { en: 'Three Delicacy Shaomai', zh: '传统三鲜烧麦' },
-    blurb: { en: 'The classic three delicacy filling.', zh: '经典三鲜馅。' },
+    name:  { en: 'Three Delicacies Shaomai', zh: '传统三鲜烧麦' },
+    blurb: { en: 'The classic three delicacies filling.', zh: '经典三鲜馅。' },
     desc:  { en: 'The traditional 三鲜 filling, a balance of meat, shrimp, and seasonal ingredients in the 24 fold wrapper.',
              zh: '传统三鲜馅——肉、虾与时鲜相和，裹于二十四褶皮中。' },
-    details: { en: 'Steamed to order, by the basket. Allergens include wheat, shellfish, pork.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类、猪肉。' },
+    details: { en: `Steamed to order, by the basket. Allergens include wheat, ${crustaceans.en.toLowerCase()}, pork.`, zh: `现包现蒸，以屉计。致敏原：小麦、${crustaceans.zh}、猪肉。` },
   },
   {
     id: 'shaomai-shrimp', slug: 'shaomai-shrimp', category: 'shaomai', price: 58, mark: '虾',
@@ -77,7 +77,7 @@ export const PRODUCTS = [
     blurb: { en: 'Whole shrimp and fresh chive.', zh: '整只鲜虾，青韭同包。' },
     desc:  { en: 'Fresh chive and whole shrimp in the hand pleated crown, a lighter, greener filling with a clean snap.',
              zh: '青韭与整只鲜虾入馅，包成手打麦冠——清鲜爽脆。' },
-    details: { en: 'Steamed to order, by the basket. Allergens include wheat, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类。' },
+    details: { en: `Steamed to order, by the basket. Allergens include wheat, ${crustaceans.en.toLowerCase()}.`, zh: `现包现蒸，以屉计。致敏原：小麦、${crustaceans.zh}。` },
   },
   {
     id: 'shaomai-seafood', slug: 'shaomai-seafood', category: 'shaomai', price: 88, mark: '海', featured: true,
@@ -86,7 +86,7 @@ export const PRODUCTS = [
     blurb: { en: 'The signature, seafood in wrappers tinted by the season.', zh: '招牌——海鲜入馅，皮色随季而彩。' },
     desc:  { en: 'The house signboard shaomai, a seafood filling in wrappers naturally tinted green, gold, and violet, folded into a basket that arrives like a bouquet.',
              zh: '招牌烧麦——海鲜为馅，皮以天然之色染作青、金、紫，满屉如花束奉上。' },
-    details: { en: 'Steamed to order, by the basket. Allergens include wheat, shellfish.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类。' },
+    details: { en: 'Steamed to order, by the basket. Allergens include wheat, shellfish.', zh: '现包现蒸，以屉计。致敏原包括小麦和海鲜，甲壳类和贝类请向门店确认。' },
   },
   {
     id: 'shaomai-crab', slug: 'shaomai-crab', category: 'shaomai', price: 128, mark: '蟹', featured: true,
@@ -95,7 +95,7 @@ export const PRODUCTS = [
     blurb: { en: 'Golden crab roe, the top of the board.', zh: '蟹黄鎏金——席上之冠。' },
     desc:  { en: 'The richest shaomai on the board, golden crab roe crowning each dumpling, steamed until glossy.',
              zh: '席上最丰之味——蟹黄鎏金，点于每一只手包烧麦之顶，蒸至油亮。' },
-    details: { en: 'Steamed to order, by the basket. Allergens include wheat, shellfish, crab.', zh: '现包现蒸，以屉计。致敏原：小麦、贝类、蟹。' },
+    details: { en: `Steamed to order, by the basket. Allergens include wheat, ${crustaceans.en.toLowerCase()}, crab.`, zh: `现包现蒸，以屉计。致敏原：小麦、${crustaceans.zh}、蟹。` },
   },
 
   /* ---- 京味小吃 SNACKS & SWEETS ---- */
@@ -184,7 +184,7 @@ export const PRODUCTS = [
   },
 ];
 
-import { translateCatalog } from './food-copy.js';
+import { crustaceans, translateCatalog } from './food-copy.js';
 translateCatalog(CATEGORIES, PRODUCTS);
 
 /* look up one product by its slug (used by the PDP via ?slug=) */

@@ -161,7 +161,7 @@ function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const DPR = Math.min(devicePixelRatio, coarse ? 1.5 : 2);
   renderer.setPixelRatio(DPR);
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;     // set once; exposure keyframed per frame
   renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
@@ -812,7 +812,7 @@ function boot() {
 
   function onResize() {   // --- T9 interior --- named so teardownExterior can remove it
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+    renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight);
     bloom.setSize(innerWidth / 2, innerHeight / 2); if (frozen) reqRender();
   }
   addEventListener('resize', onResize);

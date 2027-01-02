@@ -112,9 +112,7 @@ export function mountBagPage() {
       p.append(m, '.'); inner.append(p);
     }));
     box.append(accordion(L('Delivery and returns', '配送与退换'), false, (inner) => {
-      inner.append(el('p', null, msg('faq.a5')));
-      inner.append(el('p', null, L('If a keepsake arrives damaged or wrong, tell the house within 7 days and we will replace or refund it. For food safety, fresh and frozen items cannot be returned once opened or thawed, unless they were faulty.',
-        '如收到的礼品有破损或错发，请于 7 日内联系门店，我们将予以换货或退款。出于食品安全，鲜食与速冻商品一经开封或解冻恕不退换，质量问题除外。')));
+      inner.append(el('p', null, msg('faq.delivery')), el('p', null, msg('faq.returns')));
     }));
     return box;
   };

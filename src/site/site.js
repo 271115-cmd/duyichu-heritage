@@ -167,9 +167,9 @@ const NAV_TREE = [
       { i18n: 'nav.faq',     label: 'FAQ',     href: '/faq.html' },
     ],
     mosaic: [
-      { capKey: 'loc.1.name', cap: 'Qianmen',     href: '/visit.html', img: '/images/arrival.webp' },
-      { capKey: 'loc.2.name', cap: 'Yongdingmen', href: '/visit.html', lettering: '永定门' },
-      { capKey: 'loc.3.name', cap: 'Fangzhuang',  href: '/visit.html', lettering: '方庄' },
+      { capKey: 'loc.1.name', cap: 'Qianmen',     href: '/visit.html?branch=qianmen', img: '/images/arrival.webp' },
+      { capKey: 'loc.2.name', cap: 'Yongdingmen', href: '/visit.html?branch=yongdingmen', lettering: '永定门' },
+      { capKey: 'loc.3.name', cap: 'Fangzhuang',  href: '/visit.html?branch=fangzhuang', lettering: '方庄' },
     ] },
   { key: 'gifts', i18n: 'nav.gifts', label: 'Gifts', href: '/shop.html' },
 ];
@@ -589,9 +589,9 @@ const SEARCH_INDEX = [
   { cat:'dish', l:'Colourful Seafood',       lz:'彩炫海鲜',     s:'¥88 · 一屉', sz:'¥88 · 一屉', h:'/menu.html', kw:'seafood colourful colorful caixuan haixian 海鲜 彩炫 88' },
   { cat:'dish', l:'Crab Roe',                lz:'蟹黄',         s:'¥128 · seasonal', sz:'¥128 · 时令', h:'/menu.html', kw:'crab roe xiehuang seasonal 蟹黄 蟹 时令 128 premium' },
   // ── houses ──
-  { cat:'house', l:'Qianmen house',     lz:'前门店',   s:'The flagship · No. 38 Qianmen St', sz:'旗舰店 · 前门大街 38 号', h:'/visit.html', kw:'qianmen flagship qianmen street 38 前门 前门大街 旗舰 dongcheng 东城' },
-  { cat:'house', l:'Yongdingmen house', lz:'永定门店', s:'Yongdingmen Inner East St',        sz:'永定门内东街',           h:'/visit.html', kw:'yongdingmen 永定门 永定门内' },
-  { cat:'house', l:'Fangzhuang house',  lz:'方庄店',   s:'Fangzhuang · Pufang Rd',           sz:'方庄 · 蒲芳路',          h:'/visit.html', kw:'fangzhuang pufang 方庄 蒲芳路 fengtai 丰台' },
+  { cat:'house', l:'Qianmen house',     lz:'前门店',   s:'The flagship · No. 38 Qianmen St', sz:'旗舰店 · 前门大街 38 号', h:'/visit.html?branch=qianmen', kw:'qianmen flagship qianmen street 38 前门 前门大街 旗舰 dongcheng 东城' },
+  { cat:'house', l:'Yongdingmen house', lz:'永定门店', s:'Yongdingmen Inner East St',        sz:'永定门内东街',           h:'/visit.html?branch=yongdingmen', kw:'yongdingmen 永定门 永定门内' },
+  { cat:'house', l:'Fangzhuang house',  lz:'方庄店',   s:'Fangzhuang · Pufang Rd',           sz:'方庄 · 蒲芳路',          h:'/visit.html?branch=fangzhuang', kw:'fangzhuang pufang 方庄 蒲芳路 fengtai 丰台' },
   // ── shop (real catalogue slugs) ──
   { cat:'gift', l:'Rainbow Seafood Shaomai', lz:'彩炫海鲜烧麦', s:'The shop · ¥88', sz:'商店 · ¥88', h:'/product.html?slug=shaomai-seafood',   kw:'seafood shaomai caixuan 彩炫 海鲜 烧麦 signature shop 88' },
   { cat:'gift', l:'Fried Triangle',          lz:'炸三角',       s:'The shop · ¥12', sz:'商店 · ¥12', h:'/product.html?slug=fried-triangle',    kw:'fried triangle zhasanjiao samosa 炸三角 小吃 snack shop 12' },
@@ -1330,13 +1330,37 @@ function setupHousesRail() {
     const next = wrap && wrap.querySelector('[data-rail-next]');
     const cards = [...rail.querySelectorAll('.house-card')];
     if (!cards.length) return;
-    const gap = parseFloat(getComputedStyle(rail).columnGap) || 24;
-    const step = () => cards[0].getBoundingClientRect().width + gap;
-    const maxScroll = () => rail.scrollWidth - rail.clientWidth;
-    const clamp = (v) => Math.max(0, Math.min(maxScroll(), v));
+    const taxi = document.getElementById('taxi-addr');
+    const branches = ['qianmen', 'yongdingmen', 'fangzhuang'];
+    const destinations = cards.map((card, i) => ({
+      name: '都一处 ' + card.querySelector('.house-card__name').firstChild.textContent.trim(),
+      address: (i === 2 ? '北京市丰台区' : '北京市东城区') + card.querySelector('.house-card__addr').textContent.trim(),
+    }));
+    const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const clamp = v => Math.max(0, Math.min(maxScroll(), v));
+    // The end cards stop at the rail edges, not one full card width apart.
+    const stop = i => clamp(cards[i].offsetLeft - cards[0].offsetLeft +
+      parseFloat(getComputedStyle(rail).paddingLeft) + (cards[i].offsetWidth - rail.clientWidth) / 2);
+    const nearest = () => cards.reduce((best, _, i) =>
+      Math.abs(stop(i) - rail.scrollLeft) < Math.abs(stop(best) - rail.scrollLeft) ? i : best, 0);
+    let selected = -1;
+    function select(i) {
+      if (i === selected) return;
+      selected = i;
+      if (!taxi) return;
+      document.getElementById('taxi-name').textContent = destinations[i].name;
+      taxi.textContent = destinations[i].address;
+      cards.forEach((card, j) => card.setAttribute('aria-current', String(j === i)));
+      const url = new URL(location.href);
+      if (i || url.searchParams.has('branch')) {
+        url.searchParams.set('branch', branches[i]);
+        history.replaceState(history.state, '', url);
+      }
+    }
     const update = () => {
       if (prev) prev.disabled = rail.scrollLeft <= 2;
       if (next) next.disabled = rail.scrollLeft >= maxScroll() - 2;
+      if (maxScroll() > 2) select(nearest());
     };
     // a layered depth pass — the card nearest the rail's centre sits forward at full
     // opacity; the others scale down and recede, so scrolling reads as moving LAYERS
@@ -1356,9 +1380,18 @@ function setupHousesRail() {
       gsap.to(rail, { scrollLeft: target, duration: 0.72, ease: 'power3.inOut',
         onUpdate: () => { update(); depth(); } });
     };
-    const snap = () => tweenTo(Math.round(rail.scrollLeft / step()) * step());
-    if (prev) prev.addEventListener('click', () => { gsap.killTweensOf(rail); tweenTo(rail.scrollLeft - step()); });
-    if (next) next.addEventListener('click', () => { gsap.killTweensOf(rail); tweenTo(rail.scrollLeft + step()); });
+    const snap = () => tweenTo(stop(nearest()));
+    const shift = delta => {
+      gsap.killTweensOf(rail);
+      tweenTo(stop(Math.max(0, Math.min(cards.length - 1, nearest() + delta))));
+    };
+    prev?.addEventListener('click', () => shift(-1));
+    next?.addEventListener('click', () => shift(1));
+    cards.forEach((card, i) => {
+      const choose = () => { select(i); tweenTo(stop(i)); };
+      card.addEventListener('click', () => { if (!moved) choose(); });
+      card.addEventListener('focusin', choose);
+    });
     rail.addEventListener('scroll', () => { update(); depth(); }, { passive: true });
     // click-and-drag (mouse/pen) with an eased snap-to-card on release
     let down = false, sx = 0, sl = 0, moved = false;
@@ -1375,8 +1408,15 @@ function setupHousesRail() {
     rail.addEventListener('pointerleave', endDrag);
     // suppress the click on a direction link if the pointer was actually dragging
     rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-    update(); requestAnimationFrame(depth);
-    window.addEventListener('resize', () => { update(); depth(); }, { passive: true });
+    const initial = taxi ? branches.indexOf(new URLSearchParams(location.search).get('branch')) : -1;
+    select(initial < 0 ? 0 : initial);
+    const align = () => {
+      rail.scrollTo({left: stop(selected), behavior: 'instant'});
+      update();
+      depth();
+    };
+    align();
+    window.addEventListener('resize', align, { passive: true });
   });
 }
 
@@ -1407,14 +1447,17 @@ function setupCookies() {
 function setupChrome() {
   const copyBtn = document.getElementById('taxi-copy');
   const addr = document.getElementById('taxi-addr');
-  if (copyBtn && addr && navigator.clipboard) {
+  if (copyBtn && addr) {
     const original = copyBtn.textContent;
     copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(addr.textContent.trim()).then(() => {
+      const text = document.getElementById('taxi-name').textContent + ', ' + addr.textContent.trim();
+      const fallback = () => window.prompt(original, text);
+      if (!navigator.clipboard) return fallback();
+      navigator.clipboard.writeText(text).then(() => {
         const cl = document.documentElement.lang || 'en';
         copyBtn.textContent = (T['v.taxi.copied'] && (T['v.taxi.copied'][cl] || T['v.taxi.copied'].en)) || 'Copied ✓';
         setTimeout(() => { copyBtn.textContent = original; }, 1800);
-      }).catch(() => {});
+      }).catch(fallback);
     });
   }
 }
@@ -2083,6 +2126,21 @@ export function initSite() {
   setupHousesRail();
   setupCookies();
   setupChrome();
+  const returns = document.querySelector('.legal-body:not([hidden]) [data-returns]');
+  if (returns) {
+    returns.id = 'returns';
+    const showReturns = () => {
+      if (location.hash !== '#returns') return;
+      returns.open = true;
+      requestAnimationFrame(() => returns.scrollIntoView({block: 'center'}));
+    };
+    showReturns();
+    window.addEventListener('hashchange', showReturns);
+  }
+  document.querySelectorAll('[data-dish-caption]').forEach(caption => {
+    const dish = productBySlug(caption.dataset.dishCaption);
+    caption.textContent = catalogText(dish.name);
+  });
   mountCart();           // prebuild + predecode the hidden mini-bag before its first open
   setupReservation();
   setupMenuSprinkle();

@@ -100,7 +100,7 @@ export function initProduct() {
     det.append(sum, body);
     links.append(det);
 
-    links.append(link('/faq.html', 'pdp-link', tr('pdp.shipping')));
+    links.append(link('/faq.html#returns', 'pdp-link', tr('pdp.shipping')));
     info.append(links);
 
     const photos = el('div', 'pdp-photos');

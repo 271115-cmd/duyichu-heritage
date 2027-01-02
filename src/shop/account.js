@@ -1,3 +1,5 @@
+import { T } from '../i18n.js';
+const copy = key => T[key][document.documentElement.lang.slice(0,2)] || T[key].en;
 import { L, route } from './customer-copy.js';
 /* shop/account.js — the account page (after Miu Miu's login-register):
  *   1  "Enter your email" → Next            (benefits shown)
@@ -117,11 +119,9 @@ async function opDelete() {
 async function opMe() { try { const r = await api('/api/auth/me', 'GET'); return r.data.user; } catch { if (!canDemo()) return null; demo = true; return load(KEY, null); } }
 
 const BENEFITS = [
-  ['<path d="M3 7h11v7H3zM14 10h4l3 3v1h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/>', 'Track your gift orders and delivery status.', '追踪礼品订单与配送状态。'],
-  ['<path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/>', 'Keep a wishlist of your favourite dishes and gifts.', '收藏喜爱的菜品与礼品。'],
-  ['<rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 'View and manage your table reservations.', '查看与管理您的预订。'],
-  ['<path d="M4 5h16v11H9l-5 4z"/>', 'Personalised assistance from the house.', '门店为您提供专属服务。'],
-  ['<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 21l-4.9 2.6.9-5.5-4-3.9L9.5 8z"/>', 'Seasonal previews and events for members.', '会员专享的时令预览与活动。'],
+  ['<path d="M3 7h11v7H3zM14 10h4l3 3v1h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/>', 'account.bag'],
+  ['<path d="M12 20.5C7 16 4 13.3 4 9.9 4 7.6 5.8 5.8 8 5.8c1.4 0 2.8.7 3.6 1.9l.4.6.4-.6C13.2 6.5 14.6 5.8 16 5.8c2.2 0 4 1.8 4 4.1 0 3.4-3 6.1-8 10.6z"/>', 'account.saved'],
+  ['<rect x="3.5" y="5" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 'account.reserve'],
 ];
 const ERR = {
   email_taken: ['That email is already registered. Please sign in.', '该邮箱已注册——请登录。'],
@@ -137,11 +137,18 @@ export async function mountAccount() {
   if (!root) return;
   let email = '';
   const clear = () => { root.textContent = ''; };
+  let fieldId = 0;
   const field = (labelTxt, type, ac) => {
     const row = el('div', 'acct-row');
-    row.append(el('label', 'acct-label', labelTxt));
+    const label = el('label', 'acct-label', labelTxt);
+    row.append(label);
     const i = el('input', 'acct-input'); i.type = type; if (ac) i.autocomplete = ac; row.append(i);
     const err = el('p', 'acct-err'); row.append(err);
+    i.id = label.htmlFor = 'account-field-' + ++fieldId;
+    err.id = i.id + '-error';
+    err.setAttribute('role', 'alert');
+    i.setAttribute('aria-describedby', err.id);
+    i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); err.textContent = ''; });
     return { row, input: i, err };
   };
   const emailBanner = () => {
@@ -170,7 +177,7 @@ export async function mountAccount() {
     const next = el('button', 'ap-btn acct-next'); next.type = 'button'; next.textContent = L('Next', '下一步'); wrap.append(next);
     const benefits = el('div', 'acct-benefits');
     benefits.append(el('p', 'acct-benefits__lede', L('Enjoy a more personal experience with your account.', '登录后享受更贴心的体验。')));
-    BENEFITS.forEach(([p, en, zh]) => { const r = el('div', 'acct-benefit'); r.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${p}</svg>`; r.append(el('span', null, L(en, zh))); benefits.append(r); });
+    BENEFITS.forEach(([p, key]) => { const r = el('div', 'acct-benefit'); r.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${p}</svg>`; r.append(el('span', null, copy(key))); benefits.append(r); });
     wrap.append(benefits); root.append(wrap);
     const go = async () => {
       if (!emailOK(f.input.value)) { f.input.setAttribute('aria-invalid', 'true'); f.err.textContent = L('Please enter a valid email address.', '请输入有效的邮箱地址。'); f.input.focus(); return; }
@@ -191,8 +198,7 @@ export async function mountAccount() {
     clear();
     const wrap = el('div', 'acct');
     wrap.append(el('h1', null, L('Create your account', '创建账户')));
-    wrap.append(el('p', 'acct-intro', L('Create your account for a personal experience, track gift orders, keep a wishlist, and manage your table reservations at 都一处.',
-      '创建账户，享受专属体验——追踪礼品订单、收藏心愿、管理在都一处的订位。')));
+    wrap.append(el('p', 'acct-intro', copy('account.start')));
     wrap.append(emailBanner());
     root.append(wrap);
 

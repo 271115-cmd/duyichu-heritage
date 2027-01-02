@@ -1988,3 +1988,11 @@ body:not(.sm-static):not(.no-webgl) .sm-label { bottom:4svh; }
   .film-home #visit .house-card__photo { height:104px; }
   .film-home #visit .houses-rail { padding-bottom:4px; }
 }
+
+/* Keep the existing orange type legible as the photography moves. */
+.film-home .mosaic-mark .sub, .film-home .mosaic-cta .btn {
+  text-shadow: 0 1px 2px #160b04, 0 0 6px #100800, 0 0 14px rgba(0,0,0,.9);
+}
+.houses-rail { position: relative; }
+.house-card { scroll-margin-inline: 0; }
+.legal-faq details[data-returns] { scroll-margin-top: 110px; }
